@@ -1,0 +1,94 @@
+{
+  "$schema": "../schema.json",
+  "schemaVersion": 1,
+  "id": "mini",
+  "title": "Le Phare éteint",
+  "summary": "Deux gardiens doivent rallumer la lanterne avant l'arrivée d'un navire. Exemple minimal du format, pas une aventure du catalogue.",
+  "durationMinutes": { "min": 3, "max": 5 },
+  "players": { "min": 2, "max": 2 },
+  "menace": { "initial": 0, "wrongAnswer": 10, "hintCost": 10 },
+  "characters": [
+    { "id": "alix", "name": "Alix", "description": "Connaît chaque marche du phare." },
+    { "id": "sacha", "name": "Sacha", "description": "Sait réparer les vieux mécanismes." }
+  ],
+  "flags": {
+    "lanterne_huilee": { "description": "Le mécanisme de la lanterne a été huilé." }
+  },
+  "start": "arrivee",
+  "scenes": {
+    "arrivee": {
+      "type": "narration",
+      "title": "Au pied du phare",
+      "lines": [
+        { "text": "La lanterne s'est éteinte. Un navire approche des récifs." },
+        { "speaker": "alix", "text": "Il faut monter, tout de suite." }
+      ],
+      "next": "escalier"
+    },
+    "escalier": {
+      "type": "choice",
+      "title": "L'escalier",
+      "prompt": "Comment montez-vous ?",
+      "timerSeconds": 30,
+      "choices": [
+        {
+          "id": "prudemment",
+          "label": "Monter prudemment",
+          "effects": [{ "menace": 10 }],
+          "next": "serrure"
+        },
+        {
+          "id": "huiler",
+          "label": "Prendre le bidon d'huile au passage",
+          "onlyFor": "sacha",
+          "condition": { "alive": "sacha" },
+          "effects": [{ "setFlag": "lanterne_huilee" }],
+          "next": "serrure"
+        }
+      ]
+    },
+    "serrure": {
+      "type": "puzzle",
+      "title": "La salle de la lanterne",
+      "puzzle": {
+        "title": "La serrure à chiffres",
+        "prompt": "Trouvez le code à 4 chiffres de la porte.",
+        "answerType": "code",
+        "answerLength": 4,
+        "answers": ["4826"],
+        "tvClues": [{ "text": "Gravé sur la porte : « La gauche d'abord, la droite ensuite. »" }],
+        "privateClues": [
+          { "for": "alix", "text": "Sur le montant de gauche, tu lis : 48." },
+          { "for": "sacha", "text": "Sur le montant de droite, tu lis : 26." }
+        ],
+        "timeLimitSeconds": 120,
+        "hint": { "text": "Mettez vos deux nombres bout à bout.", "afterErrors": 3, "menaceCost": 10 },
+        "onSuccess": {
+          "lines": [{ "text": "La porte s'ouvre et vous atteignez la lanterne." }],
+          "next": { "autoEnding": true }
+        },
+        "onTimeout": {
+          "lines": [{ "text": "Une rafale arrache la fenêtre de l'escalier." }],
+          "effects": [{ "kill": "@random", "text": "Une chute dans le noir." }, { "menace": 20 }],
+          "next": { "autoEnding": true }
+        }
+      }
+    }
+  },
+  "endings": [
+    {
+      "id": "lumiere",
+      "title": "La lumière revient",
+      "tone": "victoire",
+      "lines": [{ "text": "Le faisceau balaie la mer. Le navire vire à temps." }],
+      "condition": { "flag": "lanterne_huilee" },
+      "survivors": { "gte": 2 }
+    },
+    {
+      "id": "obscurite",
+      "title": "Trop tard",
+      "tone": "amere",
+      "lines": [{ "text": "La lanterne reste froide. Au loin, une corne de brume résonne." }]
+    }
+  ]
+}
