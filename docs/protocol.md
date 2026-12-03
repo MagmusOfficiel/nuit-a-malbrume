@@ -1,0 +1,695 @@
+# Protocole temps réel (Socket.IO)
+
+Contrat entre le serveur, la télé et les téléphones. La machine à états et les règles sont dans [`architecture.md`](architecture.md). Version du protocole : **1**.
+
+## 1. Conventions
+
+- Noms d'événements : `domaine:action`. Charges utiles : un seul objet JSON.
+- **C→S** = client vers serveur. **S→C** = serveur vers client.
+- Destinataires S→C :
+
+| Destinataire | Signification | Salon Socket.IO |
+|---|---|---|
+| **TV** | La télé de la salle | `tv:<CODE>` |
+| **Salle** | La télé et tous les téléphones | `room:<CODE>` |
+| **Joueur ciblé** | Un seul téléphone | `player:<CODE>:<playerId>` |
+
+- Le serveur identifie l'émetteur par son socket (association faite à la création, à l'arrivée ou à la reprise). Un client n'envoie **jamais** son `playerId`.
+- Les durées sont en millisecondes. Le serveur envoie `remainingMs` (temps restant à l'émission) ; chaque client calcule son échéance avec sa propre horloge.
+- `stepId`, `voteId` et `puzzleId` identifient l'étape courante. Une valeur périmée est refusée (`STALE`).
+- Les champs facultatifs absents valent `null`.
+- Jamais transmis aux clients : réponses d'énigme, indice payant non acheté, scènes à venir, conditions, effets, jetons des autres.
+
+### Accusés de réception
+
+Tout événement C→S passe une fonction d'accusé. Succès, avec d'éventuels champs propres à l'événement :
+
+```json
+{ "ok": true }
+```
+
+Refus :
+
+```json
+{ "ok": false, "error": { "code": "NOT_HOST", "message": "Seul l'hôte peut faire cela." } }
+```
+
+| Code | Cas |
+|---|---|
+| `BAD_REQUEST` | Charge utile mal formée |
+| `ROOM_NOT_FOUND` | Code inconnu ou salle supprimée |
+| `ROOM_FULL` | 6 joueurs, ou maximum de l'aventure atteint |
+| `GAME_IN_PROGRESS` | Partie déjà lancée |
+| `NAME_INVALID` | Prénom vide ou de plus de 16 caractères |
+| `NAME_TAKEN` | Prénom déjà utilisé dans la salle |
+| `BAD_TOKEN` | Jeton de reprise inconnu |
+| `NOT_HOST` | Action réservée à l'hôte |
+| `WRONG_PHASE` | Action impossible dans la phase courante (pause comprise) |
+| `NOT_ENOUGH_PLAYERS` | Moins de joueurs que le minimum |
+| `UNKNOWN_ADVENTURE` | Aventure absente du catalogue |
+| `PLAYER_COUNT_MISMATCH` | Nombre de joueurs hors des bornes de l'aventure |
+| `CHARACTER_TAKEN` | Personnage déjà pris |
+| `UNKNOWN_CHARACTER` | Personnage absent de l'aventure |
+| `NOT_ALLOWED` | Joueur mort, non concerné, ou choix qui ne lui est pas proposé |
+| `STALE` | Étape terminée |
+| `HINT_UNAVAILABLE` | Indice pas encore proposé ou déjà pris |
+| `RATE_LIMITED` | Réponses trop rapprochées (une toutes les 2 s) |
+
+## 2. Récapitulatif
+
+| Événement | Sens | Émetteur ou destinataire | Phases |
+|---|---|---|---|
+| `tv:create` | C→S | TV | (création) |
+| `tv:resume` | C→S | TV | toutes |
+| `player:join` | C→S | téléphone | avant lancement |
+| `player:resume` | C→S | téléphone | toutes |
+| `player:leave` | C→S | téléphone | avant lancement, `ending` |
+| `host:openAdventures` | C→S | hôte | `lobby` |
+| `host:back` | C→S | hôte | `adventureSelect`, `characterAssign` |
+| `adventure:select` | C→S | hôte | `adventureSelect` |
+| `character:mode` | C→S | hôte | `characterAssign` |
+| `character:choose` | C→S | téléphone | `characterAssign` |
+| `game:start` | C→S | hôte | `characterAssign` |
+| `game:skip` | C→S | hôte | `narration`, `reveal`, `death` |
+| `game:pause` | C→S | hôte | `narration`, `vote`, `reveal`, `puzzle`, `death` |
+| `game:resume` | C→S | hôte | `paused` |
+| `game:restart` | C→S | hôte | `ending` |
+| `vote:cast` | C→S | téléphone | `vote` |
+| `puzzle:answer` | C→S | téléphone | `puzzle` |
+| `puzzle:requestHint` | C→S | téléphone | `puzzle` |
+| `session:sync` | S→C | TV ou joueur ciblé qui reprend | toutes |
+| `session:replaced` | S→C | ancien socket | toutes |
+| `room:state` | S→C | Salle | toutes |
+| `room:closed` | S→C | Salle | toutes |
+| `player:state` | S→C | Joueur ciblé | toutes |
+| `adventure:list` | S→C | Salle | `adventureSelect` |
+| `adventure:selected` | S→C | Salle | `characterAssign` |
+| `character:state` | S→C | Salle | `characterAssign` |
+| `scene:state` | S→C | Salle | en jeu |
+| `narration:line` | S→C | Salle | `narration` |
+| `secret:reveal` | S→C | Joueur ciblé | en jeu |
+| `secret:public` | S→C | TV | en jeu |
+| `vote:open` | S→C | TV (sans choix) et chaque joueur ciblé (ses choix) | `vote` |
+| `vote:progress` | S→C | Salle | `vote` |
+| `vote:closed` | S→C | Salle | `vote` |
+| `vote:result` | S→C | Salle | `reveal` |
+| `puzzle:open` | S→C | Salle | `puzzle` |
+| `puzzle:private` | S→C | Joueur ciblé | `puzzle` |
+| `puzzle:wrong` | S→C | Salle | `puzzle` |
+| `puzzle:hintAvailable` | S→C | Salle | `puzzle` |
+| `puzzle:hint` | S→C | Salle | `puzzle` |
+| `puzzle:closed` | S→C | Salle | `puzzle` |
+| `menace:update` | S→C | Salle | en jeu |
+| `death:announce` | S→C | Salle | `death` |
+| `ending:show` | S→C | Salle | `ending` |
+| `game:paused` | S→C | Salle | `paused` |
+| `game:resumed` | S→C | Salle | reprise |
+
+## 3. Création, arrivée, reconnexion
+
+### `tv:create` (C→S, TV)
+
+```json
+{ "protocol": 1 }
+```
+
+Accusé :
+
+```json
+{ "ok": true, "code": "KFTR", "tvToken": "3f0c6a1e-8a53-4a8e-9d7e-1c2b3a4d5e6f", "joinUrl": "https://malbrume.onrender.com/?code=KFTR" }
+```
+
+Suivi de `room:state`. `joinUrl` est le contenu du QR code.
+
+### `tv:resume` (C→S, TV)
+
+```json
+{ "protocol": 1, "code": "KFTR", "tvToken": "3f0c6a1e-8a53-4a8e-9d7e-1c2b3a4d5e6f" }
+```
+
+Accusé `{ "ok": true }`, suivi de `session:sync`.
+
+### `player:join` (C→S, téléphone)
+
+```json
+{ "protocol": 1, "code": "KFTR", "name": "Camille" }
+```
+
+Accusé :
+
+```json
+{ "ok": true, "playerId": "p1", "token": "9b1d2c3e-4f50-4617-8293-a4b5c6d7e8f9" }
+```
+
+Le code est accepté en minuscules. Suivi de `session:sync` (au nouveau joueur) et `room:state` (salle). Le client garde `code` et `token` dans `localStorage`.
+
+### `player:resume` (C→S, téléphone)
+
+```json
+{ "protocol": 1, "code": "KFTR", "token": "9b1d2c3e-4f50-4617-8293-a4b5c6d7e8f9" }
+```
+
+Accusé :
+
+```json
+{ "ok": true, "playerId": "p1" }
+```
+
+Suivi de `session:sync` et `room:state`. À envoyer à chaque `connect` de Socket.IO. Sur `ROOM_NOT_FOUND` ou `BAD_TOKEN`, le client efface son jeton.
+
+### `player:leave` (C→S, téléphone)
+
+```json
+{}
+```
+
+Libère la place et invalide le jeton. En cours de partie : `WRONG_PHASE`.
+
+### `session:sync` (S→C, TV ou joueur ciblé)
+
+Instantané complet de l'écran courant. Chaque bloc a la même forme que l'événement correspondant, ou vaut `null`. Exemple pour un téléphone qui revient pendant un vote :
+
+```json
+{
+  "role": "player",
+  "room": {
+    "code": "KFTR",
+    "phase": "vote",
+    "resumePhase": null,
+    "stepId": 12,
+    "menace": 20,
+    "adventureId": "mini-cabane",
+    "players": [
+      { "id": "p1", "name": "Camille", "characterId": "ines", "connected": true, "alive": true, "isHost": true },
+      { "id": "p2", "name": "Sacha", "characterId": "tom", "connected": true, "alive": true, "isHost": false }
+    ]
+  },
+  "you": { "playerId": "p1", "name": "Camille", "characterId": "ines", "alive": true, "isHost": true },
+  "adventureList": null,
+  "adventure": { "id": "mini-cabane", "title": "La Cabane du garde" },
+  "characters": null,
+  "scene": { "stepId": 11, "sceneId": "porte", "type": "choice", "chapter": null, "title": "La porte", "media": null },
+  "line": null,
+  "vote": {
+    "voteId": "v3",
+    "prompt": "Que faites-vous ?",
+    "durationMs": 120000,
+    "remainingMs": 84000,
+    "solo": null,
+    "voters": ["p1", "p2"],
+    "votedPlayerIds": ["p2"],
+    "canVote": true,
+    "choices": [
+      { "id": "barricader", "label": "Barricader la porte", "reserved": false },
+      { "id": "sortir", "label": "Sortir voir", "reserved": false }
+    ],
+    "yourChoiceId": null
+  },
+  "voteResult": null,
+  "puzzle": null,
+  "secrets": [{ "secretId": "s1", "text": "Tu as vu une silhouette entre les arbres." }],
+  "death": null,
+  "ending": null
+}
+```
+
+Pour la télé : `role` = `"tv"`, `you` et `secrets` valent `null`, et `vote` ne contient ni `canVote`, ni `choices`, ni `yourChoiceId`. Pour un téléphone, `puzzle` contient aussi `privateClues` (les siens).
+
+En pause, `room.phase` vaut `"paused"`, `room.resumePhase` désigne la phase gelée et les blocs de cette phase sont remplis.
+
+### `session:replaced` (S→C, ancien socket)
+
+Le même jeton a été repris ailleurs (second onglet). L'ancien client s'arrête et ne se reconnecte pas.
+
+```json
+{ "reason": "resumed_elsewhere" }
+```
+
+### `room:state` (S→C, Salle)
+
+Émis à chaque changement de joueurs, de connexion, d'hôte ou de phase.
+
+```json
+{
+  "code": "KFTR",
+  "phase": "lobby",
+  "resumePhase": null,
+  "stepId": 1,
+  "menace": 0,
+  "adventureId": null,
+  "players": [
+    { "id": "p1", "name": "Camille", "characterId": null, "connected": true, "alive": true, "isHost": true }
+  ]
+}
+```
+
+### `room:closed` (S→C, Salle)
+
+```json
+{ "reason": "expired" }
+```
+
+### `player:state` (S→C, Joueur ciblé)
+
+Émis quand le personnage, la vie ou le rôle d'hôte du joueur change.
+
+```json
+{ "playerId": "p2", "name": "Sacha", "characterId": "tom", "alive": false, "isHost": false }
+```
+
+## 4. Choix de l'aventure et des personnages
+
+### `host:openAdventures` (C→S, hôte)
+
+```json
+{}
+```
+
+### `host:back` (C→S, hôte)
+
+```json
+{}
+```
+
+### `adventure:list` (S→C, Salle)
+
+Résumés produits par `summarizeAdventure()`.
+
+```json
+{
+  "adventures": [
+    {
+      "id": "mini-cabane",
+      "title": "La Cabane du garde",
+      "subtitle": "Mini-aventure d'exemple",
+      "summary": "Deux randonneurs se réfugient dans une cabane.",
+      "cover": null,
+      "contentWarning": "Peur légère.",
+      "durationMinutes": { "min": 5, "max": 10 },
+      "players": { "min": 2, "max": 3 },
+      "assignmentModes": ["random", "choice"],
+      "characters": [
+        { "id": "ines", "name": "Inès", "description": "Infirmière, calme et méthodique.", "color": "#4FC3F7", "portrait": null }
+      ]
+    }
+  ]
+}
+```
+
+### `adventure:select` (C→S, hôte)
+
+```json
+{ "adventureId": "mini-cabane" }
+```
+
+### `adventure:selected` (S→C, Salle)
+
+`adventure` est le résumé complet, de même forme que dans `adventure:list`. Suivi de `character:state`.
+
+```json
+{
+  "adventure": {
+    "id": "mini-cabane",
+    "title": "La Cabane du garde",
+    "subtitle": null,
+    "summary": "Deux randonneurs se réfugient dans une cabane.",
+    "cover": null,
+    "contentWarning": "Peur légère.",
+    "durationMinutes": { "min": 5, "max": 10 },
+    "players": { "min": 2, "max": 3 },
+    "assignmentModes": ["random", "choice"],
+    "characters": [
+      { "id": "ines", "name": "Inès", "description": "Infirmière, calme et méthodique.", "color": "#4FC3F7", "portrait": null }
+    ]
+  }
+}
+```
+
+### `character:mode` (C→S, hôte)
+
+`random` ou `choice`, parmi `assignmentModes`. Le mode initial est `choice` s'il est permis, sinon `random`. Changer de mode efface les choix.
+
+```json
+{ "mode": "choice" }
+```
+
+### `character:choose` (C→S, téléphone)
+
+`null` libère le personnage. Refusé en mode `random`.
+
+```json
+{ "characterId": "ines" }
+```
+
+### `character:state` (S→C, Salle)
+
+```json
+{
+  "mode": "choice",
+  "assignments": [
+    { "characterId": "ines", "playerId": "p1" },
+    { "characterId": "tom", "playerId": null },
+    { "characterId": "lea", "playerId": null }
+  ]
+}
+```
+
+### `game:start` (C→S, hôte)
+
+Les joueurs sans personnage en reçoivent un au hasard (tous, en mode `random`). Le serveur émet alors `character:state`, `player:state`, `room:state`, puis la première scène.
+
+```json
+{}
+```
+
+## 5. Scène et narration
+
+### `scene:state` (S→C, Salle)
+
+Émis à chaque entrée dans une scène.
+
+```json
+{
+  "stepId": 5,
+  "sceneId": "arrivee",
+  "type": "narration",
+  "chapter": "Prologue",
+  "title": "La cabane",
+  "media": { "background": "backgrounds/cabane-nuit.jpg", "music": null, "ambience": "sounds/vent.mp3", "sfx": null }
+}
+```
+
+### `narration:line` (S→C, Salle)
+
+Une ligne à la fois, cadencée par le serveur. La télé l'affiche ; le téléphone invite à regarder la télé. Sert aussi aux lignes d'un choix, d'une issue d'énigme et d'un palier de Menace.
+
+```json
+{ "stepId": 6, "index": 1, "total": 2, "speaker": "tom", "text": "Il y a de la lumière… mais personne ne répond.", "mood": "tendu", "durationMs": 4850 }
+```
+
+### `game:skip` (C→S, hôte)
+
+En narration, passe tout le bloc de lignes en cours. En révélation ou mort, passe l'écran.
+
+```json
+{ "stepId": 6 }
+```
+
+`stepId` est celui du dernier `narration:line`, `vote:result` ou `death:announce` reçu.
+
+### `secret:reveal` (S→C, Joueur ciblé)
+
+Information à lire à voix haute. Conservée sur le téléphone.
+
+```json
+{ "secretId": "s1", "text": "Tu as vu une silhouette entre les arbres. Dis-le aux autres." }
+```
+
+### `secret:public` (S→C, TV)
+
+Secret dont le destinataire manque et dont le repli est `tv`.
+
+```json
+{ "secretId": "s2", "text": "Une silhouette se déplace entre les arbres." }
+```
+
+### `menace:update` (S→C, Salle)
+
+```json
+{ "menace": 40, "delta": 10, "reason": "wrong_answer" }
+```
+
+`reason` : `effect`, `wrong_answer` ou `hint`.
+
+## 6. Vote
+
+### `vote:open` (S→C, TV puis chaque joueur ciblé)
+
+Le serveur envoie deux variantes. **À la TV, sans aucun choix** :
+
+```json
+{
+  "voteId": "v3",
+  "prompt": "Que faites-vous ?",
+  "durationMs": 120000,
+  "remainingMs": 120000,
+  "solo": null,
+  "voters": ["p1", "p2"],
+  "votedPlayerIds": []
+}
+```
+
+**À chaque téléphone**, avec les seuls choix qui le concernent :
+
+```json
+{
+  "voteId": "v3",
+  "prompt": "Que faites-vous ?",
+  "durationMs": 120000,
+  "remainingMs": 120000,
+  "solo": null,
+  "voters": ["p1", "p2"],
+  "votedPlayerIds": [],
+  "canVote": true,
+  "choices": [
+    { "id": "barricader", "label": "Barricader la porte", "reserved": false },
+    { "id": "sortir", "label": "Sortir voir", "reserved": false },
+    { "id": "soigner", "label": "Inès soigne la cheville de Tom", "reserved": true }
+  ]
+}
+```
+
+- Décision solitaire : `solo` = `{ "playerId": "p2", "characterId": "tom" }` ; seul ce joueur a `canVote: true` et une liste non vide.
+- Joueur mort : `canVote: false`, `choices: []`.
+
+### `vote:cast` (C→S, téléphone)
+
+Renvoyer un autre `choiceId` modifie le vote tant qu'il est ouvert.
+
+```json
+{ "voteId": "v3", "choiceId": "barricader" }
+```
+
+### `vote:progress` (S→C, Salle)
+
+Qui a voté, **jamais pour quoi**.
+
+```json
+{ "voteId": "v3", "voters": ["p1", "p2"], "votedPlayerIds": ["p2"] }
+```
+
+### `vote:closed` (S→C, Salle)
+
+Les boutons se désactivent.
+
+```json
+{ "voteId": "v3", "reason": "all_voted" }
+```
+
+`reason` : `all_voted`, `timeout` ou `story` (choix imposé par `soloFallback`, sans vote).
+
+### `vote:result` (S→C, Salle)
+
+Suit immédiatement `vote:closed`.
+
+```json
+{
+  "stepId": 13,
+  "voteId": "v3",
+  "tally": [
+    { "choiceId": "barricader", "label": "Barricader la porte", "count": 1, "playerIds": ["p1"] },
+    { "choiceId": "sortir", "label": "Sortir voir", "count": 1, "playerIds": ["p2"] }
+  ],
+  "winnerChoiceId": "sortir",
+  "method": "tie",
+  "tiebreak": { "animation": "coin", "among": ["barricader", "sortir"] },
+  "durationMs": 9000
+}
+```
+
+| `method` | Sens | `tiebreak` |
+|---|---|---|
+| `majority` | Le plus voté | `null` |
+| `tie` | Égalité tirée au hasard | `coin` (2 choix) ou `roulette` (3 et plus) |
+| `no_vote` | Personne n'a voté : tirage parmi tous les choix | idem ; `null` s'il n'y a qu'un choix |
+| `reserved` | Choix réservé sélectionné | `null`, ou tirage entre plusieurs choix réservés |
+| `story` | Imposé ou tiré par `soloFallback` | `roulette` si tiré, sinon `null` |
+
+Le résultat est décidé avant l'animation : la télé ne fait que le mettre en scène. `tally` liste les choix ouverts, y compris à zéro voix ; un choix réservé n'y figure que s'il a reçu une voix ou gagné.
+
+## 7. Énigme
+
+### `puzzle:open` (S→C, Salle)
+
+```json
+{
+  "puzzleId": "z1",
+  "title": "Le cadenas",
+  "prompt": "Trouvez le code à 4 chiffres du cadenas.",
+  "answerType": "code",
+  "answerLength": 4,
+  "tvClues": [{ "text": "Une photo encadrée : « Promotion des gardes forestiers ».", "image": "clues/photo.jpg" }],
+  "durationMs": 180000,
+  "remainingMs": 180000,
+  "errors": 0,
+  "hintAvailable": false,
+  "hintCost": 15,
+  "hint": null
+}
+```
+
+Les indices privés repliés sur `tv` sont ajoutés à `tvClues`.
+
+### `puzzle:private` (S→C, Joueur ciblé)
+
+**Uniquement au téléphone concerné**, jamais à la salle ni à la TV. Un joueur sans indice ne reçoit rien.
+
+```json
+{ "puzzleId": "z1", "privateClues": [{ "text": "Au dos de la photo : « 19.. ».", "image": null }] }
+```
+
+### `puzzle:answer` (C→S, téléphone)
+
+```json
+{ "puzzleId": "z1", "answer": "1978" }
+```
+
+Accusé (`ok: true` signifie « reçue », `correct` donne le verdict) :
+
+```json
+{ "ok": true, "correct": false }
+```
+
+### `puzzle:wrong` (S→C, Salle)
+
+Suivi de `menace:update`.
+
+```json
+{ "puzzleId": "z1", "playerId": "p2", "answer": "1978", "errors": 1 }
+```
+
+### `puzzle:hintAvailable` (S→C, Salle)
+
+Émis quand le nombre d'erreurs atteint `afterErrors` (3 par défaut).
+
+```json
+{ "puzzleId": "z1", "menaceCost": 15 }
+```
+
+### `puzzle:requestHint` (C→S, téléphone)
+
+```json
+{ "puzzleId": "z1" }
+```
+
+### `puzzle:hint` (S→C, Salle)
+
+Indice payant, affiché à tous. Suivi de `menace:update`.
+
+```json
+{ "puzzleId": "z1", "text": "Assemblez les deux moitiés de l'année.", "menaceCost": 15, "requestedBy": "p1" }
+```
+
+### `puzzle:closed` (S→C, Salle)
+
+```json
+{ "puzzleId": "z1", "outcome": "solved", "solverPlayerId": "p1" }
+```
+
+`outcome` : `solved` ou `timeout` (`solverPlayerId` vaut alors `null`).
+
+## 8. Mort et fin
+
+### `death:announce` (S→C, Salle)
+
+Un événement par personnage tué. Le joueur concerné reçoit aussi `player:state` avec `alive: false`.
+
+```json
+{
+  "stepId": 18,
+  "characterId": "tom",
+  "playerId": "p2",
+  "text": "Une ombre surgit de la fenêtre.",
+  "media": null,
+  "survivors": 2,
+  "durationMs": 6000
+}
+```
+
+`playerId` vaut `null` pour un personnage non joué.
+
+### `ending:show` (S→C, Salle)
+
+```json
+{
+  "endingId": "survivants",
+  "title": "Les survivants",
+  "tone": "amere",
+  "lines": [{ "speaker": null, "text": "Les secours arrivent. Pas pour tout le monde.", "mood": null }],
+  "media": null,
+  "characters": [
+    { "characterId": "ines", "playerId": "p1", "alive": true },
+    { "characterId": "tom", "playerId": "p2", "alive": false },
+    { "characterId": "lea", "playerId": null, "alive": true }
+  ]
+}
+```
+
+### `game:restart` (C→S, hôte)
+
+Retour au `lobby` avec les mêmes joueurs. Le serveur émet `room:state` et `player:state`.
+
+```json
+{}
+```
+
+## 9. Pause et reprise
+
+### `game:pause` (C→S, hôte)
+
+```json
+{}
+```
+
+### `game:paused` (S→C, Salle)
+
+`remainingMs` vaut `null` hors `vote` et `puzzle`.
+
+```json
+{ "resumePhase": "vote", "remainingMs": 84000, "byPlayerId": "p1" }
+```
+
+### `game:resume` (C→S, hôte)
+
+```json
+{}
+```
+
+### `game:resumed` (S→C, Salle)
+
+Les clients relancent leur compte à rebours avec `remainingMs`. Une narration reprend à la ligne interrompue (`narration:line` réémis) ; une révélation ou une mort reprend pour sa durée complète.
+
+```json
+{ "phase": "vote", "remainingMs": 84000 }
+```
+
+## 10. Ordre d'émission
+
+À chaque changement de phase, `room:state` est émis **en premier**, puis les événements de la nouvelle étape.
+
+| Moment | Séquence |
+|---|---|
+| Nouvelle scène | `room:state`, `scene:state`, `secret:reveal`, `narration:line`… |
+| Ouverture d'un vote | `room:state`, `vote:open` |
+| Clôture d'un vote | `vote:closed`, `room:state`, `vote:result` |
+| Ouverture d'une énigme | `room:state`, `puzzle:open`, `puzzle:private` |
+| Mauvaise réponse | `puzzle:wrong`, `menace:update`, `puzzle:hintAvailable` (si seuil atteint) |
+| Fin d'une énigme | `puzzle:closed`, puis la suite |
+| Mort | `room:state`, `death:announce`, `player:state` |
+
+## 11. Reconnexion et absence
+
+1. Coupure : le serveur émet `room:state` (`connected: false`).
+2. Après 15 s, le joueur n'est plus attendu au vote ; cela peut clore le vote.
+3. Après 60 s, si c'était l'hôte, le rôle est transmis (`room:state`, `player:state`).
+4. Retour : `player:resume` ou `tv:resume`, puis `session:sync`. Le joueur retrouve son personnage, son vote, ses indices et ses secrets.
