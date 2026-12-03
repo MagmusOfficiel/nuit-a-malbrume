@@ -1,0 +1,105 @@
+// Contrôles de structure propres à l'aventure « Nuit à Malbrume » (catalogue).
+// Les parties jouées de bout en bout (les 7 fins) sont dans packages/engine/test/malbrume.test.js.
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { validateAdventure, catalogDir, normalizeNext } from '../src/index.js';
+
+const adv = JSON.parse(readFileSync(join(catalogDir, 'nuit-a-malbrume.json'), 'utf8'));
+const scenes = Object.entries(adv.scenes);
+
+/** Toutes les suites d'une scène (narration, choix, issues d'énigme). */
+function exits(scene) {
+  if (scene.type === 'narration') return normalizeNext(scene.next);
+  if (scene.type === 'choice') return scene.choices.flatMap((c) => normalizeNext(c.next));
+  return [...normalizeNext(scene.puzzle.onSuccess.next), ...normalizeNext(scene.puzzle.onTimeout.next)];
+}
+
+describe('Nuit à Malbrume : structure', () => {
+  it('est valide, sans erreur ni avertissement', () => {
+    const result = validateAdventure(adv);
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([]);
+  });
+
+  it('accepte 2 à 6 joueurs, 6 personnages, 30 à 45 minutes', () => {
+    expect(adv.players).toEqual({ min: 2, max: 6 });
+    expect(adv.characters).toHaveLength(6);
+    expect(adv.durationMinutes).toEqual({ min: 30, max: 45 });
+  });
+
+  it('a exactement 7 fins, dont une fin par défaut en dernier', () => {
+    expect(adv.endings).toHaveLength(7);
+    const last = adv.endings[adv.endings.length - 1];
+    expect(last.condition).toBeUndefined();
+    expect(last.survivors).toBeUndefined();
+  });
+
+  it("chaque scène mène à une fin (aucune scène sans issue)", () => {
+    const canEnd = new Set();
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const [id, scene] of scenes) {
+        if (canEnd.has(id)) continue;
+        const ok = exits(scene).some((r) => r.ending || r.autoEnding || canEnd.has(r.scene));
+        if (ok) {
+          canEnd.add(id);
+          changed = true;
+        }
+      }
+    }
+    expect(scenes.map(([id]) => id).filter((id) => !canEnd.has(id))).toEqual([]);
+  });
+
+  it('chaque vote garde au moins un choix ouvert à tous, sans condition', () => {
+    for (const [id, scene] of scenes.filter(([, s]) => s.type === 'choice')) {
+      const open = scene.choices.filter((c) => !c.condition && !c.onlyFor);
+      expect(open.length, id).toBeGreaterThan(0);
+    }
+  });
+
+  it("propose des scènes d'urgence en 30 s et des durées de vote variées", () => {
+    const timers = scenes.filter(([, s]) => s.type === 'choice').map(([, s]) => s.timerSeconds ?? 120);
+    expect(timers.filter((t) => t === 30).length).toBeGreaterThanOrEqual(4);
+    expect(new Set(timers).size).toBeGreaterThanOrEqual(3);
+  });
+
+  it('réserve des choix à au moins 5 personnages différents, et a une décision solitaire', () => {
+    const reserved = new Set(
+      scenes.flatMap(([, s]) => (s.type === 'choice' ? s.choices.map((c) => c.onlyFor).filter(Boolean) : []))
+    );
+    expect(reserved.size).toBeGreaterThanOrEqual(5);
+    expect(scenes.some(([, s]) => s.decidedBy)).toBe(true);
+  });
+
+  it('contient au moins 3 énigmes avec indices privés, indice payant et conséquence au temps écoulé', () => {
+    const puzzles = scenes.filter(([, s]) => s.type === 'puzzle').map(([, s]) => s.puzzle);
+    expect(puzzles.length).toBeGreaterThanOrEqual(3);
+    for (const p of puzzles) {
+      expect(p.privateClues.length).toBeGreaterThanOrEqual(2);
+      expect(p.hint).toBeDefined();
+      expect(p.onTimeout.next).toBeDefined();
+    }
+  });
+
+  it('a des paliers de Menace, dont un palier mortel à 100', () => {
+    const at = adv.menace.thresholds.map((t) => t.at);
+    expect(at).toContain(100);
+    const deadly = adv.menace.thresholds.find((t) => t.at === 100);
+    expect(deadly.effects.some((e) => e.kill)).toBe(true);
+  });
+
+  it('les secrets et indices privés à partager sont lisibles par un autre joueur (repli)', () => {
+    const texts = [];
+    const collect = (effects) => (effects || []).forEach((e) => e.secret && texts.push(e.secret));
+    for (const [, s] of scenes) {
+      collect(s.onEnter);
+      if (s.type === 'choice') s.choices.forEach((c) => collect(c.effects));
+      if (s.type === 'puzzle') s.puzzle.privateClues.forEach((c) => texts.push(c));
+    }
+    for (const t of texts.filter((x) => (x.fallback ?? 'randomPlayer') === 'randomPlayer')) {
+      expect(t.text.startsWith('À lire à voix haute'), t.text).toBe(true);
+    }
+  });
+});
