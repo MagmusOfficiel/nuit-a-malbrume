@@ -12,6 +12,7 @@
     "adventures"
   ],
   "scripts": {
+    "start": "node packages/server/src/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
     "validate:adventures": "node adventures/scripts/validate.js"

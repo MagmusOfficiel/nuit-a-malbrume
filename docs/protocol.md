@@ -16,6 +16,7 @@ Contrat entre le serveur, la télé et les téléphones. La machine à états et
 
 - Le serveur identifie l'émetteur par son socket (association faite à la création, à l'arrivée ou à la reprise). Un client n'envoie **jamais** son `playerId`.
 - Les durées sont en millisecondes. Le serveur envoie `remainingMs` (temps restant à l'émission) ; chaque client calcule son échéance avec sa propre horloge.
+- Les événements minutés (`vote:open`, `puzzle:open`, `narration:line`, `vote:result`, `death:announce`, `game:resumed`) portent aussi `deadline` : l'échéance absolue, en millisecondes epoch **selon l'horloge du serveur** (`null` si rien n'est minuté). `session:sync` porte `serverTime` (heure du serveur à l'émission) et `deadline` (échéance du minuteur courant, `null` en pause). Un client peut ainsi corriger le décalage de son horloge : `échéance locale = deadline - serverTime + Date.now()` à la réception.
 - `stepId`, `voteId` et `puzzleId` identifient l'étape courante. Une valeur périmée est refusée (`STALE`).
 - Les champs facultatifs absents valent `null`.
 - Jamais transmis aux clients : réponses d'énigme, indice payant non acheté, scènes à venir, conditions, effets, jetons des autres.
@@ -53,7 +54,10 @@ Refus :
 | `NOT_ALLOWED` | Joueur mort, non concerné, ou choix qui ne lui est pas proposé |
 | `STALE` | Étape terminée |
 | `HINT_UNAVAILABLE` | Indice pas encore proposé ou déjà pris |
-| `RATE_LIMITED` | Réponses trop rapprochées (une toutes les 2 s) |
+| `RATE_LIMITED` | Réponses trop rapprochées (une toutes les 2 s), ou plus de 40 événements en 2 s sur un même socket |
+| `INTERNAL` | Erreur inattendue du serveur (journalisée) |
+
+`BAD_REQUEST` couvre aussi : socket qui n'a ni créé ni rejoint de salle, socket remplacé par une reprise ailleurs, version de `protocol` différente de 1, serveur saturé à la création de salle. Une action de joueur envoyée par la télé reçoit `NOT_ALLOWED`.
 
 ## 2. Récapitulatif
 

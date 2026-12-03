@@ -3,5 +3,27 @@
   "version": "0.0.0",
   "private": true,
   "description": "Serveur Express + Socket.IO : salles, joueurs, diffusion temps réel.",
-  "type": "module"
+  "type": "module",
+  "main": "src/server.js",
+  "exports": {
+    ".": "./src/server.js",
+    "./rooms.js": "./src/rooms.js",
+    "./validation.js": "./src/validation.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "@malbrume/adventures": "0.1.0",
+    "@malbrume/engine": "0.0.0",
+    "express": "^4.22.3",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  }
 }
