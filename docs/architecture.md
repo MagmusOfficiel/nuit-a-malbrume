@@ -281,7 +281,9 @@ La référence est [`adventures/schema.json`](../adventures/schema.json) (`schem
 | `scenes{}` | `narration` (`lines`, `next`), `choice` (`prompt`, `choices`, `timerSeconds`, `decidedBy`), `puzzle` (`puzzle`) |
 | `endings[]` | `id`, `title`, `lines`, `condition`, `survivors` |
 
-`validateAdventure()` ajoute les contrôles de références croisées. Une aventure invalide n'est jamais chargée.
+`validateAdventure()` ajoute les contrôles de références croisées et d'impasses (une scène sans aucun chemin vers une fin est une erreur ; une fin qui dépend uniquement d'un choix conditionnel ou réservé donne un avertissement). Une aventure invalide n'est jamais chargée.
+
+`npm test` joue aussi chaque aventure du catalogue avec le vrai moteur (`packages/engine/test/explore.js`) et échoue si une de ses fins devient inatteignable.
 
 ```bash
 npm run validate:adventures

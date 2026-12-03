@@ -274,5 +274,5 @@ describe('Nuit à Malbrume : parties au hasard de 2 à 6 joueurs', () => {
       }
     }
     expect(reached.size).toBeGreaterThanOrEqual(4);
-  });
+  }, 60_000); // 300 parties, en parallèle de la simulation de endings.test.js
 });

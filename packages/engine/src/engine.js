@@ -979,6 +979,8 @@ const HANDLERS = {
     if (phase === PHASES.VOTE || phase === PHASES.PUZZLE) {
       setTimer(ctx, remainingMs ?? 0);
       emit(ctx, 'room', 'game:resumed', { phase, remainingMs });
+      // Un votant a pu passer « absent » pendant la pause : tous les présents ont peut-être voté.
+      if (phase === PHASES.VOTE) maybeCloseVote(ctx);
     } else {
       emit(ctx, 'room', 'game:resumed', { phase, remainingMs: null });
       if (phase === PHASES.NARRATION) {

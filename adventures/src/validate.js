@@ -1,7 +1,8 @@
 // Validation d'une aventure en deux temps :
 //  1. structure : JSON Schema (adventures/schema.json, draft 2020-12, via Ajv) ;
 //  2. cohérence : références croisées que JSON Schema ne sait pas exprimer
-//     (scènes, fins, personnages, choix, drapeaux et compteurs existants, bornes min <= max…).
+//     (scènes, fins, personnages, choix, drapeaux et compteurs existants, bornes min <= max,
+//     absence d'impasses…).
 // Les erreurs bloquent le chargement de l'aventure ; les avertissements signalent
 // un défaut probable (scène inatteignable, règle de suite sans cas par défaut…).
 
@@ -56,6 +57,39 @@ function walkCondition(cond, visit) {
   if (Array.isArray(cond.all)) cond.all.forEach((c) => walkCondition(c, visit));
   if (Array.isArray(cond.any)) cond.any.forEach((c) => walkCondition(c, visit));
   if (cond.not) walkCondition(cond.not, visit);
+}
+
+/** Suites que le moteur peut réellement suivre : rien après la première règle sans « when ». */
+function liveRules(next) {
+  const rules = normalizeNext(next);
+  const fallback = rules.findIndex((r) => !r.when);
+  // Aucune règle par défaut : le moteur retombe sur la sélection automatique d'une fin.
+  return fallback === -1 ? [...rules, { autoEnding: true }] : rules.slice(0, fallback + 1);
+}
+
+/** Suites d'une scène ; openOnly : seulement les choix ouverts à tous et sans condition. */
+function sceneExits(scene, openOnly) {
+  if (scene.type === 'narration') return liveRules(scene.next);
+  if (scene.type === 'puzzle') return [...liveRules(scene.puzzle.onSuccess.next), ...liveRules(scene.puzzle.onTimeout.next)];
+  const open = openOnly ? scene.choices.filter((c) => !c.condition && !c.onlyFor) : [];
+  return (open.length ? open : scene.choices).flatMap((c) => liveRules(c.next));
+}
+
+/** Scènes d'où une fin reste accessible (calcul par point fixe, en partant des fins). */
+function scenesLeadingToEnding(adv, openOnly) {
+  const done = new Set();
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const [id, scene] of Object.entries(adv.scenes)) {
+      if (done.has(id)) continue;
+      if (sceneExits(scene, openOnly).some((r) => r.ending !== undefined || r.autoEnding || done.has(r.scene))) {
+        done.add(id);
+        changed = true;
+      }
+    }
+  }
+  return done;
 }
 
 function checkReferences(adv) {
@@ -255,6 +289,16 @@ function checkReferences(adv) {
     adv.endings.forEach((e, i) => {
       if (!reachedEndings.has(e.id)) warn(`/endings/${i}`, `fin « ${e.id} » jamais atteinte`);
     });
+  }
+
+  // Impasses : une scène sans aucun chemin vers une fin enfermerait les joueurs.
+  const canEnd = scenesLeadingToEnding(adv, false);
+  const alwaysCanEnd = scenesLeadingToEnding(adv, true);
+  for (const id of sceneIds) {
+    if (!canEnd.has(id)) err(`/scenes/${id}`, 'impasse : aucun chemin ne mène à une fin');
+    else if (!alwaysCanEnd.has(id)) {
+      warn(`/scenes/${id}`, 'impasse possible : la fin dépend d’un choix conditionnel ou réservé');
+    }
   }
 
   return { errors, warnings };
