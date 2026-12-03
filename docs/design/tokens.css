@@ -1,0 +1,336 @@
+/*
+ * Nuit à Malbrume : design tokens (TV et téléphone)
+ * -------------------------------------------------
+ * Source unique des couleurs, typographies, espacements et animations.
+ * Les clients React l'importent tel quel :
+ *   import '../../../docs/design/tokens.css';      (ou copie dans src/styles/)
+ * Polices : toutes sous licence SIL OFL, à auto-héberger avec @fontsource
+ * (paquets npm gratuits), jamais chargées depuis un service externe en production.
+ *
+ * Préfixe : --mb-  (Malbrume)
+ */
+
+:root {
+  /* ---------- Couleurs : nuit (fonds) ---------- */
+  --mb-night-950: #040507;
+  --mb-night-900: #07090c; /* fond principal */
+  --mb-night-800: #0e1217; /* panneaux */
+  --mb-night-700: #161c23; /* cartes */
+  --mb-night-600: #222b35; /* cartes survolées, champs */
+  --mb-night-500: #2e3a46; /* filets, bordures */
+
+  /* ---------- Couleurs : brume (textes) ---------- */
+  --mb-fog-50: #f6f8f9;
+  --mb-fog-100: #e8ecef; /* texte principal (17:1 sur night-900) */
+  --mb-fog-300: #aeb8c2; /* texte secondaire (9.6:1) */
+  --mb-fog-500: #6f7c88; /* texte tertiaire, désactivé (4.6:1) */
+
+  /* ---------- Couleurs : sang (danger, mort, Menace haute) ---------- */
+  --mb-blood-300: #ff5a5f; /* texte rouge sur fond sombre (6.5:1) */
+  --mb-blood-400: #d62a33; /* accents, jauges */
+  --mb-blood-500: #b3121b; /* aplats (texte blanc dessus : 7:1) */
+  --mb-blood-700: #6e0a10;
+  --mb-blood-900: #2a0306;
+
+  /* ---------- Couleurs : braise (focus, action principale, hôte) ---------- */
+  --mb-ember-300: #ffc46b;
+  --mb-ember-400: #f2a33a; /* focus TV, bouton principal (9:1) */
+  --mb-ember-600: #b86e12;
+
+  /* ---------- Couleurs : givre (minuteur, information) ---------- */
+  --mb-frost-300: #a9d3ee;
+  --mb-frost-400: #7fb6d9;
+
+  /* ---------- Couleurs : mousse (succès, vivant, a voté) ---------- */
+  --mb-moss-300: #8fd3a8;
+  --mb-moss-400: #5fa37a;
+
+  /* ---------- Couleurs : papier (secrets, indices façon carte Unlock) ---------- */
+  --mb-paper-100: #efe6d2;
+  --mb-paper-300: #d8c9a6;
+  --mb-ink-900: #1d1712; /* texte sur papier (14:1) */
+
+  /* ---------- Rôles sémantiques ---------- */
+  --mb-bg: var(--mb-night-900);
+  --mb-surface: var(--mb-night-800);
+  --mb-card: var(--mb-night-700);
+  --mb-card-hover: var(--mb-night-600);
+  --mb-border: var(--mb-night-500);
+  --mb-text: var(--mb-fog-100);
+  --mb-text-2: var(--mb-fog-300);
+  --mb-text-3: var(--mb-fog-500);
+  --mb-primary: var(--mb-ember-400);
+  --mb-on-primary: var(--mb-night-900);
+  --mb-danger: var(--mb-blood-500);
+  --mb-danger-text: var(--mb-blood-300);
+  --mb-success: var(--mb-moss-400);
+  --mb-info: var(--mb-frost-400);
+  --mb-focus: var(--mb-ember-400);
+  --mb-overlay: rgba(4, 5, 7, 0.82);
+
+  /* ---------- Jauge de Menace (0-100), 4 états ---------- */
+  --mb-menace-calme: var(--mb-frost-400);   /* 0-39 */
+  --mb-menace-tendu: var(--mb-ember-400);   /* 40-69 */
+  --mb-menace-proche: var(--mb-blood-400);  /* 70-99 */
+  --mb-menace-frappe: var(--mb-blood-300);  /* 100 (flash) */
+  --mb-menace-track: rgba(232, 236, 239, 0.12);
+
+  /* ---------- Personnages (repli si l'aventure ne fournit pas `color`) ---------- */
+  --mb-char-1: #4fc3f7;
+  --mb-char-2: #ffb74d;
+  --mb-char-3: #ba68c8;
+  --mb-char-4: #81c784;
+  --mb-char-5: #e57373;
+  --mb-char-6: #fff176;
+
+  /* ---------- Typographie (polices gratuites, OFL) ---------- */
+  --mb-font-display: 'Cinzel', 'Trajan Pro', Georgia, serif;           /* titres, code de salle */
+  --mb-font-narrative: 'Cormorant Garamond', Garamond, Georgia, serif; /* narration TV */
+  --mb-font-ui: 'Inter', 'Roboto', 'Segoe UI', system-ui, sans-serif;   /* interface */
+  --mb-font-paper: 'Special Elite', 'Courier New', monospace;            /* secrets, indices */
+  --mb-font-code: 'JetBrains Mono', 'Roboto Mono', Consolas, monospace; /* saisie de code */
+
+  --mb-weight-regular: 400;
+  --mb-weight-medium: 500;
+  --mb-weight-semibold: 600;
+  --mb-weight-bold: 700;
+
+  /* Échelle TV (canevas 1920 × 1080, lecture à 3 m : jamais moins de 28 px) */
+  --mb-tv-text-xs: 28px;   /* mentions, légendes */
+  --mb-tv-text-s: 32px;    /* texte secondaire, pastilles */
+  --mb-tv-text-m: 40px;    /* corps d'interface */
+  --mb-tv-text-l: 52px;    /* narration */
+  --mb-tv-text-xl: 72px;   /* question de vote, titre de scène */
+  --mb-tv-text-xxl: 112px; /* titres d'écran, fin */
+  --mb-tv-text-code: 200px;/* code de salle */
+
+  /* Échelle téléphone (360-430 px de large, jamais moins de 14 px) */
+  --mb-ph-text-xs: 14px;
+  --mb-ph-text-s: 16px;
+  --mb-ph-text-m: 18px;    /* corps, boutons */
+  --mb-ph-text-l: 22px;
+  --mb-ph-text-xl: 28px;
+  --mb-ph-text-xxl: 40px;
+  --mb-ph-text-code: 44px; /* cases de code */
+
+  --mb-leading-tight: 1.1;
+  --mb-leading-normal: 1.35;
+  --mb-leading-narrative: 1.45;
+  --mb-tracking-display: 0.08em;
+  --mb-tracking-code: 0.3em;
+
+  /* ---------- Espacements (base 4 px ; la TV multiplie par 2) ---------- */
+  --mb-space-1: 4px;
+  --mb-space-2: 8px;
+  --mb-space-3: 12px;
+  --mb-space-4: 16px;
+  --mb-space-5: 24px;
+  --mb-space-6: 32px;
+  --mb-space-7: 48px;
+  --mb-space-8: 64px;
+  --mb-space-9: 96px;
+
+  /* Zone sûre TV (overscan) : 5 % horizontal, 5 % vertical */
+  --mb-tv-safe-x: 96px;
+  --mb-tv-safe-y: 54px;
+
+  /* ---------- Formes ---------- */
+  --mb-radius-s: 6px;
+  --mb-radius-m: 12px;
+  --mb-radius-l: 20px;
+  --mb-radius-pill: 999px;
+
+  --mb-shadow-card: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --mb-shadow-glow-ember: 0 0 0 4px rgba(242, 163, 58, 0.35), 0 0 32px rgba(242, 163, 58, 0.45);
+  --mb-shadow-glow-blood: 0 0 40px rgba(214, 42, 51, 0.55);
+
+  /* ---------- Focus TV (D-pad) ---------- */
+  --mb-focus-width: 6px;
+  --mb-focus-offset: 6px;
+  --mb-focus-scale: 1.06;
+
+  /* Cibles tactiles téléphone */
+  --mb-touch-min: 56px;
+
+  /* ---------- Mouvement ---------- */
+  --mb-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --mb-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --mb-ease-dread: cubic-bezier(0.7, 0, 0.84, 0); /* lent puis brutal */
+
+  --mb-dur-instant: 80ms;
+  --mb-dur-fast: 160ms;   /* focus, appui */
+  --mb-dur-base: 280ms;   /* transitions d'état */
+  --mb-dur-slow: 600ms;   /* entrée d'écran, ligne de narration */
+  --mb-dur-scene: 1200ms; /* fondu entre scènes */
+
+  /* Chorégraphie de la révélation (vote:result.durationMs = 9000 par défaut) */
+  --mb-reveal-bars: 1500ms;     /* 0 → 1,5 s : barres qui montent */
+  --mb-reveal-tiebreak: 4500ms; /* 1,5 → 6 s : pièce ou roulette */
+  --mb-reveal-winner: 3000ms;   /* 6 → 9 s : choix gagnant mis en avant */
+
+  --mb-z-base: 0;
+  --mb-z-hud: 10;
+  --mb-z-overlay: 100;
+  --mb-z-toast: 200;
+}
+
+/* ---------- Bases communes ---------- */
+.mb-root {
+  background: var(--mb-bg);
+  color: var(--mb-text);
+  font-family: var(--mb-font-ui);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Focus TV : anneau braise + léger agrandissement. Ne jamais supprimer outline. */
+.mb-focusable {
+  transition: transform var(--mb-dur-fast) var(--mb-ease-out),
+    box-shadow var(--mb-dur-fast) var(--mb-ease-out);
+}
+.mb-focusable:focus-visible,
+.mb-focusable.is-focused {
+  outline: var(--mb-focus-width) solid var(--mb-focus);
+  outline-offset: var(--mb-focus-offset);
+  box-shadow: var(--mb-shadow-glow-ember);
+  transform: scale(var(--mb-focus-scale));
+}
+
+/* Grain de film léger (superposé en pseudo-élément sur le fond TV) */
+.mb-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: mb-grain 0.8s steps(4) infinite;
+}
+
+/* Vignette sombre sur les bords */
+.mb-vignette {
+  background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+/* ---------- Animations ---------- */
+@keyframes mb-grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-2%, 1%); }
+  50% { transform: translate(1%, -2%); }
+  75% { transform: translate(2%, 2%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Brume qui dérive (calques de fond, 40-60 s) */
+@keyframes mb-fog-drift {
+  from { transform: translateX(-10%); }
+  to { transform: translateX(10%); }
+}
+
+/* Néon/ampoule qui grésille (titres, coupure de courant) */
+@keyframes mb-flicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 1; }
+  42% { opacity: 0.35; }
+  43% { opacity: 1; }
+  45% { opacity: 0.6; }
+  46% { opacity: 1; }
+  78% { opacity: 1; }
+  79% { opacity: 0.2; }
+  81% { opacity: 1; }
+}
+
+/* Apparition d'une ligne de narration */
+@keyframes mb-line-in {
+  from { opacity: 0; transform: translateY(16px); filter: blur(6px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+
+/* Pastille « a voté » */
+@keyframes mb-voted-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+/* Battement de cœur : Menace 70-99, minuteur < 10 s */
+@keyframes mb-heartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.08); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.05); }
+  70% { transform: scale(1); }
+}
+
+/* Pulsation lumineuse (Menace qui monte, delta > 0) */
+@keyframes mb-pulse-blood {
+  0% { box-shadow: 0 0 0 0 rgba(214, 42, 51, 0.7); }
+  100% { box-shadow: 0 0 0 28px rgba(214, 42, 51, 0); }
+}
+
+/* Secousse : mauvaise réponse, mort */
+@keyframes mb-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-12px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(4px); }
+}
+
+/* Éclair rouge plein écran : Menace à 100, mort */
+@keyframes mb-blood-flash {
+  0% { opacity: 0; }
+  10% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+/* Barre de répartition des votes (largeur cible via --mb-bar-to) */
+@keyframes mb-bar-grow {
+  from { width: 0; }
+  to { width: var(--mb-bar-to, 100%); }
+}
+
+/* Pièce lancée (égalité à 2 choix) : 1,5 s de rotations puis arrêt sur la face.
+   Face « pile » = 0deg, face « face » = 180deg ; le front règle --mb-coin-end. */
+@keyframes mb-coin-flip {
+  0% { transform: translateY(0) rotateY(0); }
+  35% { transform: translateY(-220px) rotateY(1440deg); }
+  70% { transform: translateY(0) rotateY(2520deg); }
+  85% { transform: translateY(-30px) rotateY(calc(2520deg + var(--mb-coin-end, 0deg))); }
+  100% { transform: translateY(0) rotateY(calc(2520deg + var(--mb-coin-end, 0deg))); }
+}
+
+/* Roulette (égalité à 3 choix et plus) : le front calcule --mb-roulette-end
+   = 5 tours + angle du secteur gagnant. */
+@keyframes mb-roulette-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(var(--mb-roulette-end, 1800deg)); }
+}
+
+/* Fondu entre scènes */
+@keyframes mb-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mb-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* Carte papier qui se retourne (secret, indice privé) */
+@keyframes mb-card-flip-in {
+  from { transform: perspective(800px) rotateY(-90deg); opacity: 0; }
+  to { transform: perspective(800px) rotateY(0); opacity: 1; }
+}
+
+/* Réveil du serveur : trois points qui respirent */
+@keyframes mb-breathe {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+/* Mouvement réduit : on garde les changements d'état, on supprime le spectacle.
+   La pièce et la roulette sont remplacées par un fondu sur le gagnant. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

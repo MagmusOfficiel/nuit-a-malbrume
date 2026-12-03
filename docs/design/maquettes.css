@@ -1,0 +1,72 @@
+/*
+ * Mise en page des planches de maquettes (docs uniquement).
+ * Les composants (.tv-*, .ph-*) sont décrits ici pour servir de référence
+ * directe au front ; les classes de planche (.board, .frame…) ne sont pas à reprendre.
+ */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #1a1d21;
+  color: var(--mb-text);
+  font-family: var(--mb-font-ui);
+}
+
+.board-header {
+  padding: 32px 48px 8px;
+  max-width: 1400px;
+}
+.board-header h1 { font-family: var(--mb-font-display); letter-spacing: var(--mb-tracking-display); margin: 0 0 8px; }
+.board-header p { color: var(--mb-text-2); margin: 4px 0; line-height: 1.5; }
+.board-header a { color: var(--mb-ember-300); }
+
+.toc { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 48px 24px; }
+.toc a {
+  color: var(--mb-text);
+  background: var(--mb-card);
+  border: 1px solid var(--mb-border);
+  border-radius: var(--mb-radius-pill);
+  padding: 6px 12px;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.board { display: flex; flex-wrap: wrap; gap: 48px; padding: 0 48px 64px; }
+
+.shot { display: flex; flex-direction: column; gap: 12px; }
+.shot h2 { font-size: 18px; margin: 0; }
+.shot h2 small { color: var(--mb-text-3); font-weight: 400; margin-left: 8px; font-family: var(--mb-font-code); }
+.shot .note { color: var(--mb-text-2); font-size: 14px; max-width: 960px; line-height: 1.5; margin: 0; }
+
+/* Cadre TV : canevas réel 1920 × 1080, affiché à 50 % */
+.tv-frame {
+  width: 960px;
+  height: 540px;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 0 0 10px #000, 0 20px 60px rgba(0, 0, 0, 0.6);
+  position: relative;
+}
+.tv {
+  width: 1920px;
+  height: 1080px;
+  transform: scale(0.5);
+  transform-origin: 0 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--mb-bg);
+  color: var(--mb-text);
+  font-family: var(--mb-font-ui);
+  font-size: var(--mb-tv-text-m);
+}
+
+/* Cadre téléphone : 390 × 844 (taille réelle) */
+.ph-frame {
+  width: 390px;
+  height: 844px;
+  border-radius: 44px;
+  overflow: hidden;
+  box-shadow: 0 0 0 10px #000, 0 0 0 12px #333, 0 20px 50px rgba(0, 0, 0, 0.6);
+  position: relative;
+}

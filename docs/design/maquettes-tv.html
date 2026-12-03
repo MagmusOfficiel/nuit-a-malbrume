@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Nuit à Malbrume : maquettes TV</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Maquettes uniquement : en production, les polices sont auto-hébergées avec @fontsource (voir docs/design.md §3). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="maquettes.css">
+<style>
+/* =====================================================================
+   Composants TV (canevas 1920 × 1080). À reprendre dans packages/client-tv.
+   ===================================================================== */
+
+/* --- Fond d'ambiance : décor + brume + vignette + grain --- */
+.tv-bg { position: absolute; inset: 0; z-index: 0; overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 110%, rgba(127,182,217,0.10), transparent 70%),
+    linear-gradient(180deg, #0b1016 0%, #07090c 60%, #040507 100%); }
+.tv-bg .forest { position: absolute; left: 0; right: 0; bottom: 0; height: 520px; opacity: .9; }
+.tv-bg .fog { position: absolute; left: -20%; right: -20%; height: 420px; bottom: 60px;
+  background: radial-gradient(ellipse at 30% 50%, rgba(174,184,194,.18), transparent 60%),
+              radial-gradient(ellipse at 75% 60%, rgba(174,184,194,.14), transparent 55%);
+  filter: blur(20px); animation: mb-fog-drift 40s var(--mb-ease-in-out) infinite alternate; }
+.tv-bg .fog.f2 { bottom: 200px; opacity: .6; animation-duration: 60s; animation-direction: alternate-reverse; }
+.tv-bg .vig { position: absolute; inset: 0; }
+.tv-bg.red { background: radial-gradient(ellipse at 50% 50%, var(--mb-blood-900), #000 75%); }
+.tv-bg.mb-grain { position: absolute; }
+
+.tv-safe { position: absolute; inset: var(--mb-tv-safe-y) var(--mb-tv-safe-x); z-index: 2; display: flex; flex-direction: column; }
+
+/* --- Titres --- */
+.tv-logo { font-family: var(--mb-font-display); font-weight: 700; letter-spacing: var(--mb-tracking-display);
+  text-transform: uppercase; color: var(--mb-fog-50); text-shadow: 0 0 40px rgba(127,182,217,.35); }
+.tv-logo .small { display:block; font-size: var(--mb-tv-text-s); letter-spacing: .4em; color: var(--mb-text-2); font-weight: 500; }
+.tv-logo.flicker { animation: mb-flicker 6s linear infinite; }
+.tv-h1 { font-family: var(--mb-font-display); font-size: var(--mb-tv-text-xl); margin: 0; letter-spacing: .04em; }
+.tv-kicker { font-size: var(--mb-tv-text-xs); text-transform: uppercase; letter-spacing: .3em; color: var(--mb-text-2); }
+.tv-muted { color: var(--mb-text-2); }
+
+/* --- Boutons TV (focusables au D-pad) --- */
+.tv-btn { display: inline-flex; align-items: center; gap: 20px; min-height: 104px; padding: 0 56px;
+  border-radius: var(--mb-radius-m); border: 3px solid var(--mb-border); background: var(--mb-card);
+  color: var(--mb-text); font: 600 var(--mb-tv-text-m)/1 var(--mb-font-ui); }
+.tv-btn.primary { background: var(--mb-primary); color: var(--mb-on-primary); border-color: var(--mb-primary); }
+.tv-btn.is-focused { outline: var(--mb-focus-width) solid var(--mb-focus); outline-offset: var(--mb-focus-offset);
+  box-shadow: var(--mb-shadow-glow-ember); transform: scale(var(--mb-focus-scale)); }
+.tv-btn .key { font: 600 var(--mb-tv-text-xs)/1 var(--mb-font-code); border: 2px solid currentColor; border-radius: 8px; padding: 6px 10px; opacity: .7; }
+
+/* --- HUD en jeu --- */
+.tv-hud { display: flex; justify-content: space-between; align-items: flex-start; }
+.tv-hud .scene { display: flex; flex-direction: column; gap: 6px; }
+.tv-hud .scene .chapter { font-size: var(--mb-tv-text-xs); text-transform: uppercase; letter-spacing: .3em; color: var(--mb-text-2); }
+.tv-hud .scene .title { font-family: var(--mb-font-display); font-size: var(--mb-tv-text-m); }
+
+/* --- Jauge de Menace --- */
+.menace { width: 520px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px; }
+.menace .eye { width: 64px; height: 64px; }
+.menace .label { font-size: var(--mb-tv-text-xs); letter-spacing: .3em; text-transform: uppercase; color: var(--mb-text-2); grid-column: 2; }
+.menace .value { font: 700 var(--mb-tv-text-m)/1 var(--mb-font-code); grid-row: 1 / span 2; grid-column: 3; }
+.menace .track { grid-column: 2; position: relative; height: 22px; border-radius: 11px; background: var(--mb-menace-track); overflow: visible; }
+.menace .fill { position: absolute; inset: 0 auto 0 0; border-radius: 11px; background: var(--mb-menace-c); transition: width var(--mb-dur-slow) var(--mb-ease-out); }
+.menace .tick { position: absolute; top: -6px; bottom: -6px; width: 3px; background: var(--mb-fog-500); }
+.menace .eye { grid-row: 1 / span 2; color: var(--mb-menace-c); }
+.menace.is-calme { --mb-menace-c: var(--mb-menace-calme); }
+.menace.is-tendu { --mb-menace-c: var(--mb-menace-tendu); }
+.menace.is-proche { --mb-menace-c: var(--mb-menace-proche); }
+.menace.is-proche .eye, .menace.is-proche .value { animation: mb-heartbeat 1.2s infinite; color: var(--mb-blood-300); }
+.menace.is-frappe { --mb-menace-c: var(--mb-menace-frappe); }
+.menace.is-frappe .fill { animation: mb-pulse-blood 0.8s infinite; }
+.menace .delta { position: absolute; right: -8px; top: -54px; font: 700 var(--mb-tv-text-s)/1 var(--mb-font-code); color: var(--mb-blood-300); }
+.menace.big { width: 760px; }
+
+/* --- Pastilles joueurs --- */
+.pips { display: flex; gap: 40px; justify-content: center; }
+.pip { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 150px; }
+.pip .dot { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; position: relative;
+  background: var(--mb-night-700); border: 5px dashed var(--c); color: var(--c);
+  font: 700 44px/1 var(--mb-font-display); }
+.pip .name { font-size: var(--mb-tv-text-xs); color: var(--mb-text-2); white-space: nowrap; }
+.pip .status { font-size: 24px; color: var(--mb-text-3); text-transform: uppercase; letter-spacing: .15em; }
+.pip.voted .dot { border-style: solid; background: var(--c); color: var(--mb-night-900); animation: mb-voted-pop var(--mb-dur-base) var(--mb-ease-out); }
+.pip.voted .dot::after { content: '✓'; position: absolute; right: -10px; bottom: -6px; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--mb-moss-400); color: var(--mb-night-900); font: 700 26px/40px var(--mb-font-ui); text-align: center; border: 4px solid var(--mb-bg); }
+.pip.voted .status { color: var(--mb-moss-300); }
+.pip.voted .name { color: var(--mb-text); }
+.pip.offline .dot { opacity: .45; border-style: dotted; }
+.pip.offline .status { color: var(--mb-ember-300); }
+.pip.dead .dot { filter: grayscale(1); opacity: .35; border-style: solid; }
+.pip.dead .dot::before { content: ''; position: absolute; width: 120%; height: 5px; background: var(--mb-blood-400); transform: rotate(-35deg); }
+.pip.host .name::before { content: '♛ '; color: var(--mb-ember-300); }
+.pip.npc .dot { border-style: solid; opacity: .6; }
+
+/* --- Minuteur circulaire --- */
+.timer { position: relative; width: 220px; height: 220px; }
+.timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.timer .t-track { stroke: var(--mb-menace-track); }
+.timer .t-fill { stroke: var(--mb-frost-400); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.timer .t-txt { position: absolute; inset: 0; display: grid; place-items: center; font: 700 64px/1 var(--mb-font-code); }
+.timer.urgent .t-fill { stroke: var(--mb-blood-400); }
+.timer.urgent .t-txt { color: var(--mb-blood-300); animation: mb-heartbeat 1s infinite; }
+
+/* --- Narration --- */
+.narr { margin-top: auto; margin-bottom: 40px; max-width: 1500px; align-self: center; text-align: center; }
+.narr .speaker { display: inline-flex; align-items: center; gap: 16px; font: 600 var(--mb-tv-text-s)/1 var(--mb-font-ui);
+  color: var(--c); text-transform: uppercase; letter-spacing: .2em; margin-bottom: 20px; }
+.narr .speaker::before { content: ''; width: 18px; height: 18px; border-radius: 50%; background: var(--c); }
+.narr .line { font: 500 var(--mb-tv-text-l)/var(--mb-leading-narrative) var(--mb-font-narrative); color: var(--mb-fog-50);
+  text-shadow: 0 2px 20px #000; animation: mb-line-in var(--mb-dur-slow) var(--mb-ease-out) both; }
+.narr .line.dialog { font-style: italic; }
+.narr .line.mood-cri { color: var(--mb-blood-300); font-weight: 600; animation: mb-line-in var(--mb-dur-fast) var(--mb-ease-out) both, mb-shake 400ms 200ms; }
+.narr .line.mood-colere { color: var(--mb-ember-300); font-weight: 600; }
+.narr .line.mood-chuchote { font-size: 44px; color: var(--mb-text-2); letter-spacing: .04em; }
+.progress-dots { display: flex; gap: 12px; justify-content: center; margin-top: 28px; }
+.progress-dots i { width: 14px; height: 14px; border-radius: 50%; background: var(--mb-fog-500); }
+.progress-dots i.on { background: var(--mb-fog-100); }
+.watch-phones { font-size: var(--mb-tv-text-xs); color: var(--mb-text-2); }
+
+/* --- Carte papier (indice, secret public) --- */
+.paper { background: var(--mb-paper-100); color: var(--mb-ink-900); font: 400 34px/1.4 var(--mb-font-paper);
+  padding: 32px 40px; border-radius: 4px; box-shadow: var(--mb-shadow-card); position: relative;
+  background-image: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(120,90,40,.12) 100%); }
+.paper .tag { position: absolute; top: -20px; left: 24px; background: var(--mb-blood-500); color: #fff;
+  font: 600 22px/1 var(--mb-font-ui); letter-spacing: .15em; text-transform: uppercase; padding: 10px 16px; border-radius: 4px; }
+.paper.tilt-l { transform: rotate(-1.5deg); }
+.paper.tilt-r { transform: rotate(1.2deg); }
+
+/* --- Code de salle et QR --- */
+.room-code { font: 700 var(--mb-tv-text-code)/1 var(--mb-font-display); letter-spacing: .12em; color: var(--mb-ember-300);
+  text-shadow: 0 0 60px rgba(242,163,58,.35); }
+.qr { width: 360px; height: 360px; background: #fff; padding: 24px; border-radius: var(--mb-radius-m); }
+.qr svg { width: 100%; height: 100%; display: block; }
+
+/* --- Cartes (aventures, personnages) --- */
+.card { background: var(--mb-card); border: 3px solid var(--mb-border); border-radius: var(--mb-radius-l); overflow: hidden; }
+.card.is-selected { border-color: var(--mb-ember-400); box-shadow: var(--mb-shadow-glow-ember); }
+.badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px; border-radius: var(--mb-radius-pill);
+  background: var(--mb-night-600); font: 600 var(--mb-tv-text-xs)/1 var(--mb-font-ui); color: var(--mb-text-2); }
+.badge.warn { background: var(--mb-blood-900); color: var(--mb-blood-300); }
+.badge.host { background: rgba(242,163,58,.15); color: var(--mb-ember-300); }
+
+/* --- Révélation --- */
+.tally { display: flex; flex-direction: column; gap: 28px; width: 1500px; align-self: center; }
+.tally .row { display: grid; grid-template-columns: 1fr 120px; gap: 24px; align-items: center; }
+.tally .bar-wrap { position: relative; height: 110px; border-radius: var(--mb-radius-m); background: var(--mb-night-700); overflow: hidden; border: 3px solid transparent; }
+.tally .bar { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--mb-night-500), var(--mb-night-600));
+  animation: mb-bar-grow var(--mb-reveal-bars) var(--mb-ease-out) both; }
+.tally .label { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 32px; gap: 24px; font: 600 var(--mb-tv-text-m)/1.1 var(--mb-font-ui); }
+.tally .voters { margin-left: auto; display: flex; gap: 8px; }
+.tally .voters i { width: 52px; height: 52px; border-radius: 50%; background: var(--c); display: grid; place-items: center;
+  font: 700 26px/1 var(--mb-font-display); color: var(--mb-night-900); font-style: normal; }
+.tally .count { font: 700 var(--mb-tv-text-xl)/1 var(--mb-font-code); text-align: right; }
+.tally .row.win .bar-wrap { border-color: var(--mb-ember-400); box-shadow: var(--mb-shadow-glow-ember); }
+.tally .row.win .bar { background: linear-gradient(90deg, var(--mb-ember-600), var(--mb-ember-400)); }
+.tally .row.win .label { color: var(--mb-night-900); }
+.tally .row.win .count { color: var(--mb-ember-300); }
+.tally .row.lose { opacity: .55; }
+.method { align-self: center; margin-bottom: 40px; text-align: center; }
+.method .big { font-family: var(--mb-font-display); font-size: var(--mb-tv-text-xl); }
+
+/* --- Pièce --- */
+.coin-stage { perspective: 1400px; height: 520px; display: grid; place-items: center; }
+.coin { width: 320px; height: 320px; position: relative; transform-style: preserve-3d;
+  animation: mb-coin-flip var(--mb-reveal-tiebreak) var(--mb-ease-out) both; --mb-coin-end: 180deg; }
+.coin .face { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; backface-visibility: hidden;
+  font: 700 140px/1 var(--mb-font-display); border: 14px solid #8a6a2b;
+  background: radial-gradient(circle at 35% 30%, #f6d58a, #c8963a 55%, #7a5a1f); color: #3b2a0c; }
+.coin .face.b { transform: rotateY(180deg); background: radial-gradient(circle at 35% 30%, #e9e9e9, #a4a9ae 55%, #5f6469); color: #22262a; border-color: #6c7176; }
+.coin-legend { display: flex; gap: 80px; justify-content: center; }
+.coin-legend div { display: flex; align-items: center; gap: 20px; font-size: var(--mb-tv-text-m); }
+.coin-legend b { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; font: 700 40px/1 var(--mb-font-display); }
+
+/* --- Roulette --- */
+.wheel-wrap { position: relative; width: 600px; height: 600px; }
+.wheel { width: 100%; height: 100%; animation: mb-roulette-spin var(--mb-reveal-tiebreak) cubic-bezier(.12,.6,.1,1) both; --mb-roulette-end: 1860deg; }
+.wheel-pointer { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); width: 0; height: 0;
+  border-left: 34px solid transparent; border-right: 34px solid transparent; border-top: 64px solid var(--mb-ember-400);
+  filter: drop-shadow(0 4px 10px #000); z-index: 2; }
+
+/* --- Énigme --- */
+.puzzle-grid { display: grid; grid-template-columns: 1fr 640px; gap: 64px; flex: 1; margin-top: 40px; }
+.slots { display: flex; gap: 20px; }
+.slot { width: 120px; height: 150px; border-radius: var(--mb-radius-m); background: var(--mb-night-700); border: 4px solid var(--mb-border);
+  display: grid; place-items: center; font: 700 96px/1 var(--mb-font-code); color: var(--mb-text-3); }
+.slots.wrong .slot { border-color: var(--mb-blood-400); animation: mb-shake 400ms; }
+.errors { display: flex; gap: 14px; align-items: center; }
+.errors i { width: 36px; height: 36px; border-radius: 50%; border: 4px solid var(--mb-fog-500); }
+.errors i.on { background: var(--mb-blood-400); border-color: var(--mb-blood-400); }
+.feed { display: flex; flex-direction: column; gap: 14px; font-size: var(--mb-tv-text-xs); }
+.feed .wrong b { color: var(--mb-blood-300); font-family: var(--mb-font-code); }
+.hint-box { border: 3px dashed var(--mb-ember-400); border-radius: var(--mb-radius-m); padding: 24px 28px; color: var(--mb-ember-300); font-size: var(--mb-tv-text-s); }
+
+/* --- Mort --- */
+.death-flash { position: absolute; inset: 0; background: var(--mb-blood-500); animation: mb-blood-flash 1.2s var(--mb-ease-out) both; z-index: 1; pointer-events: none; }
+.death-name { font: 700 180px/1 var(--mb-font-display); letter-spacing: .06em; color: var(--mb-fog-50); position: relative; display: inline-block; }
+.death-name::after { content: ''; position: absolute; left: -4%; right: -4%; top: 52%; height: 14px; background: var(--mb-blood-400); transform: rotate(-3deg); box-shadow: var(--mb-shadow-glow-blood); }
+
+/* --- Pause et calques --- */
+.overlay { position: absolute; inset: 0; z-index: var(--mb-z-overlay); background: var(--mb-overlay); backdrop-filter: blur(14px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; text-align: center; }
+.toast { position: absolute; top: 40px; left: 50%; transform: translateX(-50%); z-index: var(--mb-z-toast);
+  background: var(--mb-night-700); border: 3px solid var(--mb-ember-400); border-radius: var(--mb-radius-pill);
+  padding: 20px 40px; display: flex; gap: 20px; align-items: center; font-size: var(--mb-tv-text-s); }
+
+.dots-breathe { display: flex; gap: 24px; }
+.dots-breathe i { width: 28px; height: 28px; border-radius: 50%; background: var(--mb-frost-400); animation: mb-breathe 1.4s infinite; }
+.dots-breathe i:nth-child(2) { animation-delay: .2s; }
+.dots-breathe i:nth-child(3) { animation-delay: .4s; }
+
+.row { display: flex; gap: 40px; align-items: center; }
+.col { display: flex; flex-direction: column; gap: 24px; }
+.center { align-items: center; justify-content: center; text-align: center; }
+.grow { flex: 1; }
+</style>
+</head>
+<body class="mb-root">
+
+<header class="board-header">
+  <h1>Nuit à Malbrume : maquettes TV</h1>
+  <p>Canevas réel 1920 × 1080, affiché ici à 50 %. Zone sûre : 96 px à gauche et à droite, 54 px en haut et en bas. Lecture à 3 mètres : aucun texte sous 28 px.</p>
+  <p><strong>La télé n'affiche jamais de boutons de choix.</strong> Les seuls éléments focusables au D-pad sont les commandes de la télé elle-même (accueil, réveil, salle, calque « Quitter »). Spécifications complètes : <a href="../design.md">docs/design.md</a>. Maquettes téléphone : <a href="maquettes-telephone.html">maquettes-telephone.html</a>.</p>
+  <p>Sur la planche TV-01, les flèches du clavier et Entrée simulent le D-pad.</p>
+</header>
+
+<nav class="toc">
+  <a href="#tv-01">TV-01 Accueil</a><a href="#tv-02">TV-02 Réveil</a><a href="#tv-03">TV-03 Salle</a><a href="#tv-04">TV-04 Aventure</a>
+  <a href="#tv-05">TV-05 Personnages</a><a href="#tv-06">TV-06 Narration</a><a href="#tv-06b">TV-06b Secret public</a><a href="#tv-07">TV-07 Vote</a>
+  <a href="#tv-07b">TV-07b Décision solitaire</a><a href="#tv-08">TV-08 Révélation</a><a href="#tv-09">TV-09 Pièce</a><a href="#tv-10">TV-10 Roulette</a>
+  <a href="#tv-11">TV-11 Énigme</a><a href="#tv-12">TV-12 Menace</a><a href="#tv-12b">TV-12b Palier</a><a href="#tv-13">TV-13 Mort</a>
+  <a href="#tv-14">TV-14 Fin</a><a href="#tv-15">TV-15 Pause</a><a href="#tv-16">TV-16 Quitter / reconnexion</a>
+</nav>
+
+<!-- Décor réutilisé : silhouette de forêt + chalet (SVG) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="forest" viewBox="0 0 1920 520" preserveAspectRatio="none">
+      <path fill="#05070a" d="M0 520V300l40-90 30 70 40-160 45 150 30-60 50 120 40-200 50 190 30-70 45 110 60-230 50 210 40-90 40 120 50-180 45 170 35-60 40 100 60-260 55 240 30-50 45 110 40-150 50 140 35-80 40 120 55-210 50 200 35-70 40 110 60-240 50 220 30-60 40 100 45-170 40 160 35-50 40 110 55-200 45 190V520z"/>
+      <path fill="#0a0e13" d="M780 520V380h360v140z"/>
+      <path fill="#0a0e13" d="M740 390l220-150 220 150z"/>
+      <rect x="840" y="420" width="60" height="50" fill="#f2a33a" opacity=".55"/>
+      <rect x="1020" y="420" width="60" height="50" fill="#f2a33a" opacity=".25"/>
+    </symbol>
+    <symbol id="eye" viewBox="0 0 64 64">
+      <path d="M4 32C12 18 22 12 32 12s20 6 28 20c-8 14-18 20-28 20S12 46 4 32z" fill="none" stroke="currentColor" stroke-width="4"/>
+      <circle cx="32" cy="32" r="9" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="board">
+
+<!-- ============================== TV-01 ============================== -->
+<section class="shot" id="tv-01">
+  <h2>TV-01 · Accueil <small>avant tv:create</small></h2>
+  <div class="tv-frame"><div class="tv" id="dpad-demo">
+    <div class="tv-bg"><svg class="forest"><use href="#forest"/></svg><div class="fog"></div><div class="fog f2"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe center" style="gap:56px">
+      <div class="tv-logo flicker" style="font-size:150px;line-height:1">Malbrume<span class="small">Aventures à choix · entre amis</span></div>
+      <p class="tv-muted" style="font-size:var(--mb-tv-text-m);margin:0;max-width:1200px">La télé raconte. Vos téléphones décident. Le choix majoritaire l'emporte… et tout le monde n'en reviendra pas.</p>
+      <div class="col" style="align-items:center;gap:32px">
+        <button class="tv-btn primary mb-focusable is-focused" data-dpad>Créer une salle <span class="key">OK</span></button>
+        <div class="row" style="gap:32px">
+          <button class="tv-btn mb-focusable" data-dpad>Comment jouer</button>
+          <button class="tv-btn mb-focusable" data-dpad>Quitter</button>
+        </div>
+      </div>
+      <p class="tv-muted" style="font-size:var(--mb-tv-text-xs);margin:0">2 à 6 joueurs · un téléphone chacun · rien à installer sur les téléphones</p>
+    </div>
+  </div></div>
+  <p class="note">Focus initial sur « Créer une salle ». Anneau braise 6 px + agrandissement 6 % + halo : visible à 3 m. Flèches haut/bas/gauche/droite : déplacement spatial ; OK/Entrée : activer ; Retour : calque « Quitter » (TV-16). « Comment jouer » ouvre un écran de 4 règles (votes, énigmes, Menace, morts) sans autre interaction que Retour.</p>
+</section>
+
+<!-- ============================== TV-02 ============================== -->
+<section class="shot" id="tv-02">
+  <h2>TV-02 · Réveil du serveur <small>GET /health en échec ou lent</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg"><svg class="forest"><use href="#forest"/></svg><div class="fog"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe center" style="gap:48px">
+      <div class="tv-logo" style="font-size:96px">Malbrume</div>
+      <div class="dots-breathe"><i></i><i></i><i></i></div>
+      <h1 class="tv-h1">Réveil du serveur…</h1>
+      <p class="tv-muted" style="margin:0;max-width:1300px;font-size:var(--mb-tv-text-m)">Le serveur gratuit s'endort quand personne ne joue. Il met jusqu'à une minute à se réveiller. Allumez une bougie, on arrive.</p>
+      <p style="margin:0;font:500 var(--mb-tv-text-s)/1 var(--mb-font-code);color:var(--mb-frost-300)">Tentative 3 · 0:24 écoulées</p>
+      <div class="row" style="gap:32px;opacity:.5">
+        <button class="tv-btn mb-focusable">Réessayer maintenant</button>
+        <button class="tv-btn mb-focusable">Quitter</button>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Affiché si /health ne répond pas en 1,5 s. Réessai automatique toutes les 5 s pendant 90 s, compteur visible. Les boutons sont grisés (non focusables) pendant les 20 premières secondes, puis deviennent actifs avec le focus sur « Réessayer maintenant ». Après 90 s : titre « Le serveur ne répond pas », texte « Vérifiez la connexion Internet de la télé. » Dès que /health répond : fondu vers TV-03 (tv:create).</p>
+</section>
+
+<!-- ============================== TV-03 ============================== -->
+<section class="shot" id="tv-03">
+  <h2>TV-03 · Salle d'attente <small>phase lobby · room:state</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg"><svg class="forest"><use href="#forest"/></svg><div class="fog"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe">
+      <div class="row" style="justify-content:space-between">
+        <div class="tv-logo" style="font-size:56px">Malbrume</div>
+        <button class="tv-btn mb-focusable" style="min-height:80px;font-size:var(--mb-tv-text-s)">Fermer la salle</button>
+      </div>
+      <div class="row grow" style="gap:96px;justify-content:center">
+        <div class="col" style="gap:20px">
+          <div class="tv-kicker">1 · Sur votre téléphone, allez sur</div>
+          <div style="font:600 var(--mb-tv-text-l)/1 var(--mb-font-code);color:var(--mb-fog-50)">malbrume.onrender.com</div>
+          <div class="tv-kicker" style="margin-top:28px">2 · Entrez le code</div>
+          <div class="room-code">KFTR</div>
+          <div class="tv-muted" style="font-size:var(--mb-tv-text-s)">ou scannez le QR code →</div>
+        </div>
+        <div class="qr" data-qr="KFTR"></div>
+      </div>
+      <div class="col" style="gap:28px;align-items:center">
+        <div class="tv-kicker">Joueurs · 3 / 6</div>
+        <div class="pips">
+          <div class="pip host voted" style="--c:var(--mb-char-1)"><div class="dot">C</div><div class="name">Camille</div><div class="status">Hôte</div></div>
+          <div class="pip voted" style="--c:var(--mb-char-2)"><div class="dot">S</div><div class="name">Sacha</div><div class="status">Prêt</div></div>
+          <div class="pip offline" style="--c:var(--mb-char-3)"><div class="dot">L</div><div class="name">Léa</div><div class="status">Hors ligne</div></div>
+          <div class="pip" style="--c:var(--mb-fog-500)"><div class="dot">?</div><div class="name">Libre</div></div>
+          <div class="pip" style="--c:var(--mb-fog-500)"><div class="dot">?</div><div class="name">Libre</div></div>
+          <div class="pip" style="--c:var(--mb-fog-500)"><div class="dot">?</div><div class="name">Libre</div></div>
+        </div>
+        <div class="badge host">♛ Camille choisit l'aventure depuis son téléphone</div>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Code : Cinzel 200 px, braise, espacé (lisible depuis le canapé). Le QR encode <code>joinUrl</code> (dessiné localement, bibliothèque libre). Les pastilles du lobby utilisent une couleur neutre par ordre d'arrivée (--mb-char-1…6) tant qu'aucun personnage n'est attribué. Avec 1 seul joueur : badge « Il faut au moins 2 joueurs ». Focus par défaut : aucun (rien à faire sur la télé) ; une pression sur une flèche place le focus sur « Fermer la salle ».</p>
+</section>
+
+<!-- ============================== TV-04 ============================== -->
+<section class="shot" id="tv-04">
+  <h2>TV-04 · Choix de l'aventure <small>phase adventureSelect · adventure:list</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg"><div class="fog"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe" style="gap:40px">
+      <div class="row" style="justify-content:space-between">
+        <h1 class="tv-h1">Choisissez votre nuit</h1>
+        <div class="badge host">♛ Camille choisit sur son téléphone</div>
+      </div>
+      <div class="row grow" style="gap:48px;align-items:stretch">
+        <article class="card is-selected" style="flex:1.6;display:flex;flex-direction:column">
+          <div style="height:380px;position:relative;background:linear-gradient(180deg,#121a22,#07090c)"><svg class="forest" style="position:absolute;inset:auto 0 0 0;height:300px;width:100%"><use href="#forest"/></svg></div>
+          <div class="col" style="padding:40px 48px;gap:20px">
+            <div style="font:700 var(--mb-tv-text-xl)/1 var(--mb-font-display)">Nuit à Malbrume</div>
+            <div class="tv-muted" style="font:italic 500 var(--mb-tv-text-m)/1.2 var(--mb-font-narrative)">Un chalet, la brume, et quelqu'un dehors</div>
+            <div class="row" style="gap:20px;flex-wrap:wrap">
+              <span class="badge">⏱ 30 à 45 min</span><span class="badge">👥 2 à 6 joueurs</span><span class="badge warn">⚠ Déconseillé aux moins de 12 ans</span>
+            </div>
+          </div>
+        </article>
+        <article class="card" style="flex:1;display:flex;flex-direction:column;opacity:.6">
+          <div style="height:380px;background:linear-gradient(180deg,#1a1410,#07090c);display:grid;place-items:center;font:700 120px/1 var(--mb-font-display);color:var(--mb-fog-500)">?</div>
+          <div class="col" style="padding:40px 48px;gap:20px">
+            <div style="font:700 var(--mb-tv-text-l)/1 var(--mb-font-display)">La Cabane du garde</div>
+            <div class="row" style="gap:20px"><span class="badge">⏱ 5 à 10 min</span><span class="badge">👥 2 à 3</span></div>
+          </div>
+        </article>
+      </div>
+      <p class="tv-muted" style="margin:0;font:500 var(--mb-tv-text-s)/1.4 var(--mb-font-narrative);font-size:36px">Six amis passent le week-end dans un chalet perdu au fond de la forêt de Malbrume. La brume tombe, le réseau disparaît, et quelqu'un frappe à la porte.</p>
+    </div>
+  </div></div>
+  <p class="note">La télé est une vitrine : la sélection se fait sur le téléphone de l'hôte (adventure:select). La carte mise en avant est la première de la liste, puis celle confirmée. Aventure incompatible avec le nombre de joueurs : carte à 40 % d'opacité et badge « 2 à 3 joueurs : vous êtes 4 ». Avertissement de contenu toujours visible (badge sang).</p>
+</section>
+
+<!-- ============================== TV-05 ============================== -->
+<section class="shot" id="tv-05">
+  <h2>TV-05 · Attribution des personnages <small>phase characterAssign · character:state</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg"><div class="fog"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe" style="gap:36px">
+      <div class="row" style="justify-content:space-between">
+        <div class="col" style="gap:8px"><div class="tv-kicker">Nuit à Malbrume</div><h1 class="tv-h1">Qui êtes-vous ?</h1></div>
+        <div class="badge">Mode : au choix · l'hôte peut passer en « au hasard »</div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:32px;flex:1">
+        <div class="card is-selected" style="padding:32px;display:flex;gap:28px;align-items:center;border-color:#4fc3f7;box-shadow:0 0 32px rgba(79,195,247,.35)">
+          <div style="width:120px;height:120px;border-radius:50%;background:#4fc3f7;display:grid;place-items:center;font:700 60px/1 var(--mb-font-display);color:#07090c;flex:none">C</div>
+          <div class="col" style="gap:8px"><b style="font:700 44px/1 var(--mb-font-display)">Camille</b><span class="tv-muted" style="font-size:28px">Infirmière de nuit.</span><span style="color:#4fc3f7;font-size:28px;font-weight:600">→ Camille (joueuse)</span></div>
+        </div>
+        <div class="card is-selected" style="padding:32px;display:flex;gap:28px;align-items:center;border-color:#ffb74d;box-shadow:0 0 32px rgba(255,183,77,.35)">
+          <div style="width:120px;height:120px;border-radius:50%;background:#ffb74d;display:grid;place-items:center;font:700 60px/1 var(--mb-font-display);color:#07090c;flex:none">M</div>
+          <div class="col" style="gap:8px"><b style="font:700 44px/1 var(--mb-font-display)">Malo</b><span class="tv-muted" style="font-size:28px">Mécanicien.</span><span style="color:#ffb74d;font-size:28px;font-weight:600">→ Sacha</span></div>
+        </div>
+        <div class="card" style="padding:32px;display:flex;gap:28px;align-items:center">
+          <div style="width:120px;height:120px;border-radius:50%;border:5px dashed #ba68c8;display:grid;place-items:center;font:700 60px/1 var(--mb-font-display);color:#ba68c8;flex:none">J</div>
+          <div class="col" style="gap:8px"><b style="font:700 44px/1 var(--mb-font-display)">Jade</b><span class="tv-muted" style="font-size:28px">Photographe.</span><span class="tv-muted" style="font-size:28px">Libre</span></div>
+        </div>
+        <div class="card" style="padding:32px;display:flex;gap:28px;align-items:center">
+          <div style="width:120px;height:120px;border-radius:50%;border:5px dashed #81c784;display:grid;place-items:center;font:700 60px/1 var(--mb-font-display);color:#81c784;flex:none">S</div>
+          <div class="col" style="gap:8px"><b style="font:700 44px/1 var(--mb-font-display)">Sacha</b><span class="tv-muted" style="font-size:28px">L'hôte du week-end.</span><span class="tv-muted" style="font-size:28px">Libre</span></div>
+        </div>
+        <div class="card" style="padding:32px;display:flex;gap:28px;align-items:center">
+          <div style="width:120px;height:120px;border-radius:50%;border:5px dashed #e57373;display:grid;place-items:center;font:700 60px/1 var(--mb-font-display);color:#e57373;flex:none">N</div>
+          <div class="col" style="gap:8px"><b style="font:700 44px/1 var(--mb-font-display)">Nora</b><span class="tv-muted" style="font-size:28px">Coureuse de trail.</span><span class="tv-muted" style="font-size:28px">Libre</span></div>
+        </div>
+        <div class="card" style="padding:32px;display:flex;gap:28px;align-items:center">
+          <div style="width:120px;height:120px;border-radius:50%;border:5px dashed #fff176;display:grid;place-items:center;font:700 60px/1 var(--mb-font-display);color:#fff176;flex:none">T</div>
+          <div class="col" style="gap:8px"><b style="font:700 44px/1 var(--mb-font-display)">Théo</b><span class="tv-muted" style="font-size:28px">Le blagueur.</span><span class="tv-muted" style="font-size:28px">Libre</span></div>
+        </div>
+      </div>
+      <p class="tv-muted" style="margin:0;font-size:var(--mb-tv-text-s);text-align:center">Les personnages sans joueur restent dans l'histoire. Léa n'a pas encore choisi · Camille lancera la partie.</p>
+    </div>
+  </div></div>
+  <p class="note">Couleur de carte = <code>color</code> du personnage dans le JSON (jamais codée en dur). Pris : fond plein + halo de sa couleur + prénom du joueur. Libre : anneau pointillé. En mode « au hasard », les cartes affichent « Attribué au lancement » et une brève roulette de portraits joue au lancement.</p>
+</section>
+
+<!-- ============================== TV-06 ============================== -->
+<section class="shot" id="tv-06">
+  <h2>TV-06 · Narration <small>phase narration · scene:state + narration:line</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg mb-grain"><svg class="forest"><use href="#forest"/></svg><div class="fog"></div><div class="fog f2"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe">
+      <div class="tv-hud">
+        <div class="scene"><span class="chapter">Acte I — La brume</span><span class="title">Le feu s'éteint</span></div>
+        <div class="menace is-calme"><svg class="eye"><use href="#eye"/></svg><span class="label">Menace</span><div class="track"><div class="fill" style="width:20%"></div><i class="tick" style="left:40%"></i><i class="tick" style="left:70%"></i></div><span class="value">20</span></div>
+      </div>
+      <div class="narr" style="--c:#e57373">
+        <div class="speaker">Nora</div>
+        <div class="line dialog">« Vingt mètres ? Je les fais en dix secondes. »</div>
+        <div class="progress-dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+      </div>
+      <div class="row" style="justify-content:space-between">
+        <span class="watch-phones">Ligne 3 / 4</span>
+        <span class="watch-phones">♛ Camille peut passer ou mettre en pause</span>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Une seule ligne à l'écran, centrée bas, Cormorant Garamond 52 px, ombre portée pour rester lisible sur tous les décors. Narrateur : pas de nom. Réplique : nom du personnage en capitales, couleur du personnage, texte en italique entre guillemets. Humeurs : <code>tendu</code> = léger tremblement du décor, <code>peur</code> = décor assombri de 30 %, <code>cri</code> = texte rouge + secousse, <code>colere</code> = texte braise, <code>chuchote</code> = 44 px gris, <code>calme</code> = défaut. Changement de scène : fondu au noir 1,2 s + carton titre (chapitre + titre, 2 s).</p>
+</section>
+
+<!-- ============================== TV-06b ============================== -->
+<section class="shot" id="tv-06b">
+  <h2>TV-06b · Secret affiché sur la télé <small>secret:public (repli tv)</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg mb-grain"><svg class="forest"><use href="#forest"/></svg><div class="fog"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe">
+      <div class="tv-hud">
+        <div class="scene"><span class="chapter">Acte I — La brume</span><span class="title">La veillée</span></div>
+        <div class="menace is-calme"><svg class="eye"><use href="#eye"/></svg><span class="label">Menace</span><div class="track"><div class="fill" style="width:25%"></div><i class="tick" style="left:40%"></i><i class="tick" style="left:70%"></i></div><span class="value">25</span></div>
+      </div>
+      <div class="grow" style="display:grid;place-items:center">
+        <div class="paper tilt-l" style="max-width:1200px;font-size:44px;animation:mb-card-flip-in .6s var(--mb-ease-out) both">
+          <span class="tag">Découverte</span>
+          Sur la photo, un homme immobile entre deux sapins. Un masque de bois sur le visage. Une hache à la main. Il regarde le chalet.
+        </div>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Seul cas où un secret apparaît sur la télé : son destinataire est absent ou mort et l'aventure prévoit le repli <code>tv</code>. Carte papier (Special Elite sur papier), affichée par-dessus la narration jusqu'à la ligne suivante. Les secrets <code>secret:reveal</code> ne sont jamais affichés sur la télé.</p>
+</section>
+
+<!-- ============================== TV-07 ============================== -->
+<section class="shot" id="tv-07">
+  <h2>TV-07 · Vote en cours <small>phase vote · vote:open (sans choix) + vote:progress</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg mb-grain"><svg class="forest"><use href="#forest"/></svg><div class="fog"></div><div class="vig mb-vignette" style="background:radial-gradient(ellipse at center,transparent 30%,rgba(0,0,0,.85) 100%)"></div></div>
+    <div class="tv-safe">
+      <div class="tv-hud">
+        <div class="scene"><span class="chapter">Acte I — La brume</span><span class="title">On frappe</span></div>
+        <div class="menace is-tendu"><svg class="eye"><use href="#eye"/></svg><span class="label">Menace</span><div class="track"><div class="fill" style="width:45%"></div><i class="tick" style="left:40%"></i><i class="tick" style="left:70%"></i></div><span class="value">45</span></div>
+      </div>
+      <div class="col center grow" style="gap:48px">
+        <div class="tv-kicker">Décidez ensemble</div>
+        <h1 style="margin:0;font:600 var(--mb-tv-text-xl)/1.15 var(--mb-font-narrative);max-width:1400px">Quelqu'un frappe à la porte. Que faites-vous ?</h1>
+        <div class="timer"><svg viewBox="0 0 100 100"><circle class="t-track" cx="50" cy="50" r="44" fill="none" stroke-width="8"/><circle class="t-fill" cx="50" cy="50" r="44" fill="none" stroke-width="8" stroke-dasharray="276.5" stroke-dashoffset="83"/></svg><div class="t-txt">1:24</div></div>
+        <div style="font:600 var(--mb-tv-text-m)/1 var(--mb-font-ui);color:var(--mb-ember-300)">📱 Votez sur votre téléphone</div>
+      </div>
+      <div class="col" style="gap:20px;align-items:center">
+        <div class="pips">
+          <div class="pip host voted" style="--c:#4fc3f7"><div class="dot">C</div><div class="name">Camille</div><div class="status">A voté</div></div>
+          <div class="pip" style="--c:#ffb74d"><div class="dot">M</div><div class="name">Sacha</div><div class="status">Réfléchit</div></div>
+          <div class="pip voted" style="--c:#ba68c8"><div class="dot">J</div><div class="name">Léa</div><div class="status">A voté</div></div>
+          <div class="pip offline" style="--c:#e57373"><div class="dot">N</div><div class="name">Hugo</div><div class="status">Hors ligne</div></div>
+          <div class="pip dead" style="--c:#fff176"><div class="dot">T</div><div class="name">Inès</div><div class="status">Mort</div></div>
+        </div>
+        <div class="watch-phones">2 votes sur 4 · le vote se clôt dès que tout le monde a voté</div>
+      </div>
+    </div>
+  </div></div>
+  <p class="note"><strong>Aucun choix ni bouton sur la télé.</strong> Seuls la question (<code>prompt</code>), le minuteur et les pastilles « a voté » sont affichés, jamais le contenu des votes. Pastille = lettre du personnage, couleur du personnage, prénom du joueur dessous. États : réfléchit (anneau pointillé), a voté (plein + coche verte + rebond 280 ms), hors ligne (estompé), mort (gris barré, hors <code>voters</code>). Minuteur : anneau givre, passe au rouge + battement sous 10 s (<code>.timer.urgent</code>). Changer de vote ne change rien à l'écran (aucune fuite d'information).</p>
+</section>
+
+<!-- ============================== TV-07b ============================== -->
+<section class="shot" id="tv-07b">
+  <h2>TV-07b · Décision solitaire <small>vote:open avec solo</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg mb-grain"><div class="fog"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe">
+      <div class="tv-hud">
+        <div class="scene"><span class="chapter">Acte III — L'assaut</span><span class="title">La blessure</span></div>
+        <div class="menace is-proche"><svg class="eye"><use href="#eye"/></svg><span class="label">Menace</span><div class="track"><div class="fill" style="width:72%"></div><i class="tick" style="left:40%"></i><i class="tick" style="left:70%"></i></div><span class="value">72</span></div>
+      </div>
+      <div class="row grow center" style="gap:96px">
+        <div style="width:300px;height:300px;border-radius:50%;background:#4fc3f7;display:grid;place-items:center;font:700 150px/1 var(--mb-font-display);color:#07090c;box-shadow:0 0 80px rgba(79,195,247,.45)">C</div>
+        <div class="col" style="gap:28px;text-align:left;max-width:900px">
+          <div class="tv-kicker" style="color:#4fc3f7">Décision de Camille</div>
+          <h1 style="margin:0;font:600 var(--mb-tv-text-xl)/1.15 var(--mb-font-narrative)">Malo saigne. Comment le soigner ?</h1>
+          <p class="tv-muted" style="margin:0;font-size:var(--mb-tv-text-m)">Camille (joué par Camille) décide seule. Les autres peuvent la conseiller… à voix haute.</p>
+          <div class="timer" style="width:180px;height:180px"><svg viewBox="0 0 100 100"><circle class="t-track" cx="50" cy="50" r="44" fill="none" stroke-width="8"/><circle class="t-fill" cx="50" cy="50" r="44" fill="none" stroke-width="8" stroke-dasharray="276.5" stroke-dashoffset="120"/></svg><div class="t-txt" style="font-size:52px">0:34</div></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Choix réservé à un personnage (<code>solo</code>) : portrait géant à sa couleur, pas de pastilles des autres. Même règle : aucun choix affiché. Si le personnage n'est pas joué ou est mort, le moteur passe au vote du groupe (écran TV-07 normal).</p>
+</section>
+
+<!-- ============================== TV-08 ============================== -->
+<section class="shot" id="tv-08">
+  <h2>TV-08 · Révélation de la répartition <small>phase reveal · vote:result method=majority</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg"><div class="fog"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe" style="justify-content:center;gap:40px">
+      <div class="method"><div class="tv-kicker">Le groupe a choisi</div><div class="big">Majorité</div></div>
+      <div class="tally">
+        <div class="row win"><div class="bar-wrap"><div class="bar" style="--mb-bar-to:75%"></div><div class="label">Barricader la porte avec le buffet<span class="voters"><i style="--c:#4fc3f7">C</i><i style="--c:#ba68c8">J</i><i style="--c:#e57373">N</i></span></div></div><div class="count">3</div></div>
+        <div class="row lose"><div class="bar-wrap"><div class="bar" style="--mb-bar-to:25%"></div><div class="label">Ouvrir la porte<span class="voters"><i style="--c:#ffb74d">M</i></span></div></div><div class="count">1</div></div>
+        <div class="row lose"><div class="bar-wrap"><div class="bar" style="--mb-bar-to:0%"></div><div class="label">Se taire et éteindre les lumières</div></div><div class="count">0</div></div>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Chorégraphie calée sur <code>durationMs</code> (9 s) : 0-1,5 s les barres montent ensemble ; 1,5-6 s pièce ou roulette s'il y a égalité (sinon suspense : les barres restent) ; 6-9 s le gagnant s'illumine (braise), les perdants passent à 55 %. Les mini-pastilles (<code>playerIds</code>) révèlent qui a voté quoi, pour l'effet dramatique. Titres de <code>method</code> : majority « Majorité » · tie « Égalité ! Le sort décide » · no_vote « Personne n'a voté. L'hésitation coûte cher. » · reserved « Choix réservé » · story « L'histoire décide ».</p>
+</section>
+
+<!-- ============================== TV-09 ============================== -->
+<section class="shot" id="tv-09">
+  <h2>TV-09 · Égalité, pièce lancée <small>tiebreak.animation = coin</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg"><div class="fog"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe" style="justify-content:center;gap:24px">
+      <div class="method" style="margin-bottom:0"><div class="tv-kicker">2 contre 2</div><div class="big">Égalité ! Le sort décide</div></div>
+      <div class="coin-stage"><div class="coin"><div class="face a">A</div><div class="face b">B</div></div></div>
+      <div class="coin-legend">
+        <div><b style="background:radial-gradient(circle at 35% 30%,#f6d58a,#c8963a);color:#3b2a0c">A</b>Aller au grenier</div>
+        <div><b style="background:radial-gradient(circle at 35% 30%,#e9e9e9,#a4a9ae);color:#22262a">B</b>Fouiller le garage</div>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Égalité entre 2 choix. Pièce 3D (CSS <code>mb-coin-flip</code>, 4,5 s) : face or = premier choix de <code>among</code>, face argent = second. Le front règle <code>--mb-coin-end</code> à 0deg (A gagne) ou 180deg (B gagne) d'après <code>winnerChoiceId</code> : le résultat est déjà décidé par le serveur. Son : tintement à chaque rebond. Puis enchaînement sur TV-08 avec le gagnant illuminé.</p>
+</section>
+
+<!-- ============================== TV-10 ============================== -->
+<section class="shot" id="tv-10">
+  <h2>TV-10 · Égalité, roulette <small>tiebreak.animation = roulette (3 choix et plus)</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg"><div class="fog"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe row" style="justify-content:center;gap:120px">
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <svg class="wheel" viewBox="-100 -100 200 200">
+          <path d="M0 0L0 -96A96 96 0 0 1 83.1 48z" fill="#6e0a10"/>
+          <path d="M0 0L83.1 48A96 96 0 0 1 -83.1 48z" fill="#222b35"/>
+          <path d="M0 0L-83.1 48A96 96 0 0 1 0 -96z" fill="#b86e12"/>
+          <circle r="96" fill="none" stroke="#e8ecef" stroke-width="3"/>
+          <circle r="14" fill="#07090c" stroke="#e8ecef" stroke-width="3"/>
+          <text x="44" y="-14" fill="#fff" font-size="22" font-family="Cinzel" font-weight="700" text-anchor="middle">1</text>
+          <text x="0" y="62" fill="#fff" font-size="22" font-family="Cinzel" font-weight="700" text-anchor="middle">2</text>
+          <text x="-44" y="-14" fill="#fff" font-size="22" font-family="Cinzel" font-weight="700" text-anchor="middle">3</text>
+        </svg>
+      </div>
+      <div class="col" style="gap:32px;max-width:720px">
+        <div class="tv-kicker">Personne n'a voté</div>
+        <div style="font:700 var(--mb-tv-text-xl)/1.1 var(--mb-font-display)">L'hésitation coûte cher</div>
+        <div class="col" style="gap:20px;font-size:var(--mb-tv-text-m)">
+          <div class="row" style="gap:20px"><b style="width:56px;height:56px;border-radius:12px;background:#6e0a10;display:grid;place-items:center">1</b>Aller à la voiture</div>
+          <div class="row" style="gap:20px"><b style="width:56px;height:56px;border-radius:12px;background:#222b35;display:grid;place-items:center">2</b>Tenir à l'étage</div>
+          <div class="row" style="gap:20px"><b style="width:56px;height:56px;border-radius:12px;background:#b86e12;display:grid;place-items:center">3</b>Tendre un piège</div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Égalité à 3 choix ou plus, ou personne n'a voté. Secteurs égaux, couleurs alternées sang / nuit / braise (+ mousse, givre, fog-500 au-delà de 3). Le front calcule <code>--mb-roulette-end</code> = 5 tours + angle qui place le secteur gagnant sous l'aiguille. Décélération longue (4,5 s), cliquetis à chaque secteur. Mouvement réduit : la roue s'affiche arrêtée et le gagnant clignote deux fois.</p>
+</section>
+
+<!-- ============================== TV-11 ============================== -->
+<section class="shot" id="tv-11">
+  <h2>TV-11 · Énigme <small>phase puzzle · puzzle:open, puzzle:wrong, puzzle:hintAvailable</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg mb-grain" style="background:linear-gradient(180deg,#0a0d11,#040507)"><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe">
+      <div class="tv-hud">
+        <div class="scene"><span class="chapter">Énigme</span><span class="title" style="font-size:var(--mb-tv-text-xl)">Le cadenas du disjoncteur</span></div>
+        <div class="menace is-tendu"><svg class="eye"><use href="#eye"/></svg><span class="label">Menace</span><div class="track"><div class="fill" style="width:50%"></div><i class="tick" style="left:40%"></i><i class="tick" style="left:70%"></i><span class="delta">+10</span></div><span class="value">50</span></div>
+      </div>
+      <div class="puzzle-grid">
+        <div class="col" style="gap:40px">
+          <p style="margin:0;font:600 var(--mb-tv-text-l)/1.25 var(--mb-font-narrative)">Trouvez le code à 4 chiffres qui ouvre le boîtier électrique.</p>
+          <div class="paper tilt-l"><span class="tag">Indice</span>Gravé sur le couvercle : « L'année de la Grande Brume. »</div>
+          <div class="paper tilt-r"><span class="tag">Indice</span>Un calendrier jauni, ouvert sur un mois d'hiver. Aucune année.</div>
+          <div style="font-size:var(--mb-tv-text-s);color:var(--mb-ember-300)">🔒 Malo et Jade ont des indices sur leur téléphone. Lisez-les à voix haute !</div>
+        </div>
+        <div class="col" style="gap:36px">
+          <div class="row" style="justify-content:space-between">
+            <div class="timer" style="width:200px;height:200px"><svg viewBox="0 0 100 100"><circle class="t-track" cx="50" cy="50" r="44" fill="none" stroke-width="8"/><circle class="t-fill" cx="50" cy="50" r="44" fill="none" stroke-width="8" stroke-dasharray="276.5" stroke-dashoffset="150"/></svg><div class="t-txt" style="font-size:56px">1:22</div></div>
+            <div class="col" style="gap:16px;align-items:flex-end"><span class="tv-kicker">Erreurs</span><div class="errors"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+          </div>
+          <div class="slots wrong"><div class="slot">_</div><div class="slot">_</div><div class="slot">_</div><div class="slot">_</div></div>
+          <div class="feed">
+            <div class="wrong">Sacha a tenté <b>1978</b> · faux</div>
+            <div class="wrong" style="opacity:.6">Léa a tenté <b>2020</b> · faux</div>
+          </div>
+          <div class="hint-box">💡 Indice disponible, au prix de <b>+15 Menace</b>. Demandez-le depuis un téléphone.</div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Gauche : énoncé + indices communs (<code>tvClues</code>, cartes papier, image éventuelle au-dessus du texte). Droite : minuteur, 3 témoins d'erreur, cases vides (la télé montre seulement la longueur attendue, <code>answerLength</code> ; type <code>word</code> = cases lettres, <code>combination</code> = pastilles). Mauvaise réponse : secousse des cases, flash rouge de la jauge, « +10 » qui monte et s'efface, ligne dans le fil. Après 3 erreurs : encadré braise. Indice acheté : carte papier « Indice payant » ajoutée à gauche. Réussite : cases vertes avec le code, « Clac. », fondu. Temps écoulé : écran coupé au noir, puis narration de l'issue.</p>
+</section>
+
+<!-- ============================== TV-12 ============================== -->
+<section class="shot" id="tv-12">
+  <h2>TV-12 · Jauge de Menace, 4 états <small>menace:update</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg"><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe center" style="gap:64px">
+      <div class="row" style="gap:80px"><span class="tv-muted" style="width:360px;text-align:right">0-39 · calme</span><div class="menace big is-calme"><svg class="eye"><use href="#eye"/></svg><span class="label">Menace</span><div class="track"><div class="fill" style="width:20%"></div><i class="tick" style="left:40%"></i><i class="tick" style="left:70%"></i></div><span class="value">20</span></div></div>
+      <div class="row" style="gap:80px"><span class="tv-muted" style="width:360px;text-align:right">40-69 · tendu</span><div class="menace big is-tendu"><svg class="eye"><use href="#eye"/></svg><span class="label">Menace</span><div class="track"><div class="fill" style="width:55%"></div><i class="tick" style="left:40%"></i><i class="tick" style="left:70%"></i></div><span class="value">55</span></div></div>
+      <div class="row" style="gap:80px"><span class="tv-muted" style="width:360px;text-align:right">70-99 · proche</span><div class="menace big is-proche"><svg class="eye"><use href="#eye"/></svg><span class="label">Menace</span><div class="track"><div class="fill" style="width:85%"></div><i class="tick" style="left:40%"></i><i class="tick" style="left:70%"></i><span class="delta">+15</span></div><span class="value">85</span></div></div>
+      <div class="row" style="gap:80px"><span class="tv-muted" style="width:360px;text-align:right">100 · il frappe</span><div class="menace big is-frappe"><svg class="eye"><use href="#eye"/></svg><span class="label">Menace</span><div class="track"><div class="fill" style="width:100%"></div><i class="tick" style="left:40%"></i><i class="tick" style="left:70%"></i></div><span class="value">100</span></div></div>
+    </div>
+  </div></div>
+  <p class="note">Toujours en haut à droite en jeu (520 px). L'œil change de couleur avec l'état. Repères fixes à 40 et 70 (paliers de l'aventure : les positions viennent de <code>menace.thresholds</code>). Hausse : remplissage 600 ms + pulsation rouge + « +N » ; baisse : remplissage qui recule + « −N » en vert mousse. Proche : l'œil et la valeur battent comme un cœur ; un battement sourd joue en son. À 100 : flash rouge plein écran, puis mort (TV-13) et retour à 60.</p>
+</section>
+
+<!-- ============================== TV-12b ============================== -->
+<section class="shot" id="tv-12b">
+  <h2>TV-12b · Palier de Menace franchi <small>narration:line d'un palier (70)</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg mb-grain" style="background:radial-gradient(ellipse at 50% 60%,#1b0507,#040507 70%)"><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe">
+      <div class="tv-hud"><div></div><div class="menace is-proche"><svg class="eye"><use href="#eye"/></svg><span class="label">Menace</span><div class="track"><div class="fill" style="width:70%"></div><i class="tick" style="left:40%"></i><i class="tick" style="left:70%"></i></div><span class="value">70</span></div></div>
+      <div class="col center grow" style="gap:40px">
+        <svg style="width:200px;height:200px;color:var(--mb-blood-400);animation:mb-heartbeat 1.2s infinite"><use href="#eye"/></svg>
+        <div class="narr" style="margin:0"><div class="line">Il est tout près. Vous entendez sa respiration derrière les murs.</div></div>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Quand une ligne de palier arrive, le décor passe au rouge sombre, un grand œil bat au centre, puis la narration reprend normalement.</p>
+</section>
+
+<!-- ============================== TV-13 ============================== -->
+<section class="shot" id="tv-13">
+  <h2>TV-13 · Mort <small>phase death · death:announce</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg red mb-grain"><div class="vig mb-vignette"></div></div>
+    <div class="death-flash"></div>
+    <div class="tv-safe center" style="gap:56px">
+      <div class="tv-kicker" style="color:var(--mb-blood-300)">Joué par Sacha</div>
+      <div class="death-name">MALO</div>
+      <p style="margin:0;max-width:1300px;font:500 var(--mb-tv-text-l)/1.4 var(--mb-font-narrative)">Une main gantée a surgi du noir. Puis plus rien.</p>
+      <div class="row" style="gap:24px"><span class="badge" style="font-size:var(--mb-tv-text-s)">Survivants : 4</span><span class="badge" style="font-size:var(--mb-tv-text-s)">Sacha devient spectateur</span></div>
+    </div>
+  </div></div>
+  <p class="note">Séquence (<code>durationMs</code> 6 s) : flash rouge 1,2 s + coupure du son d'ambiance, nom du personnage en Cinzel 180 px barré d'un trait sang, texte de mort (neutre, rédigé par l'aventure), compteur de survivants. Personnage non joué : « Personnage de l'histoire » à la place de « Joué par… ». Plusieurs morts : un écran par personnage. Pas d'image gore : la suggestion suffit.</p>
+</section>
+
+<!-- ============================== TV-14 ============================== -->
+<section class="shot" id="tv-14">
+  <h2>TV-14 · Fin <small>phase ending · ending:show</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg" style="background:linear-gradient(180deg,#1d2530 0%,#3a3f47 55%,#0b0e12 100%)"><svg class="forest"><use href="#forest"/></svg><div class="fog"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe" style="gap:40px">
+      <div class="col center" style="gap:16px;margin-top:20px">
+        <span class="badge" style="background:rgba(143,211,168,.15);color:var(--mb-moss-300)">Fin 6 sur 7 · Victoire</span>
+        <div style="font:700 var(--mb-tv-text-xxl)/1 var(--mb-font-display);letter-spacing:.04em">Le Veilleur pris au piège</div>
+        <p style="margin:0;max-width:1400px;font:italic 500 var(--mb-tv-text-l)/1.4 var(--mb-font-narrative);color:var(--mb-fog-100)">L'aube se lève sur Malbrume. Dans la cave, quelque chose frappe encore. Plus pour longtemps.</p>
+      </div>
+      <div class="grow"></div>
+      <div class="pips" style="gap:56px">
+        <div class="pip" style="--c:#4fc3f7"><div class="dot" style="border-style:solid;background:#4fc3f7;color:#07090c">C</div><div class="name" style="color:var(--mb-text)">Camille</div><div class="status" style="color:var(--mb-moss-300)">Survit</div></div>
+        <div class="pip dead" style="--c:#ffb74d"><div class="dot">M</div><div class="name">Malo · Sacha</div><div class="status" style="color:var(--mb-blood-300)">Mort</div></div>
+        <div class="pip" style="--c:#ba68c8"><div class="dot" style="border-style:solid;background:#ba68c8;color:#07090c">J</div><div class="name" style="color:var(--mb-text)">Jade · Léa</div><div class="status" style="color:var(--mb-moss-300)">Survit</div></div>
+        <div class="pip npc" style="--c:#81c784"><div class="dot">S</div><div class="name">Sacha</div><div class="status" style="color:var(--mb-moss-300)">Survit</div></div>
+        <div class="pip dead" style="--c:#e57373"><div class="dot">N</div><div class="name">Nora</div><div class="status" style="color:var(--mb-blood-300)">Morte</div></div>
+        <div class="pip npc" style="--c:#fff176"><div class="dot">T</div><div class="name">Théo</div><div class="status" style="color:var(--mb-moss-300)">Survit</div></div>
+      </div>
+      <p class="tv-muted" style="margin:0;text-align:center;font-size:var(--mb-tv-text-s)">♛ Camille peut relancer une partie depuis son téléphone</p>
+    </div>
+  </div></div>
+  <p class="note">Les lignes de <code>lines</code> défilent d'abord une par une (comme TV-06), puis l'écran récapitulatif reste affiché. Couleur du ciel selon <code>tone</code> : victoire = aube bleu-gris claire, amère = gris délavé, mystère = violet sombre, tragique = noir et rouge. Badge « Fin N sur 7 » (N = position dans <code>endings</code>, total = nombre de fins de l'aventure). Personnages non joués : pastille estompée, nom seul.</p>
+</section>
+
+<!-- ============================== TV-15 ============================== -->
+<section class="shot" id="tv-15">
+  <h2>TV-15 · Pause <small>phase paused · game:paused</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg mb-grain"><svg class="forest"><use href="#forest"/></svg><div class="fog"></div><div class="vig mb-vignette"></div></div>
+    <div class="tv-safe"><div class="narr"><div class="line">Quelqu'un frappe à la porte. Que faites-vous ?</div></div></div>
+    <div class="overlay">
+      <div style="font:700 var(--mb-tv-text-xxl)/1 var(--mb-font-display);letter-spacing:.3em">PAUSE</div>
+      <p class="tv-muted" style="margin:0;font-size:var(--mb-tv-text-m)">Mise en pause par Camille</p>
+      <div class="badge" style="font-size:var(--mb-tv-text-s);padding:16px 28px">⏸ Vote figé · 1:24 restantes</div>
+      <p class="tv-muted" style="margin:0;font-size:var(--mb-tv-text-s)">Seul l'hôte peut reprendre la partie, depuis son téléphone.</p>
+    </div>
+  </div></div>
+  <p class="note">Calque flou par-dessus l'écran gelé (phase <code>resumePhase</code>). Musique baissée à 20 %, minuteurs figés. Reprise : fondu du calque 280 ms puis compte à rebours relancé avec <code>remainingMs</code>.</p>
+</section>
+
+<!-- ============================== TV-16 ============================== -->
+<section class="shot" id="tv-16">
+  <h2>TV-16 · Touche Retour et perte de connexion <small>calque Quitter · toast reconnexion</small></h2>
+  <div class="tv-frame"><div class="tv">
+    <div class="tv-bg mb-grain"><svg class="forest"><use href="#forest"/></svg><div class="fog"></div><div class="vig mb-vignette"></div></div>
+    <div class="toast"><div class="dots-breathe" style="gap:10px"><i style="width:16px;height:16px;background:var(--mb-ember-400)"></i><i style="width:16px;height:16px;background:var(--mb-ember-400)"></i><i style="width:16px;height:16px;background:var(--mb-ember-400)"></i></div>Connexion perdue · reconnexion…</div>
+    <div class="overlay">
+      <h1 class="tv-h1">Quitter la partie ?</h1>
+      <p class="tv-muted" style="margin:0;font-size:var(--mb-tv-text-m);max-width:1100px">La salle KFTR sera fermée pour tout le monde.</p>
+      <div class="row" style="gap:40px">
+        <button class="tv-btn primary mb-focusable is-focused">Rester</button>
+        <button class="tv-btn mb-focusable">Quitter</button>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Touche Retour de la télécommande en cours de partie : calque de confirmation, focus par défaut sur « Rester » (action sûre). Retour une seconde fois = Rester. Toast de reconnexion : en haut, braise, affiché dès la coupure du socket, retiré au <code>session:sync</code>. Après 30 s sans succès : toast rouge « Serveur injoignable » et retour possible à TV-02.</p>
+</section>
+
+</main>
+
+<script>
+/* QR de démonstration (motif pseudo-aléatoire stable). En production : bibliothèque libre (ex. qrcode) qui encode joinUrl. */
+document.querySelectorAll('[data-qr]').forEach(function (el) {
+  var n = 29, s = '', seed = 7;
+  function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  function finder(x, y) { return '<rect x="' + x + '" y="' + y + '" width="7" height="7"/><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="3" height="3"/>'; }
+  for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+    var inF = (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+    if (!inF && rnd() > 0.52) s += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+  }
+  el.innerHTML = '<svg viewBox="0 0 ' + n + ' ' + n + '" shape-rendering="crispEdges" fill="#07090c">' + s + finder(0, 0) + finder(n - 7, 0) + finder(0, n - 7) + '</svg>';
+});
+
+/* Démo D-pad sur TV-01 : flèches = déplacement spatial, Entrée = activer. */
+(function () {
+  var root = document.getElementById('dpad-demo');
+  var items = Array.prototype.slice.call(root.querySelectorAll('[data-dpad]'));
+  var cur = 0;
+  function focus(i) { items[cur].classList.remove('is-focused'); cur = i; items[cur].classList.add('is-focused'); }
+  function center(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  document.addEventListener('keydown', function (e) {
+    var dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (!dir) return;
+    var c = center(items[cur]), best = -1, bestD = Infinity;
+    items.forEach(function (el, i) {
+      if (i === cur) return;
+      var p = center(el), dx = p.x - c.x, dy = p.y - c.y;
+      if (dx * dir[0] + dy * dir[1] <= 0) return;
+      var d = Math.abs(dx * dir[0] + dy * dir[1]) + 2 * Math.abs(dx * dir[1] + dy * dir[0]);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    if (best >= 0) { focus(best); e.preventDefault(); }
+  });
+})();
+</script>
+</body>
+</html>

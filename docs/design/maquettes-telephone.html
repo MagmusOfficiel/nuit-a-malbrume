@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Nuit à Malbrume : maquettes téléphone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Maquettes uniquement : en production, les polices sont auto-hébergées avec @fontsource (voir docs/design.md §3). -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="maquettes.css">
+<style>
+/* =====================================================================
+   Composants téléphone (390 × 844 de référence, 360 à 430 de large).
+   À reprendre dans packages/client-phone.
+   ===================================================================== */
+.ph { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--mb-bg); color: var(--mb-text);
+  font: 400 var(--mb-ph-text-m)/1.4 var(--mb-font-ui); padding-top: 44px; /* encoche */ }
+.ph.red { background: radial-gradient(ellipse at 50% 30%, var(--mb-blood-900), var(--mb-night-950) 75%); }
+
+/* Barre du haut : code de salle · joueur · Menace */
+.ph-top { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--mb-border); }
+.ph-top .code { font: 700 var(--mb-ph-text-s)/1 var(--mb-font-display); letter-spacing: .12em; color: var(--mb-ember-300); }
+.ph-top .me { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: var(--mb-ph-text-s); font-weight: 600; }
+.ph-top .me i { width: 28px; height: 28px; border-radius: 50%; background: var(--c); color: var(--mb-night-900); display: grid; place-items: center;
+  font: 700 14px/1 var(--mb-font-display); font-style: normal; }
+.ph-top .host { color: var(--mb-ember-300); font-size: 14px; }
+.mini-menace { display: flex; align-items: center; gap: 6px; font: 700 14px/1 var(--mb-font-code); }
+.mini-menace .bar { width: 48px; height: 6px; border-radius: 3px; background: var(--mb-menace-track); position: relative; overflow: hidden; }
+.mini-menace .bar b { position: absolute; inset: 0 auto 0 0; background: var(--c); }
+
+.ph-body { flex: 1; overflow: hidden; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 16px; }
+.ph-body.center { align-items: center; justify-content: center; text-align: center; }
+.ph-foot { padding: 12px 20px 34px; /* barre d'accueil iOS */ display: flex; flex-direction: column; gap: 10px; }
+
+.ph-h1 { font: 700 var(--mb-ph-text-xl)/1.15 var(--mb-font-display); margin: 0; letter-spacing: .02em; }
+.ph-h2 { font: 600 var(--mb-ph-text-l)/1.25 var(--mb-font-narrative); margin: 0; }
+.ph-kicker { font-size: 13px; text-transform: uppercase; letter-spacing: .2em; color: var(--mb-text-2); }
+.muted { color: var(--mb-text-2); }
+.small { font-size: var(--mb-ph-text-xs); }
+
+/* Champs */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: var(--mb-ph-text-s); font-weight: 600; }
+.input { min-height: var(--mb-touch-min); border-radius: var(--mb-radius-m); border: 2px solid var(--mb-border); background: var(--mb-night-700);
+  color: var(--mb-text); padding: 0 16px; font: 500 var(--mb-ph-text-l)/1 var(--mb-font-ui); display: flex; align-items: center; }
+.input.code { font: 700 var(--mb-ph-text-code)/1 var(--mb-font-display); letter-spacing: .3em; text-transform: uppercase; justify-content: center; color: var(--mb-ember-300); min-height: 76px; }
+.input.focus { border-color: var(--mb-ember-400); box-shadow: 0 0 0 3px rgba(242,163,58,.25); }
+.input.error { border-color: var(--mb-blood-400); }
+.err { color: var(--mb-blood-300); font-size: var(--mb-ph-text-s); }
+
+/* Boutons */
+.btn { min-height: var(--mb-touch-min); border-radius: var(--mb-radius-m); border: 2px solid var(--mb-border); background: var(--mb-card);
+  color: var(--mb-text); font: 600 var(--mb-ph-text-m)/1.2 var(--mb-font-ui); padding: 14px 18px; display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.btn.primary { background: var(--mb-primary); border-color: var(--mb-primary); color: var(--mb-on-primary); }
+.btn.danger { background: var(--mb-danger); border-color: var(--mb-danger); color: #fff; }
+.btn.ghost { background: transparent; }
+.btn:disabled, .btn.disabled { opacity: .4; }
+
+/* Choix de vote */
+.choice { min-height: 72px; border-radius: var(--mb-radius-m); border: 2px solid var(--mb-border); background: var(--mb-night-700);
+  padding: 14px 16px; display: flex; align-items: center; gap: 14px; text-align: left; font: 600 var(--mb-ph-text-m)/1.3 var(--mb-font-ui); color: var(--mb-text); width: 100%; }
+.choice .radio { width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--mb-fog-500); flex: none; }
+.choice.selected { border-color: var(--mb-ember-400); background: rgba(242,163,58,.12); }
+.choice.selected .radio { border-color: var(--mb-ember-400); background: radial-gradient(circle, var(--mb-ember-400) 45%, transparent 50%); }
+.choice.reserved { border-color: var(--c); border-style: dashed; }
+.choice .tag { display: block; font: 600 12px/1 var(--mb-font-ui); text-transform: uppercase; letter-spacing: .12em; color: var(--c); margin-bottom: 6px; }
+.choice.closed { opacity: .45; }
+
+/* Minuteur linéaire */
+.ph-timer { display: flex; align-items: center; gap: 10px; font: 700 var(--mb-ph-text-m)/1 var(--mb-font-code); }
+.ph-timer .bar { flex: 1; height: 8px; border-radius: 4px; background: var(--mb-menace-track); overflow: hidden; position: relative; }
+.ph-timer .bar b { position: absolute; inset: 0 auto 0 0; background: var(--mb-frost-400); }
+.ph-timer.urgent { color: var(--mb-blood-300); }
+.ph-timer.urgent .bar b { background: var(--mb-blood-400); }
+
+/* Carte papier (secret, indice privé) */
+.paper { background: var(--mb-paper-100); color: var(--mb-ink-900); font: 400 19px/1.45 var(--mb-font-paper); padding: 26px 20px 20px;
+  border-radius: 4px; position: relative; box-shadow: var(--mb-shadow-card); animation: mb-card-flip-in .6s var(--mb-ease-out) both; }
+.paper .tag { position: absolute; top: -12px; left: 14px; background: var(--mb-blood-500); color: #fff; font: 600 12px/1 var(--mb-font-ui);
+  letter-spacing: .12em; text-transform: uppercase; padding: 7px 10px; border-radius: 3px; }
+.paper .aloud { display: inline-flex; align-items: center; gap: 6px; font: 700 13px/1 var(--mb-font-ui); text-transform: uppercase; letter-spacing: .1em;
+  color: var(--mb-blood-700); margin-bottom: 10px; }
+
+/* Clavier de code */
+.cells { display: flex; gap: 10px; justify-content: center; }
+.cell { width: 64px; height: 80px; border-radius: var(--mb-radius-m); border: 2px solid var(--mb-border); background: var(--mb-night-700);
+  display: grid; place-items: center; font: 700 var(--mb-ph-text-code)/1 var(--mb-font-code); }
+.cell.cur { border-color: var(--mb-ember-400); box-shadow: 0 0 0 3px rgba(242,163,58,.25); }
+.cells.wrong .cell { border-color: var(--mb-blood-400); color: var(--mb-blood-300); animation: mb-shake 400ms; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.keypad button { min-height: 58px; border-radius: var(--mb-radius-m); border: 0; background: var(--mb-night-600); color: var(--mb-text); font: 600 26px/1 var(--mb-font-code); }
+.keypad button.fn { background: var(--mb-night-700); font: 600 16px/1 var(--mb-font-ui); }
+
+/* Joueurs (liste compacte) */
+.plist { display: flex; flex-direction: column; gap: 8px; }
+.plist .p { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--mb-radius-m); background: var(--mb-night-700); }
+.plist .p i { width: 32px; height: 32px; border-radius: 50%; background: var(--c); color: var(--mb-night-900); display: grid; place-items: center; font: 700 15px/1 var(--mb-font-display); font-style: normal; }
+.plist .p .st { margin-left: auto; font-size: 13px; color: var(--mb-text-3); }
+.plist .p.off { opacity: .5; }
+
+/* Personnages */
+.chars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.char { border-radius: var(--mb-radius-m); border: 2px solid var(--mb-border); background: var(--mb-night-700); padding: 14px 12px; display: flex; flex-direction: column; gap: 6px; min-height: 120px; text-align: left; color: var(--mb-text); }
+.char .av { width: 40px; height: 40px; border-radius: 50%; border: 3px dashed var(--c); color: var(--c); display: grid; place-items: center; font: 700 18px/1 var(--mb-font-display); }
+.char b { font: 700 17px/1 var(--mb-font-display); }
+.char span { font-size: 13px; color: var(--mb-text-2); line-height: 1.3; }
+.char.mine { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--mb-night-700)); }
+.char.mine .av { background: var(--c); color: var(--mb-night-900); border-style: solid; }
+.char.taken { opacity: .45; }
+
+/* Barre de l'hôte */
+.host-bar { display: flex; gap: 8px; padding: 10px 12px 30px; border-top: 1px solid var(--mb-border); background: var(--mb-night-800); }
+.host-bar .btn { min-height: 52px; font-size: var(--mb-ph-text-s); }
+.host-bar .crown { color: var(--mb-ember-300); font-size: 12px; text-transform: uppercase; letter-spacing: .15em; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; }
+
+/* Feuille modale */
+.sheet-bg { position: absolute; inset: 0; background: var(--mb-overlay); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--mb-night-800); border-radius: 22px 22px 0 0; padding: 12px 20px 34px;
+  display: flex; flex-direction: column; gap: 12px; border-top: 1px solid var(--mb-border); }
+.sheet .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--mb-fog-500); align-self: center; margin-bottom: 6px; }
+
+.banner { margin: 0 16px; padding: 10px 14px; border-radius: var(--mb-radius-m); font-size: var(--mb-ph-text-s); display: flex; gap: 10px; align-items: center; }
+.banner.warn { background: rgba(242,163,58,.12); border: 1px solid var(--mb-ember-600); color: var(--mb-ember-300); }
+.banner.ok { background: rgba(95,163,122,.14); border: 1px solid var(--mb-moss-400); color: var(--mb-moss-300); }
+.banner.bad { background: var(--mb-blood-900); border: 1px solid var(--mb-blood-500); color: var(--mb-blood-300); }
+
+.tv-icon { width: 120px; height: 90px; border: 4px solid var(--mb-fog-300); border-radius: 10px; position: relative; display: grid; place-items: center; }
+.tv-icon::after { content: ''; position: absolute; bottom: -18px; width: 50px; height: 4px; background: var(--mb-fog-300); border-radius: 2px; }
+.tv-icon b { width: 14px; height: 14px; border-radius: 50%; background: var(--mb-ember-400); animation: mb-breathe 1.6s infinite; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--mb-radius-pill); background: var(--mb-night-600); font-size: 13px; font-weight: 600; color: var(--mb-text-2); }
+</style>
+</head>
+<body class="mb-root">
+
+<header class="board-header">
+  <h1>Nuit à Malbrume : maquettes téléphone</h1>
+  <p>Référence 390 × 844, à l'échelle 1. Mise en page fluide de 360 à 430 px de large, en portrait uniquement. Cibles tactiles d'au moins 56 px, utilisables d'une main : les actions sont en bas de l'écran.</p>
+  <p>Le téléphone est la manette. Il n'affiche jamais la narration complète : il renvoie vers la télé. Spécifications : <a href="../design.md">docs/design.md</a>. Maquettes TV : <a href="maquettes-tv.html">maquettes-tv.html</a>.</p>
+</header>
+
+<nav class="toc">
+  <a href="#ph-01">PH-01 Rejoindre</a><a href="#ph-02">PH-02 Attente</a><a href="#ph-02b">PH-02b Attente (hôte)</a><a href="#ph-03">PH-03 Aventure (hôte)</a>
+  <a href="#ph-04">PH-04 Personnage</a><a href="#ph-05">PH-05 Regardez la télé</a><a href="#ph-06">PH-06 Vote</a><a href="#ph-07">PH-07 Choix réservé</a>
+  <a href="#ph-07b">PH-07b Décision solitaire</a><a href="#ph-08">PH-08 Résultat</a><a href="#ph-09">PH-09 Saisie de code</a><a href="#ph-09b">PH-09b Erreur et indice</a>
+  <a href="#ph-10">PH-10 Indice secret</a><a href="#ph-11">PH-11 Mort</a><a href="#ph-11b">PH-11b Spectateur</a><a href="#ph-12">PH-12 Contrôles de l'hôte</a>
+  <a href="#ph-13">PH-13 Pause</a><a href="#ph-14">PH-14 Fin</a><a href="#ph-15">PH-15 Reconnexion</a>
+</nav>
+
+<main class="board">
+
+<!-- ============================== PH-01 ============================== -->
+<section class="shot" id="ph-01">
+  <h2>PH-01 · Rejoindre <small>player:join</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-body" style="gap:22px;padding-top:40px">
+      <div style="text-align:center"><div style="font:700 34px/1 var(--mb-font-display);letter-spacing:.1em;animation:mb-flicker 6s infinite">MALBRUME</div><div class="muted small" style="margin-top:8px">Votre téléphone est votre manette</div></div>
+      <div class="field"><label>Code de la salle (sur la télé)</label><div class="input code focus">KFTR</div></div>
+      <div class="field"><label>Votre prénom</label><div class="input error">Camille</div><span class="err">Ce prénom est déjà pris dans la salle.</span></div>
+      <p class="muted small" style="margin:0">16 caractères maximum. Rien à installer : gardez juste cette page ouverte.</p>
+    </div>
+    <div class="ph-foot"><button class="btn primary">Entrer dans la salle</button></div>
+  </div></div>
+  <p class="note">Le code est pré-rempli si la page est ouverte via le QR (<code>?code=</code>). Champ code : 4 lettres, majuscules forcées à l'affichage, clavier texte sans autocorrection. Le bouton reste désactivé tant que le code n'a pas 4 lettres et que le prénom est vide. Messages d'erreur : voir design.md §8.</p>
+</section>
+
+<!-- ============================== PH-02 ============================== -->
+<section class="shot" id="ph-02">
+  <h2>PH-02 · Attente <small>phase lobby, joueur</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="me" style="--c:var(--mb-char-2)"><i>S</i>Sacha</span></div>
+    <div class="ph-body center" style="gap:24px">
+      <div class="tv-icon"><b></b></div>
+      <h1 class="ph-h1">Vous êtes dans la salle</h1>
+      <p class="muted" style="margin:0">Camille (l'hôte) va choisir l'aventure. Posez votre téléphone, servez-vous un verre.</p>
+      <div class="plist" style="width:100%;text-align:left">
+        <div class="p" style="--c:var(--mb-char-1)"><i>C</i>Camille<span class="st" style="color:var(--mb-ember-300)">♛ Hôte</span></div>
+        <div class="p" style="--c:var(--mb-char-2)"><i>S</i>Sacha (vous)<span class="st">Prêt</span></div>
+        <div class="p off" style="--c:var(--mb-char-3)"><i>L</i>Léa<span class="st">Hors ligne</span></div>
+      </div>
+    </div>
+    <div class="ph-foot"><button class="btn ghost">Quitter la salle</button></div>
+  </div></div>
+  <p class="note">Mêmes écrans d'attente pendant le choix de l'aventure (titre « L'hôte choisit l'aventure… »). « Quitter la salle » (player:leave) n'existe qu'avant le lancement et à la fin.</p>
+</section>
+
+<!-- ============================== PH-02b ============================== -->
+<section class="shot" id="ph-02b">
+  <h2>PH-02b · Attente, hôte <small>host:openAdventures</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="me" style="--c:var(--mb-char-1)"><i>C</i>Camille <span class="host">♛</span></span></div>
+    <div class="ph-body" style="gap:18px">
+      <div class="pill" style="align-self:flex-start;color:var(--mb-ember-300);background:rgba(242,163,58,.12)">♛ Vous êtes l'hôte</div>
+      <h1 class="ph-h1">3 joueurs connectés</h1>
+      <p class="muted" style="margin:0">Attendez tout le monde (6 au maximum), puis choisissez l'aventure. Vous pourrez mettre en pause et passer les narrations.</p>
+      <div class="plist">
+        <div class="p" style="--c:var(--mb-char-1)"><i>C</i>Camille (vous)<span class="st" style="color:var(--mb-ember-300)">♛ Hôte</span></div>
+        <div class="p" style="--c:var(--mb-char-2)"><i>S</i>Sacha<span class="st">Prêt</span></div>
+        <div class="p" style="--c:var(--mb-char-3)"><i>L</i>Léa<span class="st">Prête</span></div>
+      </div>
+    </div>
+    <div class="ph-foot"><button class="btn primary">Choisir l'aventure →</button><span class="muted small" style="text-align:center">Il faut au moins 2 joueurs.</span></div>
+  </div></div>
+  <p class="note">Avec un seul joueur, le bouton est désactivé et la mention reste visible. Si l'hôte part ou reste hors ligne plus de 60 s, le rôle passe au joueur suivant (bandeau « Vous êtes maintenant l'hôte »).</p>
+</section>
+
+<!-- ============================== PH-03 ============================== -->
+<section class="shot" id="ph-03">
+  <h2>PH-03 · Choix de l'aventure, hôte <small>adventure:select · host:back</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="me" style="--c:var(--mb-char-1)"><i>C</i>Camille <span class="host">♛</span></span></div>
+    <div class="ph-body" style="gap:14px">
+      <h1 class="ph-h1">Quelle aventure ?</h1>
+      <button class="choice selected" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <span style="font:700 20px/1 var(--mb-font-display)">Nuit à Malbrume</span>
+        <span class="muted" style="font:italic 500 17px/1.3 var(--mb-font-narrative)">Un chalet, la brume, et quelqu'un dehors</span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill">30-45 min</span><span class="pill">2-6 joueurs</span><span class="pill" style="color:var(--mb-blood-300);background:var(--mb-blood-900)">12 ans et plus</span></span>
+      </button>
+      <button class="choice closed" style="flex-direction:column;align-items:flex-start;gap:8px">
+        <span style="font:700 20px/1 var(--mb-font-display)">La Cabane du garde</span>
+        <span style="display:flex;gap:6px"><span class="pill">5-10 min</span><span class="pill">2-3 joueurs</span></span>
+        <span class="err small">Prévue pour 2 à 3 joueurs : vous êtes 4.</span>
+      </button>
+    </div>
+    <div class="ph-foot"><button class="btn primary">Jouer « Nuit à Malbrume »</button><button class="btn ghost">← Retour</button></div>
+  </div></div>
+  <p class="note">Les autres joueurs voient PH-02 avec le titre « Camille choisit l'aventure… ». La télé montre TV-04. Aventure hors bornes de joueurs : grisée, raison affichée.</p>
+</section>
+
+<!-- ============================== PH-04 ============================== -->
+<section class="shot" id="ph-04">
+  <h2>PH-04 · Personnage <small>characterAssign · character:choose</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="me" style="--c:#ba68c8"><i>J</i>Léa</span></div>
+    <div class="ph-body" style="gap:14px">
+      <h1 class="ph-h1">Choisissez votre personnage</h1>
+      <div class="chars">
+        <button class="char taken" style="--c:#4fc3f7"><span class="av">C</span><b>Camille</b><span>Pris par Camille</span></button>
+        <button class="char taken" style="--c:#ffb74d"><span class="av">M</span><b>Malo</b><span>Pris par Sacha</span></button>
+        <button class="char mine" style="--c:#ba68c8"><span class="av">J</span><b>Jade ✓</b><span>Photographe. Ne quitte jamais son appareil.</span></button>
+        <button class="char" style="--c:#81c784"><span class="av">S</span><b>Sacha</b><span>L'hôte du week-end. Le chalet était à son oncle.</span></button>
+        <button class="char" style="--c:#e57373"><span class="av">N</span><b>Nora</b><span>Coureuse de trail. La plus rapide.</span></button>
+        <button class="char" style="--c:#fff176"><span class="av">T</span><b>Théo</b><span>Le blagueur. Briquet et bombe de laque.</span></button>
+      </div>
+    </div>
+    <div class="ph-foot"><span class="muted small" style="text-align:center">Touchez votre personnage pour le libérer. En attente du lancement par Camille.</span></div>
+  </div></div>
+  <p class="note">Mode « au hasard » : la grille est remplacée par « Les personnages seront tirés au sort au lancement ». Hôte : en plus, un sélecteur de mode (Au choix / Au hasard, deux boutons segmentés) et le bouton principal « Lancer la partie » en bas, désactivé tant que le nombre de joueurs est hors bornes. Après le lancement : carte plein écran « Vous êtes Jade » (couleur du personnage, description) pendant 4 s.</p>
+</section>
+
+<!-- ============================== PH-05 ============================== -->
+<section class="shot" id="ph-05">
+  <h2>PH-05 · Regardez la télé <small>narration (joueur)</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="mini-menace" style="--c:var(--mb-menace-calme)">👁<span class="bar"><b style="width:20%"></b></span>20</span><span class="me" style="--c:#ba68c8"><i>J</i>Jade</span></div>
+    <div class="ph-body center" style="gap:24px">
+      <div class="tv-icon"><b></b></div>
+      <div class="ph-kicker">Acte I — La brume</div>
+      <h1 class="ph-h1">Regardez la télé</h1>
+      <p class="muted" style="margin:0">L'histoire continue. Votre téléphone vibrera quand il faudra décider.</p>
+      <button class="btn ghost" style="width:auto;margin-top:12px">📜 Mes secrets (1)</button>
+    </div>
+  </div></div>
+  <p class="note">Écran volontairement vide pour garder les yeux sur la télé. Luminosité basse (fond night-950). Le bouton « Mes secrets » n'apparaît qu'à partir du premier secret reçu ; il ouvre la liste des cartes (PH-10). Vibration courte (navigator.vibrate) à l'ouverture d'un vote ou d'une énigme. Wake Lock pour garder l'écran allumé pendant la partie.</p>
+</section>
+
+<!-- ============================== PH-06 ============================== -->
+<section class="shot" id="ph-06">
+  <h2>PH-06 · Vote <small>vote:open · vote:cast</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="mini-menace" style="--c:var(--mb-menace-tendu)">👁<span class="bar"><b style="width:45%"></b></span>45</span><span class="me" style="--c:#ba68c8"><i>J</i>Jade</span></div>
+    <div class="ph-body" style="gap:14px">
+      <div class="ph-timer"><span>1:24</span><span class="bar"><b style="width:70%"></b></span></div>
+      <h1 class="ph-h2">Quelqu'un frappe à la porte. Que faites-vous ?</h1>
+      <button class="choice"><span class="radio"></span>Ouvrir la porte</button>
+      <button class="choice selected"><span class="radio"></span>Barricader la porte avec le buffet</button>
+      <button class="choice"><span class="radio"></span>Se taire et éteindre les lumières</button>
+    </div>
+    <div class="banner ok">✓ Vote enregistré. Vous pouvez encore changer d'avis.</div>
+    <div class="ph-foot"><span class="muted small" style="text-align:center">2 votes sur 4 · personne ne voit votre choix avant la fin</span></div>
+  </div></div>
+  <p class="note">Un toucher = un vote (pas de bouton « Valider » : moins d'étapes, et changer d'avis reste possible). Le choix touché passe en braise, accusé <code>ok</code> → bandeau vert. Moins de 10 s : minuteur rouge + vibration. <code>vote:closed</code> : les choix passent à 45 %, titre « Vote clos, regardez la télé ». Joueur hors ligne qui revient : son vote (<code>yourChoiceId</code>) est re-sélectionné.</p>
+</section>
+
+<!-- ============================== PH-07 ============================== -->
+<section class="shot" id="ph-07">
+  <h2>PH-07 · Choix réservé <small>choice.reserved = true</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="mini-menace" style="--c:var(--mb-menace-calme)">👁<span class="bar"><b style="width:25%"></b></span>25</span><span class="me" style="--c:#ba68c8"><i>J</i>Jade</span></div>
+    <div class="ph-body" style="gap:14px">
+      <div class="ph-timer"><span>1:51</span><span class="bar"><b style="width:92%"></b></span></div>
+      <h1 class="ph-h2">Que faites-vous pour le feu ?</h1>
+      <button class="choice"><span class="radio"></span>Aller au cabanon à deux, avec la lampe</button>
+      <button class="choice"><span class="radio"></span>Rester au chaud, tant pis pour le feu</button>
+      <button class="choice reserved" style="--c:#ba68c8"><span class="radio"></span><span><span class="tag">🔒 Seulement pour vous · Jade</span>Jade photographie la lisière au flash</span></button>
+    </div>
+    <div class="ph-foot"><span class="muted small" style="text-align:center">Les autres ne voient pas ce choix. Si vous le prenez, votez-le : la télé l'annoncera.</span></div>
+  </div></div>
+  <p class="note">Le choix réservé apparaît uniquement sur le téléphone du personnage concerné : bordure pointillée à sa couleur, étiquette « Seulement pour vous ». Il compte comme un vote ; le serveur tranche (<code>method: reserved</code>).</p>
+</section>
+
+<!-- ============================== PH-07b ============================== -->
+<section class="shot" id="ph-07b">
+  <h2>PH-07b · Décision solitaire <small>vote:open.solo · décideur et autres joueurs</small></h2>
+  <div class="row" style="display:flex;gap:40px">
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="mini-menace" style="--c:var(--mb-menace-proche)">👁<span class="bar"><b style="width:72%"></b></span>72</span><span class="me" style="--c:#4fc3f7"><i>C</i>Camille</span></div>
+    <div class="ph-body" style="gap:14px">
+      <div class="pill" style="align-self:flex-start;background:rgba(79,195,247,.15);color:#4fc3f7">🔒 Vous décidez seule</div>
+      <div class="ph-timer urgent"><span>0:08</span><span class="bar"><b style="width:13%"></b></span></div>
+      <h1 class="ph-h2">Malo saigne. Comment le soigner ?</h1>
+      <button class="choice"><span class="radio"></span>Recoudre la plaie avec la trousse</button>
+      <button class="choice"><span class="radio"></span>Chercher la trousse du chalet</button>
+      <button class="choice"><span class="radio"></span>Faire un garrot</button>
+    </div>
+    <div class="ph-foot"><span class="muted small" style="text-align:center">Écoutez les conseils des autres… mais c'est vous qui tranchez.</span></div>
+  </div></div>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="mini-menace" style="--c:var(--mb-menace-proche)">👁<span class="bar"><b style="width:72%"></b></span>72</span><span class="me" style="--c:#ba68c8"><i>J</i>Jade</span></div>
+    <div class="ph-body center" style="gap:20px">
+      <div style="width:110px;height:110px;border-radius:50%;background:#4fc3f7;display:grid;place-items:center;font:700 52px/1 var(--mb-font-display);color:#07090c">C</div>
+      <h1 class="ph-h1">Camille décide seule</h1>
+      <p class="muted" style="margin:0">Vous ne pouvez pas voter ici. Conseillez-la à voix haute !</p>
+      <div class="ph-timer urgent" style="width:100%"><span>0:08</span><span class="bar"><b style="width:13%"></b></span></div>
+    </div>
+  </div></div>
+  </div>
+  <p class="note">Gauche : le décideur (<code>canVote: true</code>). Droite : tous les autres (<code>canVote: false</code>, <code>choices: []</code>). Les autres ne voient pas les choix possibles.</p>
+</section>
+
+<!-- ============================== PH-08 ============================== -->
+<section class="shot" id="ph-08">
+  <h2>PH-08 · Résultat du vote <small>phase reveal · vote:result</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="mini-menace" style="--c:var(--mb-menace-tendu)">👁<span class="bar"><b style="width:45%"></b></span>45</span><span class="me" style="--c:#ba68c8"><i>J</i>Jade</span></div>
+    <div class="ph-body center" style="gap:18px">
+      <div class="tv-icon"><b></b></div>
+      <div class="ph-kicker">Le groupe a choisi</div>
+      <h1 class="ph-h2" style="font-size:26px">Barricader la porte avec le buffet</h1>
+      <div class="pill" style="color:var(--mb-moss-300);background:rgba(95,163,122,.14)">Vous avez voté avec la majorité</div>
+    </div>
+  </div></div>
+  <p class="note">Le téléphone n'affiche le gagnant qu'à la fin de l'animation télé (après <code>durationMs</code> − 3 s), pour ne pas gâcher la pièce ou la roulette : avant, il montre « Regardez la télé… ». Variantes de la pastille : « Votre choix n'a pas été retenu », « Vous n'avez pas voté ».</p>
+</section>
+
+<!-- ============================== PH-09 ============================== -->
+<section class="shot" id="ph-09">
+  <h2>PH-09 · Saisie d'un code <small>puzzle:open · puzzle:private · puzzle:answer</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="mini-menace" style="--c:var(--mb-menace-tendu)">👁<span class="bar"><b style="width:40%"></b></span>40</span><span class="me" style="--c:#ffb74d"><i>M</i>Malo</span></div>
+    <div class="ph-body" style="gap:12px;padding-top:14px">
+      <div class="ph-timer"><span>2:41</span><span class="bar"><b style="width:89%"></b></span></div>
+      <div class="ph-kicker">Le cadenas du disjoncteur</div>
+      <div class="paper" style="font-size:16px;padding:22px 16px 14px"><span class="tag">Votre indice</span><span class="aloud">🔊 À lire à voix haute</span><br>Sous le cadenas, une étiquette. « Code changé par A. Vautrin, hiver 20.. ». La fin est effacée.</div>
+      <div class="cells" style="margin-top:6px"><div class="cell">2</div><div class="cell">0</div><div class="cell cur"></div><div class="cell"></div></div>
+    </div>
+    <div class="ph-foot" style="gap:8px;padding-bottom:30px">
+      <div class="keypad">
+        <button>1</button><button>2</button><button>3</button>
+        <button>4</button><button>5</button><button>6</button>
+        <button>7</button><button>8</button><button>9</button>
+        <button class="fn">⌫ Effacer</button><button>0</button><button class="fn" style="background:var(--mb-primary);color:var(--mb-on-primary)">Valider</button>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Indice privé en haut, sur papier, avec la consigne « À lire à voix haute » (même si le texte la contient déjà). Plusieurs indices : cartes empilées, balayage horizontal. Sans indice privé : « Cherchez sur la télé et écoutez les autres. » Clavier intégré (pas le clavier système) pour <code>answerType: code</code> ; <code>word</code> = champ texte + clavier système en majuscules ; <code>combination</code> = boutons définis par l'aventure. Valider actif uniquement quand toutes les cases sont remplies. Réponses espacées de 2 s (<code>RATE_LIMITED</code>) : bouton en décompte « 2… 1… ».</p>
+</section>
+
+<!-- ============================== PH-09b ============================== -->
+<section class="shot" id="ph-09b">
+  <h2>PH-09b · Mauvaise réponse et indice payant <small>puzzle:wrong · puzzle:hintAvailable · puzzle:requestHint</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="mini-menace" style="--c:var(--mb-menace-tendu)">👁<span class="bar"><b style="width:60%"></b></span>60</span><span class="me" style="--c:#ffb74d"><i>M</i>Malo</span></div>
+    <div class="banner bad" style="margin-top:12px">✕ 1978 : faux. La Menace monte (+10).</div>
+    <div class="ph-body" style="gap:12px;padding-top:12px">
+      <div class="ph-timer"><span>1:22</span><span class="bar"><b style="width:45%"></b></span></div>
+      <div class="cells wrong"><div class="cell">1</div><div class="cell">9</div><div class="cell">7</div><div class="cell">8</div></div>
+      <div style="border:2px dashed var(--mb-ember-400);border-radius:var(--mb-radius-m);padding:14px;display:flex;flex-direction:column;gap:10px">
+        <b style="color:var(--mb-ember-300)">💡 3 erreurs : un indice est disponible</b>
+        <span class="muted small">Il s'affichera sur la télé pour tout le monde. Prix : la Menace monte de 15.</span>
+        <button class="btn" style="border-color:var(--mb-ember-400)">Acheter l'indice (+15 Menace)</button>
+      </div>
+    </div>
+    <div class="ph-foot"><button class="btn primary">Réessayer</button></div>
+  </div></div>
+  <p class="note">Erreur (quel que soit le téléphone qui l'a commise) : secousse + bandeau rouge + vibration double. Les cases restent affichées puis se vident au premier appui. Achat de l'indice : confirmation dans une feuille modale (« Acheter l'indice ? La Menace passera de 60 à 75. » · Annuler / Acheter), car l'action est irréversible et touche tout le groupe. Une fois acheté, l'encadré devient « Indice affiché sur la télé ». Énigme résolue : écran vert « Bien joué ! Malo a trouvé » ; temps écoulé : « Trop tard… » puis PH-05.</p>
+</section>
+
+<!-- ============================== PH-10 ============================== -->
+<section class="shot" id="ph-10">
+  <h2>PH-10 · Indice secret <small>secret:reveal</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="mini-menace" style="--c:var(--mb-menace-calme)">👁<span class="bar"><b style="width:25%"></b></span>25</span><span class="me" style="--c:#ba68c8"><i>J</i>Jade</span></div>
+    <div class="ph-body" style="justify-content:center;gap:24px">
+      <div class="ph-kicker" style="text-align:center;color:var(--mb-blood-300)">Nouveau secret · ne montrez pas votre écran</div>
+      <div class="paper" style="transform:rotate(-1deg)"><span class="tag">Secret</span><span class="aloud">🔊 À lire à voix haute</span><br>Sur la photo, un homme immobile entre deux sapins. Un masque de bois sur le visage. Une hache à la main. Il regarde le chalet.</div>
+      <p class="muted small" style="margin:0;text-align:center">Ce secret reste dans « Mes secrets » jusqu'à la fin de la partie.</p>
+    </div>
+    <div class="ph-foot"><button class="btn primary">J'ai compris</button></div>
+  </div></div>
+  <p class="note">Arrivée : vibration longue + carte qui se retourne. Deux tons : si le texte commence par « À lire à voix haute », l'étiquette 🔊 est affichée ; sinon (secret personnel, ex. celui de Sacha), l'étiquette devient « 🤫 À vous de voir si vous le partagez ». « J'ai compris » ramène à l'écran en cours (vote, énigme…), le secret reste accessible.</p>
+</section>
+
+<!-- ============================== PH-11 ============================== -->
+<section class="shot" id="ph-11">
+  <h2>PH-11 · Mort <small>death:announce + player:state alive=false</small></h2>
+  <div class="ph-frame"><div class="ph red">
+    <div class="ph-body center" style="gap:22px">
+      <div class="ph-kicker" style="color:var(--mb-blood-300)">Vous êtes mort</div>
+      <div style="font:700 56px/1 var(--mb-font-display);letter-spacing:.06em;position:relative">MALO<span style="position:absolute;left:-6%;right:-6%;top:50%;height:6px;background:var(--mb-blood-400);transform:rotate(-4deg)"></span></div>
+      <p style="margin:0;font:500 20px/1.45 var(--mb-font-narrative)">Une main gantée a surgi du noir. Puis plus rien.</p>
+      <p class="muted" style="margin:0">Restez avec nous : vous suivez la suite en spectateur. Vous pouvez toujours aider à voix haute.</p>
+    </div>
+    <div class="ph-foot"><button class="btn">Continuer en spectateur</button></div>
+  </div></div>
+  <p class="note">Vibration longue (400 ms). Fond rouge sombre, pas d'image. Si le joueur mort est l'hôte, il garde le rôle d'hôte et ses contrôles (pause, passer, relancer).</p>
+</section>
+
+<!-- ============================== PH-11b ============================== -->
+<section class="shot" id="ph-11b">
+  <h2>PH-11b · Spectateur <small>vote ou énigme, joueur mort</small></h2>
+  <div class="ph-frame"><div class="ph" style="filter:saturate(.4)">
+    <div class="ph-top"><span class="code">KFTR</span><span class="pill">👻 Spectateur</span><span class="me" style="--c:#ffb74d"><i style="opacity:.5">M</i>Sacha</span></div>
+    <div class="ph-body center" style="gap:20px">
+      <div class="tv-icon"><b style="background:var(--mb-fog-500)"></b></div>
+      <h1 class="ph-h1">Les vivants votent</h1>
+      <p class="muted" style="margin:0">Vous ne pouvez plus voter ni répondre aux énigmes. Vos secrets restent lisibles : partagez-les s'ils peuvent sauver quelqu'un.</p>
+      <button class="btn ghost" style="width:auto">📜 Mes secrets (2)</button>
+    </div>
+  </div></div>
+  <p class="note">Toutes les commandes de jeu sont retirées (<code>canVote: false</code>), l'interface passe en désaturé. La barre d'hôte reste si le spectateur est l'hôte.</p>
+</section>
+
+<!-- ============================== PH-12 ============================== -->
+<section class="shot" id="ph-12">
+  <h2>PH-12 · Contrôles de l'hôte <small>game:skip · game:pause</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="mini-menace" style="--c:var(--mb-menace-calme)">👁<span class="bar"><b style="width:20%"></b></span>20</span><span class="me" style="--c:#4fc3f7"><i>C</i>Camille <span class="host">♛</span></span></div>
+    <div class="ph-body center" style="gap:20px">
+      <div class="tv-icon"><b></b></div>
+      <div class="ph-kicker">Acte I — La brume</div>
+      <h1 class="ph-h1">Regardez la télé</h1>
+    </div>
+    <div class="host-bar">
+      <span class="crown">Hôte</span>
+      <button class="btn">⏸ Pause</button>
+      <button class="btn">⏭ Passer</button>
+      <button class="btn" style="width:64px;flex:none">⋯</button>
+    </div>
+    <div class="sheet-bg"></div>
+    <div class="sheet">
+      <div class="grab"></div>
+      <b style="font-size:var(--mb-ph-text-l)">Commandes de l'hôte</b>
+      <button class="btn">⏸ Mettre en pause</button>
+      <button class="btn">⏭ Passer la narration</button>
+      <button class="btn ghost">Fermer</button>
+    </div>
+  </div></div>
+  <p class="note">Barre fixe en bas, visible uniquement pour l'hôte, sur tous les écrans de jeu. « Passer » n'est actif qu'en narration, révélation et mort (phases <code>SKIPPABLE_PHASES</code>) ; « Pause » en narration, vote, révélation, énigme et mort (<code>PAUSABLE_PHASES</code>). Hors de ces phases, les boutons sont grisés, pas cachés (la barre ne saute pas). Sur l'écran de vote, la barre se place sous les choix. Le bouton ⋯ ouvre la feuille ci-dessus (mêmes actions en grand, pour les mains moins sûres).</p>
+</section>
+
+<!-- ============================== PH-13 ============================== -->
+<section class="shot" id="ph-13">
+  <h2>PH-13 · Pause <small>game:paused · game:resume</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="me" style="--c:#4fc3f7"><i>C</i>Camille <span class="host">♛</span></span></div>
+    <div class="ph-body center" style="gap:18px">
+      <div style="font:700 44px/1 var(--mb-font-display);letter-spacing:.3em">PAUSE</div>
+      <p class="muted" style="margin:0">Vote figé · 1:24 restantes</p>
+      <p class="muted small" style="margin:0">Les autres joueurs voient « Partie en pause. Camille reprendra. »</p>
+    </div>
+    <div class="ph-foot"><button class="btn primary">▶ Reprendre</button></div>
+  </div></div>
+  <p class="note">Hôte : bouton « Reprendre » (game:resume). Autres joueurs : même écran sans bouton, texte « Partie en pause. Camille reprendra. »</p>
+</section>
+
+<!-- ============================== PH-14 ============================== -->
+<section class="shot" id="ph-14">
+  <h2>PH-14 · Fin <small>ending:show · game:restart</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="me" style="--c:#4fc3f7"><i>C</i>Camille <span class="host">♛</span></span></div>
+    <div class="ph-body" style="gap:14px">
+      <div class="pill" style="align-self:flex-start;color:var(--mb-moss-300);background:rgba(95,163,122,.14)">Fin 6 sur 7 · Victoire</div>
+      <h1 class="ph-h1">Le Veilleur pris au piège</h1>
+      <div class="pill" style="align-self:flex-start;color:var(--mb-moss-300);background:transparent;padding:0">✓ Camille a survécu</div>
+      <div class="plist">
+        <div class="p" style="--c:#4fc3f7"><i>C</i>Camille · vous<span class="st" style="color:var(--mb-moss-300)">Survit</span></div>
+        <div class="p off" style="--c:#ffb74d"><i>M</i>Malo · Sacha<span class="st" style="color:var(--mb-blood-300)">Mort</span></div>
+        <div class="p" style="--c:#ba68c8"><i>J</i>Jade · Léa<span class="st" style="color:var(--mb-moss-300)">Survit</span></div>
+        <div class="p off" style="--c:#e57373"><i>N</i>Nora · histoire<span class="st" style="color:var(--mb-blood-300)">Morte</span></div>
+      </div>
+    </div>
+    <div class="ph-foot"><button class="btn primary">Rejouer avec les mêmes joueurs</button><button class="btn ghost">Quitter la salle</button></div>
+  </div></div>
+  <p class="note">Hôte : « Rejouer » (game:restart, retour au lobby). Autres : « Camille peut relancer une partie » + « Quitter la salle ».</p>
+</section>
+
+<!-- ============================== PH-15 ============================== -->
+<section class="shot" id="ph-15">
+  <h2>PH-15 · Reconnexion et salle fermée <small>player:resume · session:replaced · room:closed</small></h2>
+  <div class="ph-frame"><div class="ph">
+    <div class="ph-top"><span class="code">KFTR</span><span class="me" style="--c:#ba68c8"><i>J</i>Jade</span></div>
+    <div class="banner warn" style="margin-top:12px"><span style="display:inline-flex;gap:4px"><i style="width:8px;height:8px;border-radius:50%;background:currentColor;animation:mb-breathe 1.4s infinite"></i><i style="width:8px;height:8px;border-radius:50%;background:currentColor;animation:mb-breathe 1.4s .2s infinite"></i><i style="width:8px;height:8px;border-radius:50%;background:currentColor;animation:mb-breathe 1.4s .4s infinite"></i></span>Connexion perdue · on vous remet à votre place…</div>
+    <div class="ph-body center" style="gap:16px;opacity:.45">
+      <div class="tv-icon"><b></b></div>
+      <h1 class="ph-h1">Regardez la télé</h1>
+    </div>
+    <div class="ph-foot">
+      <div style="border:1px solid var(--mb-border);border-radius:var(--mb-radius-m);padding:14px;background:var(--mb-night-800)">
+        <b>Autres états</b>
+        <ul class="small muted" style="margin:8px 0 0;padding-left:18px;line-height:1.6">
+          <li><b>session:replaced</b> : « Cette place est ouverte sur un autre onglet ou appareil. » (pas de reconnexion)</li>
+          <li><b>room:closed</b> : « La salle est fermée. » + bouton « Rejoindre une autre salle »</li>
+          <li><b>BAD_TOKEN / ROOM_NOT_FOUND</b> : jeton effacé, retour à PH-01</li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Le bandeau apparaît à la coupure du socket, l'écran passe à 45 % et les commandes sont bloquées. Au <code>session:sync</code>, l'écran courant est reconstruit (vote, indices, secrets) et le bandeau devient vert « De retour ! » pendant 2 s.</p>
+</section>
+
+</main>
+</body>
+</html>
