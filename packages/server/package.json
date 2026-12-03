@@ -1,0 +1,7 @@
+{
+  "name": "@malbrume/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Serveur Express + Socket.IO : salles, joueurs, diffusion temps réel.",
+  "type": "module"
+}

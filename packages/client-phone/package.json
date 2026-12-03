@@ -1,0 +1,7 @@
+{
+  "name": "@malbrume/client-phone",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Client téléphone (React + Vite), manette de vote dans le navigateur.",
+  "type": "module"
+}

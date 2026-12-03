@@ -1,0 +1,22 @@
+{
+  "name": "nuit-a-malbrume",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jeu d'aventure narratif multijoueur : la télé affiche l'aventure, les téléphones votent.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "packages/*",
+    "adventures"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "validate:adventures": "node adventures/scripts/validate.js"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
+  }
+}

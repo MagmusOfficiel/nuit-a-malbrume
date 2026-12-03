@@ -1,0 +1,8 @@
+{
+  "name": "@malbrume/engine",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Moteur de jeu : phases, votes, énigmes, jauge de Menace.",
+  "type": "module",
+  "main": "src/constants.js"
+}
