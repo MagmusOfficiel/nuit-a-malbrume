@@ -10,7 +10,8 @@ export const RULES = Object.freeze({
   MENACE_MAX: 100,
   WRONG_ANSWER_MENACE: 10, // hausse de Menace par mauvaise réponse (défaut)
   HINT_AFTER_ERRORS: 3, // indice proposé après 3 erreurs
-  HINT_MENACE_COST: 10 // prix de l'indice en Menace (défaut)
+  HINT_MENACE_COST: 10, // prix de l'indice en Menace (défaut)
+  ANSWER_COOLDOWN_MS: 2000 // une réponse d'énigme par joueur toutes les 2 secondes
 });
 
 export const ROOM = Object.freeze({

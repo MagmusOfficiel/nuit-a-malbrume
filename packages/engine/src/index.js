@@ -1,0 +1,28 @@
+// Point d'entrée du moteur de jeu @malbrume/engine (fonctions pures, sans I/O).
+// Contrat : docs/architecture.md §2.1.
+
+export { createRoomState, applyAction } from './engine.js';
+export {
+  buildSync,
+  roomStatePayload,
+  playerStatePayload,
+  voteTvView,
+  votePlayerView,
+  puzzlePublicView,
+  puzzlePlayerView,
+  expectedVoters,
+  choicesForPlayer
+} from './views.js';
+export {
+  loadAdventure,
+  createCatalog,
+  checkPlayable,
+  getAdventure,
+  listAdventures,
+  summarizeAdventure,
+  normalizeNext,
+  voteDurationMs
+} from './adventure.js';
+export { evalCondition, countSurvivors, selectAutoEnding, endingMatches } from './conditions.js';
+export * from './constants.js';
+export * from './phases.js';
