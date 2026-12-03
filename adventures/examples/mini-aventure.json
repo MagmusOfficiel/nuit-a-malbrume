@@ -1,0 +1,164 @@
+{
+  "$schema": "../schema.json",
+  "schemaVersion": 1,
+  "id": "mini-cabane",
+  "title": "La Cabane du garde",
+  "subtitle": "Mini-aventure d'exemple",
+  "summary": "Deux randonneurs se réfugient dans une cabane. Quelqu'un rôde dehors. Exemple de référence du format, pas une aventure du catalogue.",
+  "author": "Équipe Malbrume",
+  "language": "fr",
+  "contentWarning": "Peur légère.",
+  "durationMinutes": { "min": 5, "max": 10 },
+  "players": { "min": 2, "max": 3 },
+  "settings": { "voteSeconds": 120, "assignmentModes": ["random", "choice"] },
+  "menace": {
+    "initial": 10,
+    "wrongAnswer": 10,
+    "hintCost": 15,
+    "thresholds": [
+      {
+        "at": 70,
+        "lines": [{ "text": "Des pas font craquer la neige, tout près de la fenêtre.", "mood": "peur" }],
+        "effects": [{ "setFlag": "tueur_proche" }]
+      }
+    ]
+  },
+  "characters": [
+    { "id": "ines", "name": "Inès", "description": "Infirmière, calme et méthodique.", "color": "#4FC3F7" },
+    { "id": "tom", "name": "Tom", "description": "Bricoleur, toujours une lampe sur lui.", "color": "#FFB74D" },
+    { "id": "lea", "name": "Léa", "description": "Photographe, remarque tous les détails.", "color": "#BA68C8" }
+  ],
+  "flags": {
+    "porte_barricadee": { "description": "La porte d'entrée est bloquée." },
+    "tueur_proche": { "description": "Palier de Menace franchi." }
+  },
+  "counters": {
+    "indices": { "description": "Indices trouvés.", "default": 0 }
+  },
+  "start": "arrivee",
+  "scenes": {
+    "arrivee": {
+      "type": "narration",
+      "chapter": "Prologue",
+      "title": "La cabane",
+      "media": { "background": "backgrounds/cabane-nuit.jpg", "ambience": "sounds/vent.mp3" },
+      "lines": [
+        { "text": "La tempête vous a surpris. Une cabane de garde forestier se dresse devant vous." },
+        { "speaker": "tom", "text": "Il y a de la lumière… mais personne ne répond.", "mood": "tendu" }
+      ],
+      "onEnter": [{ "secret": { "to": "lea", "text": "Tu as vu une silhouette entre les arbres. Dis-le aux autres.", "fallback": "randomPlayer" } }],
+      "next": "porte"
+    },
+    "porte": {
+      "type": "choice",
+      "title": "La porte",
+      "lines": [{ "text": "La porte grince. Dehors, une branche craque." }],
+      "prompt": "Que faites-vous ?",
+      "choices": [
+        {
+          "id": "barricader",
+          "label": "Barricader la porte",
+          "lines": [{ "text": "Vous poussez la commode contre la porte." }],
+          "effects": [{ "setFlag": "porte_barricadee" }, { "menace": -10 }],
+          "next": "coffre"
+        },
+        {
+          "id": "sortir",
+          "label": "Sortir voir",
+          "effects": [{ "menace": 30 }],
+          "next": [
+            { "when": { "menace": { "gte": 50 } }, "scene": "fuite" },
+            { "scene": "coffre" }
+          ]
+        },
+        {
+          "id": "soigner",
+          "label": "Inès soigne la cheville de Tom",
+          "onlyFor": "ines",
+          "condition": { "alive": "tom" },
+          "effects": [{ "counter": "indices", "add": 1 }],
+          "next": "coffre"
+        }
+      ]
+    },
+    "fuite": {
+      "type": "choice",
+      "title": "Il est là",
+      "prompt": "Une silhouette fonce sur vous ! Tom décide seul.",
+      "timerSeconds": 30,
+      "decidedBy": "tom",
+      "soloFallback": "random",
+      "choices": [
+        {
+          "id": "courir",
+          "label": "Courir vers la cabane",
+          "next": "coffre"
+        },
+        {
+          "id": "affronter",
+          "label": "L'affronter",
+          "effects": [{ "kill": "@decider", "text": "Tom n'a eu aucune chance." }],
+          "next": [
+            { "when": { "survivors": { "lte": 0 } }, "ending": "massacre" },
+            { "scene": "coffre" }
+          ]
+        }
+      ]
+    },
+    "coffre": {
+      "type": "puzzle",
+      "title": "Le coffre du garde",
+      "lines": [{ "text": "Un coffre fermé par un cadenas à 4 chiffres. Une radio est peut-être dedans." }],
+      "puzzle": {
+        "title": "Le cadenas",
+        "prompt": "Trouvez le code à 4 chiffres du cadenas.",
+        "answerType": "code",
+        "answerLength": 4,
+        "answers": ["1987"],
+        "tvClues": [
+          { "text": "Une photo encadrée : « Promotion des gardes forestiers ».", "image": "clues/photo.jpg" }
+        ],
+        "privateClues": [
+          { "for": "ines", "text": "Au dos de la photo : « 19.. ».", "fallback": "randomPlayer" },
+          { "for": "lea", "text": "Sur la photo, tu lis l'année sur une banderole : « ..87 ».", "fallback": "tv" }
+        ],
+        "timeLimitSeconds": 180,
+        "wrongAnswerMenace": 10,
+        "hint": { "text": "Assemblez les deux moitiés de l'année.", "afterErrors": 3, "menaceCost": 15 },
+        "onSuccess": {
+          "lines": [{ "text": "Le cadenas cède. La radio grésille : les secours arrivent." }],
+          "effects": [{ "counter": "indices", "add": 1 }],
+          "next": { "autoEnding": true }
+        },
+        "onTimeout": {
+          "lines": [{ "text": "La vitre explose.", "mood": "cri" }],
+          "effects": [{ "kill": "@random", "text": "Une ombre surgit de la fenêtre." }, { "menace": 20 }],
+          "next": { "autoEnding": true }
+        }
+      }
+    }
+  },
+  "endings": [
+    {
+      "id": "massacre",
+      "title": "Personne ne reverra l'aube",
+      "tone": "tragique",
+      "lines": [{ "text": "La cabane reste silencieuse jusqu'au matin." }],
+      "survivors": { "lte": 0 }
+    },
+    {
+      "id": "aube",
+      "title": "L'aube, tous ensemble",
+      "tone": "victoire",
+      "lines": [{ "text": "Les phares des secours percent la brume. Tout le monde est là." }],
+      "condition": { "all": [{ "flag": "porte_barricadee" }, { "not": { "flag": "tueur_proche" } }] },
+      "survivors": { "gte": 2 }
+    },
+    {
+      "id": "survivants",
+      "title": "Les survivants",
+      "tone": "amere",
+      "lines": [{ "text": "Les secours arrivent. Pas pour tout le monde." }]
+    }
+  ]
+}

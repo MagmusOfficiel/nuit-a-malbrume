@@ -1,0 +1,693 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://malbrume.local/adventures/schema.json",
+  "title": "Aventure « Nuit à Malbrume »",
+  "description": "Format des aventures jouées par le moteur. Toute l'histoire (texte, choix, énigmes, morts, fins) vit dans ces données ; le code n'en contient aucune. Les références croisées (scènes, personnages, drapeaux…) sont vérifiées en plus par validateAdventure() (adventures/src/validate.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "summary",
+    "durationMinutes",
+    "players",
+    "characters",
+    "start",
+    "scenes",
+    "endings"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": {
+      "description": "Version du format. Incrémentée à chaque changement incompatible.",
+      "const": 1
+    },
+    "id": { "$ref": "#/$defs/id" },
+    "title": { "$ref": "#/$defs/text" },
+    "subtitle": { "$ref": "#/$defs/text" },
+    "summary": {
+      "description": "Résumé affiché sur l'écran de choix de l'aventure.",
+      "$ref": "#/$defs/text"
+    },
+    "author": { "$ref": "#/$defs/text" },
+    "language": { "type": "string", "enum": ["fr"], "default": "fr" },
+    "contentWarning": {
+      "description": "Avertissement affiché avant de lancer l'aventure (violence, peur…).",
+      "$ref": "#/$defs/text"
+    },
+    "cover": { "$ref": "#/$defs/asset" },
+    "durationMinutes": {
+      "description": "Durée indicative d'une partie, affichée au choix de l'aventure.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "integer", "minimum": 1 },
+        "max": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "players": {
+      "description": "Nombre de joueurs accepté (règle globale : 2 à 6).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": { "type": "integer", "minimum": 2, "maximum": 6 },
+        "max": { "type": "integer", "minimum": 2, "maximum": 6 }
+      }
+    },
+    "settings": { "$ref": "#/$defs/settings" },
+    "menace": { "$ref": "#/$defs/menace" },
+    "characters": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/character" }
+    },
+    "flags": {
+      "description": "Drapeaux booléens déclarés (ex. « porte_barricadee »). Tout drapeau utilisé doit être déclaré ici.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "description": { "type": "string" },
+          "default": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "counters": {
+      "description": "Compteurs entiers déclarés (ex. « indices_trouves »). Tout compteur utilisé doit être déclaré ici.",
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "description": { "type": "string" },
+          "default": { "type": "integer", "default": 0 }
+        }
+      }
+    },
+    "start": {
+      "description": "Identifiant de la première scène.",
+      "$ref": "#/$defs/id"
+    },
+    "scenes": {
+      "description": "Scènes indexées par identifiant.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "$ref": "#/$defs/id" },
+      "additionalProperties": { "$ref": "#/$defs/scene" }
+    },
+    "endings": {
+      "description": "Fins possibles. Pour { \"autoEnding\": true }, le moteur retient la PREMIÈRE fin du tableau dont la condition et la contrainte de survivants sont vraies : l'ordre fait office de priorité.",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/ending" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "maxLength": 64
+    },
+    "text": { "type": "string", "minLength": 1 },
+    "asset": {
+      "description": "Chemin relatif vers une ressource (image, son) livrée avec le client TV, ou URL https.",
+      "type": "string",
+      "minLength": 1
+    },
+    "characterRef": {
+      "description": "Identifiant d'un personnage de l'aventure.",
+      "$ref": "#/$defs/id"
+    },
+    "characterTarget": {
+      "description": "Cible d'un effet : un personnage précis, ou une cible dynamique. @random = un personnage vivant au hasard ; @randomPlayed = un personnage vivant joué par un joueur ; @decider = le joueur qui a décidé seul (scène decidedBy) ; @solver = le joueur qui a résolu l'énigme ; @all = tous les personnages vivants.",
+      "anyOf": [
+        { "$ref": "#/$defs/id" },
+        { "type": "string", "enum": ["@random", "@randomPlayed", "@decider", "@solver", "@all"] }
+      ]
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "voteSeconds": {
+          "description": "Durée par défaut d'un vote (règle : 2 minutes).",
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 600,
+          "default": 120
+        },
+        "assignmentModes": {
+          "description": "Modes d'attribution des personnages proposés à l'hôte.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["random", "choice"] },
+          "default": ["random", "choice"]
+        }
+      }
+    },
+    "menace": {
+      "description": "Jauge de Menace (0 à 100) : le tueur qui se rapproche.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "initial": { "type": "integer", "minimum": 0, "maximum": 100, "default": 0 },
+        "wrongAnswer": {
+          "description": "Hausse de Menace par mauvaise réponse à une énigme (valeur par défaut des énigmes).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 10
+        },
+        "hintCost": {
+          "description": "Hausse de Menace quand le groupe prend l'indice (valeur par défaut des énigmes).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 10
+        },
+        "thresholds": {
+          "description": "Paliers : quand la Menace atteint ou dépasse « at » (en montant), les effets s'appliquent une seule fois, au prochain changement de scène.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/menaceThreshold" }
+        }
+      }
+    },
+    "menaceThreshold": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at"],
+      "properties": {
+        "at": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "lines": { "$ref": "#/$defs/lines" },
+        "effects": { "$ref": "#/$defs/effects" }
+      }
+    },
+    "character": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "description": { "$ref": "#/$defs/text" },
+        "color": {
+          "description": "Couleur de la pastille du personnage (#RRGGBB).",
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "portrait": { "$ref": "#/$defs/asset" }
+      }
+    },
+    "media": {
+      "description": "Habillage TV de la scène.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": { "$ref": "#/$defs/asset" },
+        "music": { "$ref": "#/$defs/asset" },
+        "ambience": { "$ref": "#/$defs/asset" },
+        "sfx": { "$ref": "#/$defs/asset" }
+      }
+    },
+    "line": {
+      "description": "Une ligne de narration ou de dialogue affichée sur la télé. speaker : identifiant de personnage, ou absent pour le narrateur.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "speaker": { "$ref": "#/$defs/characterRef" },
+        "text": { "$ref": "#/$defs/text" },
+        "mood": { "type": "string", "enum": ["calme", "tendu", "peur", "colere", "chuchote", "cri"] },
+        "condition": { "$ref": "#/$defs/condition" }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/line" }
+    },
+    "secret": {
+      "description": "Information envoyée uniquement au téléphone du joueur qui incarne « to ». Il doit la partager à voix haute.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["to", "text"],
+      "properties": {
+        "to": { "$ref": "#/$defs/characterTarget" },
+        "text": { "$ref": "#/$defs/text" },
+        "fallback": { "$ref": "#/$defs/privateFallback" }
+      }
+    },
+    "privateFallback": {
+      "description": "Que faire si le personnage destinataire n'est pas joué ou est mort : randomPlayer = l'envoyer à un joueur vivant au hasard (défaut) ; tv = l'afficher sur la télé ; none = la perdre.",
+      "type": "string",
+      "enum": ["randomPlayer", "tv", "none"],
+      "default": "randomPlayer"
+    },
+    "condition": {
+      "description": "Condition booléenne évaluée par le moteur sur l'état de la partie.",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["flag"],
+          "properties": {
+            "flag": { "$ref": "#/$defs/id" },
+            "is": { "type": "boolean", "default": true }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["counter"],
+          "properties": {
+            "counter": { "$ref": "#/$defs/id" },
+            "eq": { "type": "integer" },
+            "gte": { "type": "integer" },
+            "lte": { "type": "integer" }
+          },
+          "minProperties": 2
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["menace"],
+          "properties": {
+            "menace": { "$ref": "#/$defs/range" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["survivors"],
+          "properties": {
+            "survivors": { "$ref": "#/$defs/range" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["alive"],
+          "properties": { "alive": { "$ref": "#/$defs/characterRef" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dead"],
+          "properties": { "dead": { "$ref": "#/$defs/characterRef" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["played"],
+          "properties": { "played": { "$ref": "#/$defs/characterRef" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["all"],
+          "properties": {
+            "all": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["any"],
+          "properties": {
+            "any": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/condition" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["not"],
+          "properties": { "not": { "$ref": "#/$defs/condition" } }
+        }
+      ]
+    },
+    "range": {
+      "description": "Intervalle inclusif : au moins une borne.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "gte": { "type": "integer" },
+        "lte": { "type": "integer" }
+      }
+    },
+    "effect": {
+      "description": "Effet appliqué à l'état de la partie, dans l'ordre du tableau.",
+      "oneOf": [
+        {
+          "description": "Variation de Menace (bornée entre 0 et 100).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["menace"],
+          "properties": { "menace": { "type": "integer", "minimum": -100, "maximum": 100 } }
+        },
+        {
+          "description": "Fixe la Menace à une valeur.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["setMenace"],
+          "properties": { "setMenace": { "type": "integer", "minimum": 0, "maximum": 100 } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["setFlag"],
+          "properties": { "setFlag": { "$ref": "#/$defs/id" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["clearFlag"],
+          "properties": { "clearFlag": { "$ref": "#/$defs/id" } }
+        },
+        {
+          "description": "Modifie un compteur : add (ajout) ou set (valeur), l'un ou l'autre.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["counter"],
+          "properties": {
+            "counter": { "$ref": "#/$defs/id" },
+            "add": { "type": "integer" },
+            "set": { "type": "integer" }
+          },
+          "oneOf": [
+            { "required": ["add"], "not": { "required": ["set"] } },
+            { "required": ["set"], "not": { "required": ["add"] } }
+          ]
+        },
+        {
+          "description": "Mort d'un ou plusieurs personnages. Le moteur passe par la phase « death » pour chaque mort, en affichant text.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kill"],
+          "properties": {
+            "kill": { "$ref": "#/$defs/characterTarget" },
+            "text": { "$ref": "#/$defs/text" },
+            "media": { "$ref": "#/$defs/media" }
+          }
+        },
+        {
+          "description": "Information secrète envoyée sur un téléphone.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["secret"],
+          "properties": { "secret": { "$ref": "#/$defs/secret" } }
+        }
+      ]
+    },
+    "effects": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/effect" }
+    },
+    "goto": {
+      "description": "Destination : une scène, une fin précise, ou la sélection automatique de la fin (autoEnding).",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["scene"],
+          "properties": { "scene": { "$ref": "#/$defs/id" } }
+        },
+        {
+          "type": "object",
+          "required": ["ending"],
+          "properties": { "ending": { "$ref": "#/$defs/id" } }
+        },
+        {
+          "type": "object",
+          "required": ["autoEnding"],
+          "properties": { "autoEnding": { "const": true } }
+        }
+      ]
+    },
+    "nextRule": {
+      "description": "Règle de transition : la première règle dont « when » est vraie (ou absente) l'emporte.",
+      "type": "object",
+      "properties": {
+        "when": { "$ref": "#/$defs/condition" },
+        "scene": true,
+        "ending": true,
+        "autoEnding": true
+      },
+      "additionalProperties": false,
+      "$ref": "#/$defs/goto"
+    },
+    "next": {
+      "description": "Suite : identifiant de scène (raccourci), destination unique, ou liste ordonnée de règles conditionnelles (la dernière devrait être sans condition).",
+      "oneOf": [
+        { "$ref": "#/$defs/id" },
+        {
+          "type": "object",
+          "properties": {
+            "scene": true,
+            "ending": true,
+            "autoEnding": true
+          },
+          "additionalProperties": false,
+          "$ref": "#/$defs/goto"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/nextRule" }
+        }
+      ]
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "next"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": {
+          "description": "Texte du bouton sur le téléphone, et de la ligne de révélation sur la télé.",
+          "$ref": "#/$defs/text"
+        },
+        "onlyFor": {
+          "description": "Choix réservé : n'apparaît que sur le téléphone du joueur qui incarne ce personnage.",
+          "$ref": "#/$defs/characterRef"
+        },
+        "condition": {
+          "description": "Le choix n'est proposé que si la condition est vraie à l'ouverture du vote.",
+          "$ref": "#/$defs/condition"
+        },
+        "lines": {
+          "description": "Narration jouée après la révélation si ce choix l'emporte.",
+          "$ref": "#/$defs/lines"
+        },
+        "effects": { "$ref": "#/$defs/effects" },
+        "next": { "$ref": "#/$defs/next" }
+      }
+    },
+    "clue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text"],
+      "properties": {
+        "text": { "$ref": "#/$defs/text" },
+        "image": { "$ref": "#/$defs/asset" }
+      }
+    },
+    "privateClue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["for", "text"],
+      "properties": {
+        "for": { "$ref": "#/$defs/characterRef" },
+        "text": { "$ref": "#/$defs/text" },
+        "image": { "$ref": "#/$defs/asset" },
+        "fallback": { "$ref": "#/$defs/privateFallback" }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["next"],
+      "properties": {
+        "lines": { "$ref": "#/$defs/lines" },
+        "effects": { "$ref": "#/$defs/effects" },
+        "next": { "$ref": "#/$defs/next" }
+      }
+    },
+    "puzzle": {
+      "description": "Énigme façon Unlock : indices TV + indices privés, réponse tapée sur n'importe quel téléphone.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "prompt", "answerType", "answers", "timeLimitSeconds", "onSuccess", "onTimeout"],
+      "properties": {
+        "title": { "$ref": "#/$defs/text" },
+        "prompt": {
+          "description": "Énoncé affiché sur la télé et rappelé sur les téléphones.",
+          "$ref": "#/$defs/text"
+        },
+        "answerType": {
+          "description": "code = chiffres ; word = mot ; combination = suite de symboles (ex. « ROUGE-BLEU-VERT »).",
+          "type": "string",
+          "enum": ["code", "word", "combination"]
+        },
+        "answerLength": {
+          "description": "Longueur attendue (aide à la saisie, ex. 4 pour un code à 4 chiffres).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "answers": {
+          "description": "Réponses acceptées. Comparaison insensible à la casse, aux accents et aux espaces.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/text" }
+        },
+        "tvClues": {
+          "description": "Indices visibles par tous sur la télé.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/clue" }
+        },
+        "privateClues": {
+          "description": "Indices affichés uniquement sur le téléphone d'un joueur précis, à lire à voix haute.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/privateClue" }
+        },
+        "timeLimitSeconds": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 1800
+        },
+        "wrongAnswerMenace": {
+          "description": "Hausse de Menace par mauvaise réponse (sinon menace.wrongAnswer).",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "hint": {
+          "description": "Indice payant proposé après « afterErrors » mauvaises réponses (règle : 3).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["text"],
+          "properties": {
+            "text": { "$ref": "#/$defs/text" },
+            "afterErrors": { "type": "integer", "minimum": 0, "maximum": 20, "default": 3 },
+            "menaceCost": { "type": "integer", "minimum": 0, "maximum": 100 }
+          }
+        },
+        "onSuccess": { "$ref": "#/$defs/outcome" },
+        "onTimeout": {
+          "description": "Conséquence quand le temps est écoulé (souvent : le tueur frappe).",
+          "$ref": "#/$defs/outcome"
+        }
+      }
+    },
+    "sceneBase": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "type": "string", "enum": ["narration", "choice", "puzzle"] },
+        "title": { "$ref": "#/$defs/text" },
+        "chapter": { "$ref": "#/$defs/text" },
+        "media": { "$ref": "#/$defs/media" },
+        "lines": {
+          "description": "Narration affichée sur la télé à l'entrée de la scène (phase narration), avant le vote ou l'énigme éventuels.",
+          "$ref": "#/$defs/lines"
+        },
+        "onEnter": {
+          "description": "Effets appliqués à l'entrée de la scène, avant la narration.",
+          "$ref": "#/$defs/effects"
+        }
+      }
+    },
+    "scene": {
+      "oneOf": [
+        { "$ref": "#/$defs/narrationScene" },
+        { "$ref": "#/$defs/choiceScene" },
+        { "$ref": "#/$defs/puzzleScene" }
+      ]
+    },
+    "narrationScene": {
+      "type": "object",
+      "$ref": "#/$defs/sceneBase",
+      "required": ["type", "lines", "next"],
+      "properties": {
+        "type": { "const": "narration" },
+        "next": { "$ref": "#/$defs/next" }
+      },
+      "unevaluatedProperties": false
+    },
+    "choiceScene": {
+      "type": "object",
+      "$ref": "#/$defs/sceneBase",
+      "required": ["type", "prompt", "choices"],
+      "properties": {
+        "type": { "const": "choice" },
+        "prompt": {
+          "description": "Question posée (télé et téléphones).",
+          "$ref": "#/$defs/text"
+        },
+        "timerSeconds": {
+          "description": "Durée du vote pour cette scène (sinon settings.voteSeconds, 120 s). Ex. 30 pour une urgence.",
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 600
+        },
+        "decidedBy": {
+          "description": "Décision solitaire : seul le joueur qui incarne ce personnage voit les choix et décide.",
+          "$ref": "#/$defs/characterRef"
+        },
+        "soloFallback": {
+          "description": "Si decidedBy n'est pas joué ou est mort : group = vote de tous (défaut) ; random = tirage ; ou l'id d'un choix imposé.",
+          "anyOf": [
+            { "type": "string", "enum": ["group", "random"] },
+            { "$ref": "#/$defs/id" }
+          ],
+          "default": "group"
+        },
+        "choices": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/choice" }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "puzzleScene": {
+      "type": "object",
+      "$ref": "#/$defs/sceneBase",
+      "required": ["type", "puzzle"],
+      "properties": {
+        "type": { "const": "puzzle" },
+        "puzzle": { "$ref": "#/$defs/puzzle" }
+      },
+      "unevaluatedProperties": false
+    },
+    "ending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "lines"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/text" },
+        "tone": {
+          "type": "string",
+          "enum": ["victoire", "amere", "tragique", "mystere"]
+        },
+        "media": { "$ref": "#/$defs/media" },
+        "lines": { "$ref": "#/$defs/lines" },
+        "condition": {
+          "description": "Condition d'obtention (sélection automatique).",
+          "$ref": "#/$defs/condition"
+        },
+        "survivors": {
+          "description": "Contrainte sur le nombre de personnages vivants (sélection automatique), bornes incluses.",
+          "$ref": "#/$defs/range"
+        }
+      }
+    }
+  }
+}
