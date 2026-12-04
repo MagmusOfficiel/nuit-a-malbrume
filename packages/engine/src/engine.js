@@ -388,6 +388,10 @@ function emitInventory(ctx, playerId, message = null) {
   emit(ctx, { playerId }, 'inventory:update', payload);
 }
 
+function itemDef(ctx, itemId) {
+  return ctx.adv?.items?.find((i) => i.id === itemId) ?? null;
+}
+
 /** Change le détenteur d'un objet et prévient l'ancien et le nouveau détenteur (joueurs). */
 function setItemHolder(ctx, itemId, characterId, message = null) {
   const s = ctx.state;
@@ -397,23 +401,80 @@ function setItemHolder(ctx, itemId, characterId, message = null) {
   const previousPlayer = previous && previous !== characterId ? playerOfCharacter(s, previous) : null;
   if (previousPlayer) emitInventory(ctx, previousPlayer.id);
   const nextPlayer = characterId ? playerOfCharacter(s, characterId) : null;
-  if (nextPlayer && isPlayerAlive(s, nextPlayer)) emitInventory(ctx, nextPlayer.id, message);
+  if (nextPlayer && isPlayerAlive(s, nextPlayer)) {
+    emitInventory(ctx, nextPlayer.id, message);
+    if (previous !== characterId) handOverHolderClues(ctx, itemId, nextPlayer.id);
+  }
 }
 
 /** Un objet est montré à la salle (repli « tv » ou geste du joueur). */
 function markItemShown(ctx, itemId, byPlayerId) {
   const s = ctx.state;
-  const def = ctx.adv?.items?.find((i) => i.id === itemId);
+  const def = itemDef(ctx, itemId);
   const entry = s.items[itemId];
   if (!def || !entry) return;
   entry.shown = true;
+  const by = byPlayerId ? findPlayer(s, byPlayerId) : null;
   emit(ctx, 'room', 'item:shown', {
     itemId,
     name: def.name,
     description: def.description,
     image: def.image ?? def.id,
-    byPlayerId: byPlayerId ?? null
+    byPlayerId: by?.id ?? null,
+    byCharacterId: by?.characterId ?? null
   });
+  revealItemClues(ctx, itemId);
+}
+
+/** Énigme en cours (phase puzzle) : les indices liés aux objets ne bougent qu'à ce moment-là. */
+function openPuzzleState(s) {
+  return s.phase === PHASES.PUZZLE && s.puzzle ? s.puzzle : null;
+}
+
+/** Indices télé liés à un objet (§16) : ils apparaissent dès que l'objet est montré. */
+function revealItemClues(ctx, itemId) {
+  const z = openPuzzleState(ctx.state);
+  if (!z || !Array.isArray(z.hiddenClues)) return;
+  const revealed = z.hiddenClues.filter((c) => c.item === itemId);
+  if (revealed.length === 0) return;
+  z.hiddenClues = z.hiddenClues.filter((c) => c.item !== itemId);
+  for (const clue of revealed) {
+    z.tvClues.push(clue);
+    emit(ctx, 'room', 'puzzle:clue', { puzzleId: z.puzzleId, clue: { ...clue } });
+  }
+}
+
+/**
+ * Indices privés « holderOf » (§16) : quand l'objet change de main pendant l'énigme, le nouveau
+ * détenteur reçoit l'indice. puzzle:private porte toujours la liste complète du joueur.
+ */
+function handOverHolderClues(ctx, itemId, playerId) {
+  const z = openPuzzleState(ctx.state);
+  if (!z || !Array.isArray(z.holderClues)) return;
+  const mine = (z.privateClues[playerId] ||= []);
+  let added = false;
+  for (const hc of z.holderClues) {
+    if (hc.itemId !== itemId) continue;
+    if (mine.some((c) => c.text === hc.entry.text)) continue;
+    mine.push({ ...hc.entry });
+    added = true;
+  }
+  if (!added) {
+    if (mine.length === 0) delete z.privateClues[playerId];
+    return;
+  }
+  emit(ctx, { playerId }, 'puzzle:private', { puzzleId: z.puzzleId, privateClues: mine.map((c) => ({ ...c })) });
+}
+
+/** Objet détenu par le joueur vivant qui agit (examiner, montrer) ; refusé sinon, sans dire s'il existe. */
+function requireHeldItem(ctx, action) {
+  const s = ctx.state;
+  const p = requirePlayer(ctx, action);
+  if (!PAUSABLE_PHASES.includes(s.phase)) fail('WRONG_PHASE');
+  if (!isPlayerAlive(s, p)) fail('NOT_ALLOWED', 'Votre personnage est mort.');
+  const def = typeof action.itemId === 'string' ? itemDef(ctx, action.itemId) : null;
+  if (!def || !p.characterId || s.items[def.id]?.holder !== p.characterId) fail('NOT_ALLOWED', "Vous n'avez pas cet objet.");
+  return { p, def, entry: s.items[def.id] };
 }
 
 /** Effet giveItem : cible joueuse et vivante, sinon repli (randomPlayer, tv, none). */
@@ -880,17 +941,31 @@ function openPuzzle(ctx) {
   s.seq.puzzle += 1;
   nextStep(ctx);
 
-  const tvClues = (pz.tvClues || []).map((c) => ({ text: c.text, image: c.image ?? null }));
+  // Indices télé : un indice lié à un objet attend que l'objet soit montré (§16).
+  const tvClues = [];
+  const hiddenClues = [];
+  for (const c of pz.tvClues || []) {
+    const entry = { text: c.text, image: c.image ?? null, item: c.item ?? null, about: c.about ?? null };
+    if (c.item && !s.items[c.item]?.shown) hiddenClues.push(entry);
+    else tvClues.push(entry);
+  }
+  // Indices privés : au joueur du personnage « for », ou au détenteur de l'objet « holderOf ».
   const privateClues = {};
+  const holderClues = [];
   for (const clue of pz.privateClues || []) {
     const entry = { text: clue.text, image: clue.image ?? null };
-    const owner = playerOfCharacter(s, clue.for);
+    let owner;
+    if (clue.holderOf) {
+      holderClues.push({ itemId: clue.holderOf, entry: { ...entry } });
+      const holder = s.items[clue.holderOf]?.holder ?? null;
+      owner = holder ? playerOfCharacter(s, holder) : null;
+    } else owner = playerOfCharacter(s, clue.for);
     if (owner && isPlayerAlive(s, owner)) {
       (privateClues[owner.id] ||= []).push(entry);
       continue;
     }
     const fallback = clue.fallback ?? 'randomPlayer';
-    if (fallback === 'tv') tvClues.push(entry);
+    if (fallback === 'tv') tvClues.push({ ...entry, item: null, about: null });
     else if (fallback === 'randomPlayer') {
       const living = alivePlayers(s);
       if (living.length) (privateClues[pick(ctx, living).id] ||= []).push(entry);
@@ -907,7 +982,9 @@ function openPuzzle(ctx) {
     answerType: pz.answerType,
     answerLength: pz.answerLength ?? null,
     tvClues,
+    hiddenClues,
     privateClues,
+    holderClues,
     durationMs,
     errors: 0,
     hasHint: Boolean(pz.hint),
@@ -1315,6 +1392,38 @@ const HANDLERS = {
     }
     applyEffects(ctx, outcome.effects || [], { actor: p.characterId, deferKills: true, menaceReason: 'action', decider: null, solver: null });
     ctx.ack = { resultId: result.resultId, announce };
+  },
+
+  /**
+   * Examiner un objet (v2, §15) : le détenteur seul reçoit description, image et examineText
+   * dans l'accusé. L'objet est marqué examiné ; le texte reste dans son inventaire.
+   */
+  ITEM_EXAMINE(ctx, action) {
+    const { p, def, entry } = requireHeldItem(ctx, action);
+    entry.examinedBy ||= [];
+    if (!entry.examinedBy.includes(p.id)) {
+      entry.examinedBy.push(p.id);
+      emitInventory(ctx, p.id);
+    }
+    ctx.ack = {
+      itemId: def.id,
+      name: def.name,
+      description: def.description,
+      image: def.image ?? def.id,
+      examineText: def.examineText ?? null
+    };
+  },
+
+  /**
+   * Montrer un objet à la télé (v2, §15) : toute la salle reçoit item:shown (jamais examineText).
+   * Pendant une énigme, les indices télé liés à cet objet apparaissent (puzzle:clue).
+   */
+  ITEM_SHOW(ctx, action) {
+    const { p, def, entry } = requireHeldItem(ctx, action);
+    const firstTime = !entry.shown;
+    markItemShown(ctx, def.id, p.id);
+    if (firstTime) emitInventory(ctx, p.id);
+    ctx.ack = { itemId: def.id };
   },
 
   ANSWER(ctx, action) {

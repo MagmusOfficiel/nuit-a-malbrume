@@ -38,6 +38,8 @@ const GAME_EVENTS = {
     voteId: identifier(p.voteId, 'Vote'),
     actionId: identifier(p.actionId, 'Action')
   }),
+  'item:examine': (p) => ({ type: 'ITEM_EXAMINE', itemId: identifier(p.itemId, 'Objet') }),
+  'item:show': (p) => ({ type: 'ITEM_SHOW', itemId: identifier(p.itemId, 'Objet') }),
   'puzzle:answer': (p) => ({ type: 'ANSWER', puzzleId: identifier(p.puzzleId, 'Énigme'), answer: answer(p.answer) }),
   'puzzle:requestHint': (p) => ({ type: 'HINT', puzzleId: identifier(p.puzzleId, 'Énigme') })
 };
