@@ -18,6 +18,8 @@ Première aventure : **Nuit à Malbrume**. Six amis passent le week-end dans un 
 | Écrire une aventure | [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md) |
 | Comprendre l'architecture et le protocole | [`docs/architecture.md`](docs/architecture.md), [`docs/protocol.md`](docs/protocol.md) |
 | Savoir ce qui reste à vérifier | [`docs/recette.md`](docs/recette.md) |
+| Faire les essais sur matériel | [`docs/mode-operatoire-recette.md`](docs/mode-operatoire-recette.md) |
+| Travailler sur l'écran télé | [`packages/client-tv/README.md`](packages/client-tv/README.md) |
 
 ## État du projet
 

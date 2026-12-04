@@ -29,10 +29,20 @@ Quand une étape est minutée, le moteur pose `state.timer = { id, durationMs }`
 
 `npm test` à la racine. Les tests sont dans `packages/engine/test/` :
 
-- `lobby` : salle, hôte, personnages ;
-- `vote` : votes, égalités, choix réservés, décision solitaire ;
-- `puzzle` : énigmes, indice, délai ;
-- `menace` : jauge et paliers ;
-- `flow` : scènes, secrets, morts, personnages sans joueur, fins, pause, passer, vues, pureté ;
-- `conditions` : conditions et calcul de la fin ;
-- `adventure` : chargement et validation.
+| Fichier `.test.js` | Contenu |
+|---|---|
+| `smoke` | Constantes : vote de 2 min, 2 à 6 joueurs, code à 4 lettres. |
+| `lobby` | Salle, hôte, personnages. |
+| `vote` | Votes, égalités, choix réservés, décision solitaire. |
+| `puzzle` | Énigmes, indice, délai. |
+| `menace` | Jauge et paliers. |
+| `flow` | Scènes, secrets, morts, personnages sans joueur, fins, pause, passer, vues, pureté. |
+| `conditions` | Conditions et calcul de la fin. |
+| `adventure` | Chargement et validation. |
+| `edge-cases` | Cas limites : égalités, messages tardifs, bornes de la Menace, morts, décideur mort. |
+| `malbrume` | Les 7 fins de « Nuit à Malbrume » par des parcours écrits, et des parties au hasard de 2 à 6 joueurs. |
+| `endings` | Atteignabilité des fins par exploration automatique des aventures du catalogue (le plus long, environ 30 s). |
+
+Fichiers d'aide, sans tests : `helpers.js` (horloge et aléa contrôlés, aventure de test) et `explore.js` (exploration utilisée par `endings`).
+
+Aucun test ne doit être ignoré. L'ancien test ignoré venait de `zz_probe.test.js`, reste vide d'une mesure de performance temporaire (un seul `it.skip`) ; le fichier a été supprimé (T-20) sans perte de couverture.

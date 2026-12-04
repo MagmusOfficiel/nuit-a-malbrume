@@ -2,14 +2,15 @@
 
 L'APK embarque le build de `packages/client-tv` (React + Vite) dans une WebView Capacitor 6. Tout est gratuit : aucun SDK payant, aucun service Google (ni Play Services, ni Firebase, ni Chromecast).
 
-> **État actuel :** l'APK contient la connexion au serveur et les écrans de jeu (`packages/client-tv/src/game/`). Il n'a pas encore été essayé sur un appareil : voir [`recette.md`](recette.md).
+> **État actuel :** les écrans TV existent. L'APK contient la connexion au serveur, l'accueil, la salle (code et QR), le choix de l'aventure et des personnages, la narration, le vote et sa révélation, les énigmes, la mort, la pause et la fin. Il manque les décors, les sons et les portraits. Rien n'a encore été essayé sur un appareil : voir [`recette.md`](recette.md). Organisation du code : [`packages/client-tv/README.md`](../packages/client-tv/README.md).
 
 ## 1. Contenu
 
 | Élément | Emplacement |
 | --- | --- |
+| Écrans de jeu | `packages/client-tv/src/GameRoot.jsx` et `src/game/` |
 | Configuration Capacitor (`fr.malbrume.tv`) | `packages/client-tv/capacitor.config.json` |
-| Projet Android (versionné) | `packages/client-tv/android/` |
+| Projet Android (à versionner en entier, voir § 3) | `packages/client-tv/android/` |
 | Manifeste : leanback et tactile facultatifs, `LAUNCHER` et `LEANBACK_LAUNCHER`, paysage | `android/app/src/main/AndroidManifest.xml` |
 | Bannière TV 320 × 180 | `android/app/src/main/res/drawable-xhdpi/banner.png` |
 | Générateur de la bannière, des icônes et des écrans de démarrage | `packages/client-tv/scripts/generate-assets.js` |
@@ -34,6 +35,63 @@ Dans un navigateur (`/tv/` sur le serveur), l'adresse est celle de la page.
 Le workflow « APK Android TV » s'exécute sur chaque push de `master` ou `main`, sur les pull requests et à la demande. Il lance `npm ci`, `npm test`, le build du client télé, `cap sync android`, puis Gradle. L'APK est publié dans l'artefact **nuit-a-malbrume-tv** de l'exécution (le télécharger donne un `.zip` contenant l'APK).
 
 GitHub Actions est gratuit pour un dépôt public ; un dépôt privé dispose d'un quota mensuel gratuit.
+
+### Run de référence
+
+**Aucun pour le moment.** Au 4 décembre 2026, le dépôt local n'a pas de dépôt distant : le workflow n'a jamais été exécuté et aucun APK n'a été produit par GitHub Actions. Après la première exécution réussie, consigner ici :
+
+| Date | Lien du run | Commit | Artefact |
+| --- | --- | --- | --- |
+| – | – | – | – |
+
+### Première publication
+
+**1. Vérifier que tout est commité.** `git status` ne doit plus lister `package-lock.json` ni de fichier sous `packages/client-tv/android/`. Sans `package-lock.json`, `npm ci` échoue ; sans `gradlew`, le wrapper Gradle, `MainActivity.java` et les ressources, l'APK ne peut pas être construit.
+
+```
+git add .gitattributes package-lock.json packages/client-tv/android
+git status
+git commit -m "Ajouter le projet Android complet et le fichier de verrouillage npm"
+```
+
+Les fichiers générés (`build/`, `assets/public`, etc.) sont déjà exclus par les `.gitignore`.
+
+**2. Créer un dépôt vide sur GitHub** (sans README ni `.gitignore`), puis le relier :
+
+```
+git remote add origin https://github.com/COMPTE/DEPOT.git
+```
+
+**3. Définir la variable `SERVER_URL` avant de pousser**, pour que la première exécution l'utilise. Sur le site GitHub : **Settings → Secrets and variables → Actions → Variables → New repository variable**, nom `SERVER_URL`, valeur l'adresse du serveur (par exemple `https://mon-jeu.onrender.com`).
+
+L'outil en ligne de commande `gh` est facultatif : tout se fait avec `git` et le site GitHub. Il n'était pas installé sur le poste de développement au 4 décembre 2026. S'il est installé et connecté (`gh auth login`) :
+
+```
+gh variable set SERVER_URL --body https://mon-jeu.onrender.com
+```
+
+**4. Pousser.** Le push de `master` lance le workflow :
+
+```
+git push -u origin master
+```
+
+**5. Suivre l'exécution et récupérer l'APK** : ouvrir l'onglet **Actions**, choisir « APK Android TV », puis l'exécution. L'artefact **nuit-a-malbrume-tv** est en bas de la page de résumé (il faut être connecté à GitHub pour le télécharger). Copier l'adresse de la page dans le tableau « Run de référence ». Pour relancer à la main : bouton **Run workflow**.
+
+Équivalent avec `gh`, s'il est installé :
+
+```
+gh run list --workflow android-tv.yml
+gh run watch
+gh run download --name nuit-a-malbrume-tv
+gh workflow run android-tv.yml
+```
+
+En cas d'échec, ouvrir l'étape en rouge et conserver son journal pour la correction.
+
+### Fins de ligne et droits de `gradlew`
+
+Le `.gitattributes` de la racine impose des fins de ligne LF à `gradlew` et aux fichiers `*.sh`, même sur un poste Windows. Windows n'enregistre pas le droit d'exécution : le workflow lance donc `chmod +x` sur `gradlew` avant Gradle.
 
 ### APK de debug ou release
 
@@ -81,7 +139,7 @@ L'appli apparaît avec sa bannière sur Android TV et Google TV, et dans « Vos 
 
 ## 6. Télécommande et réveil du serveur
 
-- Flèches : déplacent le focus (anneau braise). OK : active. Retour : revient en arrière ou ouvre « Quitter ».
+- Flèches : déplacent le focus (anneau braise). OK : active. Retour : ferme la boîte « Quitter » ou la saisie de l'adresse (si une adresse est déjà connue) ; partout ailleurs, ouvre « Quitter ».
 - Le serveur gratuit s'endort : l'écran « Réveil du serveur… » interroge `/health` toutes les 5 s pendant 90 s (réveil d'environ 50 s). « Réessayer maintenant » apparaît après 20 s.
 
 ## 7. À vérifier sur un vrai appareil

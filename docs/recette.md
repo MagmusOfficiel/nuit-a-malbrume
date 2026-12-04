@@ -1,5 +1,7 @@
 # Recette finale (T-14, 2026-12-04)
 
+> **Deux documents, deux rôles.** Celui-ci est le **bilan** : ce qui est vérifié, ce qui ne l'est pas. Les essais à faire à la main sont dans le [**mode opératoire**](mode-operatoire-recette.md), à suivre étape par étape. Reporter ici les résultats obtenus.
+
 **Verdict : T-14 clos avec des vérifications en attente.** Les parties automatisées passent. Les points non cochés demandent un navigateur, un appareil, GitHub ou de vrais joueurs.
 
 **Dérogation (2026-12-04) :** l'utilisateur a accepté de clore T-14 sans que la checklist soit entièrement cochée. Les cases ouvertes sont marquées « **À vérifier par l'utilisateur** » : elles ne sont **pas** validées. Pas à pas : [`mode-operatoire-recette.md`](mode-operatoire-recette.md).
@@ -11,6 +13,14 @@ Référence des preuves :
 - **S** : `packages/server/test/malbrume-socket.test.js`
 - **E** : `packages/engine/test/` (moteur)
 - **P** : `packages/client-phone/test/`
+
+## Recette réelle sur matériel (T-19, 2026-12-04) : non faite
+
+L'agent chargé du ticket n'a ni télé, ni téléphones, ni compte Render, et le dépôt n'a pas d'adresse distante (`git remote -v` est vide). Aucun SDK Android n'a été trouvé à son emplacement par défaut. Edge est installé sur le poste, mais l'agent ne l'a pas piloté : aucun outil d'automatisation (Playwright, Puppeteer) n'a été trouvé dans `node_modules`. **Aucune case supplémentaire n'est cochée** et aucun bogue n'a été cherché en conditions réelles.
+
+Seule vérification relancée : `npm test`, 321 réussis, 1 ignoré. Les essais se font avec [`mode-operatoire-recette.md`](mode-operatoire-recette.md).
+
+Relance du 2026-12-04 (T-20) : `npm test`, 321 réussis, aucun ignoré. L'ancien test ignoré venait d'un fichier vide, supprimé (voir [`packages/engine/README.md`](../packages/engine/README.md#tests)).
 
 ## 1. Bug bloquant trouvé et corrigé
 

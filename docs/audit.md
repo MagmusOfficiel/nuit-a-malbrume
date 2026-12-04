@@ -80,7 +80,7 @@ Durcissement ajouté : `.env` et `.env.*` dans `.gitignore`. `docs/protocol.md` 
 | A-06 | Information | Les réponses figurent dans `adventures/catalog/*.json` : un dépôt public permet de les lire. | Dépôt privé, ou risque accepté. |
 | A-07 | Information | La liste d'origines CORS ne filtre pas le transport WebSocket. Sans cookie de session, le risque est négligeable. | Aucune, ou `allowRequest` si un filtrage est voulu. |
 | A-08 | Information | Pas de `Content-Security-Policy`. | En ajouter une une fois les deux clients construits et testés. |
-| A-09 | Dette | `packages/engine/test/zz_probe.test.js` est un fichier vide marqué « à supprimer » (1 test ignoré). | Le supprimer. |
+| A-09 | Corrigé (T-20) | `packages/engine/test/zz_probe.test.js` était un fichier vide marqué « à supprimer » (1 test ignoré). | Fichier supprimé. |
 
 ## 6. Vérifier
 

@@ -1,6 +1,6 @@
 # Mode opératoire : les essais qui restent à faire
 
-Ces essais demandent votre matériel. Ils complètent [`recette.md`](recette.md). Ce parcours n'a jamais été suivi en réel : les noms de menus peuvent différer.
+Ces essais demandent votre matériel. Ils complètent le bilan [`recette.md`](recette.md), qui dit ce qui est déjà vérifié et où reporter vos résultats. Ce parcours n'a jamais été suivi en réel : les noms de menus peuvent différer.
 
 **Il vous faut :** le PC du projet, un compte GitHub et un compte Render (gratuits), une télé Android TV (ou Google TV, Fire TV Android), 2 à 6 téléphones, des amis et un chronomètre.
 
@@ -35,7 +35,10 @@ Le PC et les téléphones doivent être sur le même Wi-Fi.
    - [ ] l'hôte met en pause puis reprend : « PAUSE » s'affiche et le minuteur repart où il était ;
    - [ ] l'hôte passe une narration ;
    - [ ] un téléphone coupe le Wi-Fi puis le remet : il retrouve son personnage ;
-   - [ ] la page de la télé est rechargée (F5) : la partie revient au même endroit.
+   - [ ] la page de la télé est rechargée (F5) : la partie revient au même endroit ;
+   - [ ] une énigme : les indices privés n'apparaissent que sur le téléphone visé, une mauvaise réponse fait monter la Menace, la bonne réponse débloque la suite ;
+   - [ ] une mort : la télé l'annonce et le joueur mort ne peut plus voter ;
+   - [ ] la partie va jusqu'à une fin, puis revient au salon.
 7. Arrêter le serveur avec `Ctrl+C`.
 
 ## Étape 2 : mettre le code sur GitHub
@@ -100,7 +103,9 @@ Avec la télé, de préférence 4 à 6 joueurs qui ne connaissent pas l'histoire
 | 2 | | | | |
 
 - [ ] la durée est comprise entre 30 et 45 minutes ;
-- [ ] une partie à 2 joueurs et une partie à 6 joueurs se terminent sans blocage (l'étape 1 compte pour la partie à 2 si vous l'avez finie).
+- [ ] sur la vraie télé, à 3 m, narration, choix révélés, indices et minuteur se lisent sans se lever, et rien n'est coupé sur les bords ;
+- [ ] sur la version Render avec l'APK, une partie à **2 téléphones** se termine sans blocage ;
+- [ ] sur la version Render avec l'APK, une partie à **6 téléphones** se termine sans blocage.
 
 Il n'est pas nécessaire d'obtenir les 7 fins à la main : les tests automatiques les couvrent.
 

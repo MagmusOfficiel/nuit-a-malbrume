@@ -1,0 +1,59 @@
+# @malbrume/client-tv
+
+Écran de la télé (React + Vite). Le même build est servi sur `/tv/` par le serveur et embarqué dans l'APK Android TV (Capacitor). La télé affiche l'aventure ; elle ne montre jamais les boutons de choix.
+
+Les écrans n'ont pas encore été essayés dans un vrai navigateur ni sur une télé : voir [`docs/recette.md`](../../docs/recette.md).
+
+## Commandes
+
+Depuis la racine du dépôt, une commande par ligne :
+
+| Commande | Effet |
+| --- | --- |
+| `npm run dev -w @malbrume/client-tv` | Développement sur le port 5174. `/socket.io` et `/health` sont relayés vers `http://localhost:3000` (ou la variable `SERVER_URL`). Lancer le serveur à côté avec `npm start`. |
+| `npm run build -w @malbrume/client-tv` | Build dans `dist/`. Le serveur répond 503 sur `/tv/` tant qu'il manque. |
+| `npm run preview -w @malbrume/client-tv` | Sert le build avec Vite. |
+| `npm run android:sync -w @malbrume/client-tv` | Copie le build dans le projet Android. |
+| `npm run android:assets -w @malbrume/client-tv` | Régénère la bannière, les icônes et les écrans de démarrage. |
+| `npm test` | Tous les tests du dépôt. |
+
+Construction et installation de l'APK : [`docs/android-tv.md`](../../docs/android-tv.md).
+
+## Organisation
+
+| Fichier | Rôle |
+| --- | --- |
+| `src/main.jsx` | Point d'entrée : polices locales (`@fontsource/*`), `docs/design/tokens.css`, styles. |
+| `src/App.jsx` | Adresse du serveur, réveil, mise à l'échelle du canevas 1920 × 1080, télécommande, boîte « Quitter ». |
+| `src/screens/ServerSetup.jsx`, `Wake.jsx` | Saisie de l'adresse et « Réveil du serveur… ». |
+| `src/serverUrl.js`, `health.js` | Choix de l'adresse et interrogation de `/health`. |
+| `src/dpad.js` | Déplacement du focus avec les flèches. |
+| `src/GameRoot.jsx` | Connexion Socket.IO, accueil, aide, écran « salle affichée ailleurs ». |
+| `src/game/controller.js` | Création et reprise de la salle ; indépendant de React. |
+| `src/game/reducer.js` | État affiché, construit à partir des événements du serveur. |
+| `src/game/GameScreen.jsx` | Choix de l'écran selon la phase, pause, découvertes publiques. |
+| `src/game/screens/PreGame.jsx` | Salle (code et QR), choix de l'aventure, personnages. |
+| `src/game/screens/Decision.jsx` | Vote et révélation. |
+| `src/game/screens/Story.jsx` | Narration, énigme, mort, fin. |
+| `src/game/ui.jsx`, `game.css` | Composants et styles communs aux écrans de jeu. |
+
+## Règles à respecter
+
+- **Anti-triche :** pendant un vote, aucun choix à l'écran ; jamais de réponse d'énigme. Un secret ou un indice privé n'arrive à la télé que si son destinataire manque et que l'aventure prévoit le repli `tv` (voir `docs/protocol.md`).
+- **Télécommande :** tout écran qui propose des commandes a un élément `data-autofocus`. Un calque modal porte `data-focus-scope` pour garder le focus.
+- **Aucun appel externe** (polices, QR code) : l'APK doit tout embarquer.
+- **Anciennes WebView :** le build vise `es2019` et `chrome70` (`vite.config.js`).
+- **Adresse du serveur :** dans l'APK, `https` obligatoire ; adresse saisie sur la télé, sinon `VITE_SERVER_URL`. Dans le navigateur, `VITE_SERVER_URL`, sinon l'origine de la page.
+
+## Tests (`test/`)
+
+| Fichier | Contenu |
+| --- | --- |
+| `connexion.test.js` | Adresse du serveur, réveil, focus à la télécommande. |
+| `ecrans.test.jsx` | Écrans de connexion (saisie, réveil, « Quitter ») dans un DOM simulé. |
+| `recette.test.js` | Les 7 fins, les règles et les reprises, télé et téléphones, contre le vrai serveur ; les écrans de jeu y sont rendus en HTML. |
+| `android.test.js` | Manifeste, bannière, configuration Capacitor, workflow de l'APK. |
+
+## Limites connues
+
+Pas encore de décors, de sons ni de portraits. Les autres écarts avec `docs/design.md` sont listés dans [`docs/recette.md`](../../docs/recette.md), section 7.
