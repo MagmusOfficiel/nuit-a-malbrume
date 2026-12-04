@@ -120,7 +120,7 @@ Refus :
 Accusé :
 
 ```json
-{ "ok": true, "code": "KFTR", "tvToken": "3f0c6a1e-8a53-4a8e-9d7e-1c2b3a4d5e6f", "joinUrl": "https://malbrume.onrender.com/?code=KFTR" }
+{ "ok": true, "code": "KFTR", "tvToken": "3f0c6a1e-8a53-4a8e-9d7e-1c2b3a4d5e6f", "joinUrl": "https://nuit-a-malbrume.onrender.com/?code=KFTR" }
 ```
 
 Suivi de `room:state`. `joinUrl` est le contenu du QR code.

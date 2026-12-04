@@ -56,9 +56,16 @@ Le PC et les téléphones doivent être sur le même Wi-Fi.
    ```
    git ls-files package-lock.json packages/client-tv/src/game packages/client-tv/android/gradlew packages/client-tv/android/gradle
    ```
-4. Le projet n'a pas encore d'adresse GitHub. Sur github.com, créer un dépôt **vide** (sans README). Un dépôt privé évite que les joueurs lisent les réponses des énigmes. Puis, avec votre adresse :
+4. Vérifier le lien avec GitHub :
+   ```
+   git remote -v
+   ```
+   Si `origin` apparaît, le projet est déjà relié : passer à la ligne suivante. Sinon, sur github.com, créer un dépôt **vide** (sans README). Un dépôt privé évite que les joueurs lisent les réponses des énigmes. Puis, avec votre adresse :
    ```
    git remote add origin https://github.com/VOTRE-COMPTE/VOTRE-DEPOT.git
+   ```
+   Pousser ensuite :
+   ```
    git push -u origin master
    ```
    Le push lance déjà le workflow « APK Android TV ».
@@ -82,7 +89,7 @@ Détails et pannes fréquentes : [`deploiement.md`](deploiement.md).
 
 ## Étape 5 : installer sur la télé
 
-Suivre [`deploiement.md`](deploiement.md), sections 3.2 et 3.3. Puis cocher :
+Suivre [`deploiement.md`](deploiement.md), sections 2.2 et 2.3. Puis cocher :
 
 - [ ] l'appli apparaît sur l'accueil de la télé ;
 - [ ] elle se connecte au serveur (jusqu'à environ 50 s de réveil) ;

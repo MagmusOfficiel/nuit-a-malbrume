@@ -1,44 +1,52 @@
 # Nuit à Malbrume
 
-Jeu d'aventure narratif à choix, joué **à plusieurs, dans la même pièce**. La télé affiche l'histoire, chaque téléphone sert de manette pour voter. Tout est gratuit.
+Jeu d'aventure narratif à choix, joué à plusieurs dans la même pièce. La télé affiche l'histoire, chaque téléphone sert de manette pour voter. Tout est gratuit.
+
+## Jouer
+
+Il faut une télé (Android TV, Google TV ou Fire TV Android) et de 2 à 6 téléphones avec un navigateur. **Rien n'est à installer sur les téléphones.**
+
+1. **Installer l'appli sur la télé** (une seule fois par télé). Télécharger l'APK depuis GitHub Actions et l'installer. Pas à pas : [`docs/deploiement.md`](docs/deploiement.md), partie 2.
+2. **Ouvrir l'appli sur la télé une minute avant de jouer.** Le serveur gratuit (Render) se met en veille quand personne ne s'en sert : le premier chargement prend environ 50 secondes. L'appli affiche « Réveil du serveur… » pendant l'attente.
+3. Sur la télé, choisir **Créer une salle**. Un code à 4 lettres et un QR code s'affichent.
+4. Chaque joueur **scanne le QR code**, ou ouvre **https://nuit-a-malbrume.onrender.com** dans son navigateur et tape le code à 4 lettres. Il tape ensuite son prénom.
+5. Le premier arrivé, l'hôte, choisit l'aventure et lance la partie. Chacun vote sur son téléphone. Le choix majoritaire l'emporte : la télé ne montre jamais les boutons de choix.
+
+Règles complètes : [`docs/regles.md`](docs/regles.md).
 
 ## À quoi ça sert
 
-- **La télé** affiche la narration, les dialogues, les énigmes, le minuteur et le résultat des votes. Elle n'affiche jamais les boutons de choix.
-- **Chaque téléphone** est une manette : on y vote, on y tape les codes des énigmes, et on y reçoit parfois une information secrète à lire à voix haute. Rien à installer : tout se passe dans le navigateur.
-- **Le choix majoritaire l'emporte** à chaque décision. Un mauvais choix peut tuer un personnage, ou tout le groupe. Plusieurs fins sont possibles.
-- **Les aventures sont des fichiers JSON** : on peut en écrire de nouvelles sans toucher au code.
+- **La télé** affiche la narration, les dialogues, les énigmes, le minuteur et le résultat des votes.
+- **Chaque téléphone** est une manette : on y vote, on y tape les codes des énigmes, et on y reçoit parfois une information secrète à lire à voix haute.
+- **Les aventures sont des fichiers JSON.** On peut en écrire de nouvelles sans toucher au code : [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md).
 
 Première aventure : **Nuit à Malbrume**. Six amis passent le week-end dans un chalet au fond de la forêt. La brume tombe, le réseau disparaît, et quelqu'un frappe à la porte.
 
-| Pour… | Lire |
-| --- | --- |
-| Jouer | [`docs/regles.md`](docs/regles.md) |
-| Installer et déployer (Render, APK sur la télé) | [`docs/deploiement.md`](docs/deploiement.md) |
-| Écrire une aventure | [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md) |
-| Comprendre l'architecture et le protocole | [`docs/architecture.md`](docs/architecture.md), [`docs/protocol.md`](docs/protocol.md) |
-| Savoir ce qui reste à vérifier | [`docs/recette.md`](docs/recette.md) |
-| Faire les essais sur matériel | [`docs/mode-operatoire-recette.md`](docs/mode-operatoire-recette.md) |
-| Travailler sur l'écran télé | [`packages/client-tv/README.md`](packages/client-tv/README.md) |
-
 ## État du projet
 
-**L'objectif « une partie complète jouée avec une vraie télé et de vrais téléphones » n'est pas encore atteint : il n'a pas été vérifié.** La recette ([`docs/recette.md`](docs/recette.md)) est incomplète.
-
-- Le serveur, la manette des téléphones et les écrans de jeu de la télé sont écrits. La recette indique que les 7 fins sont atteintes par des tests automatiques, hors navigateur.
-- Jamais essayés : un vrai navigateur de bout en bout, un QR code scanné, le workflow d'APK sur GitHub, l'APK sur une télé.
-- La durée de 30 à 45 minutes n'est pas validée.
-- La télé n'affiche pas encore les décors, les sons ni les portraits.
+- **En ligne :** le serveur répond sur https://nuit-a-malbrume.onrender.com (contrôlé le 4 décembre 2026).
+- **APK :** construit par GitHub Actions. L'artefact `nuit-a-malbrume-tv` est publié à chaque run réussi.
+- **Non vérifié :** l'APK n'a pas encore été installé sur une vraie télé, la durée de réveil du serveur n'est pas mesurée, et une partie complète avec de vrais joueurs n'a pas eu lieu. Voir [`docs/recette.md`](docs/recette.md).
+- **Absents :** décors, sons et portraits de la télé.
 
 Les guides décrivent ce que fait le code. Ils ne garantissent pas qu'un premier essai réel se passera sans problème.
 
-## Prérequis
+## Documentation
 
-- **Node.js 20 ou plus récent** (et npm, fourni avec Node.js).
-- Un navigateur récent sur chaque téléphone, et de 2 à 6 joueurs.
-- Pour la télé : au choix, un navigateur (ordinateur branché à la télé) ou une Android TV, Google TV ou Fire TV (Android) pour l'appli.
+| Pour… | Lire |
+| --- | --- |
+| Jouer, règles et fins | [`docs/regles.md`](docs/regles.md) |
+| Installer l'appli sur la télé, mettre le serveur sur Render | [`docs/deploiement.md`](docs/deploiement.md) |
+| Construire l'APK, Android Studio, sideload | [`docs/android-tv.md`](docs/android-tv.md) |
+| Écrire une aventure | [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md) |
+| Architecture et protocole Socket.IO | [`docs/architecture.md`](docs/architecture.md), [`docs/protocol.md`](docs/protocol.md) |
+| Ce qui reste à vérifier | [`docs/recette.md`](docs/recette.md) |
+| Faire les essais sur matériel | [`docs/mode-operatoire-recette.md`](docs/mode-operatoire-recette.md) |
+| Travailler sur l'écran télé | [`packages/client-tv/README.md`](packages/client-tv/README.md) |
 
-## Démarrage rapide en local
+## Développement local (optionnel)
+
+Cette section concerne les contributeurs. Les joueurs n'en ont pas besoin.
 
 Depuis la racine du dépôt, une commande par ligne :
 
@@ -48,32 +56,11 @@ npm run build
 npm start
 ```
 
-Le serveur écoute sur le port **3000**. Pour vérifier, ouvrir `http://localhost:3000/health` : la réponse contient `"status":"ok"`.
+Le serveur écoute sur le port **3000**. Vérifier : ouvrir `http://localhost:3000/health`, la réponse contient `"status":"ok"`.
 
-### Jouer sur le réseau de la maison
+Faire jouer des téléphones sur le réseau local, changer de port, pare-feu, `EADDRINUSE` et `ipconfig` : voir [`docs/deploiement.md`](docs/deploiement.md), partie 4. L'appli Android TV exige une adresse en `https` : elle ne se connecte pas à un serveur local.
 
-L'ordinateur et les téléphones doivent être sur le même réseau Wi-Fi.
-
-1. Trouver l'adresse IP de l'ordinateur (`ipconfig` sous Windows), par exemple `192.168.1.20`.
-2. Sur l'écran qui sert de télé, ouvrir `http://192.168.1.20:3000/tv/`. Utiliser l'adresse IP, pas `localhost` : le QR code reprend cette adresse.
-3. Choisir **Créer une salle** : le code à 4 lettres et le QR code s'affichent.
-4. Chaque joueur scanne le QR code, puis tape son prénom.
-5. Le premier arrivé choisit l'aventure sur son téléphone et lance la partie.
-
-Si les téléphones n'atteignent pas l'ordinateur, vérifier que le pare-feu autorise Node.js sur le réseau privé.
-
-L'appli Android TV exige une adresse en `https` : elle ne se connecte pas à ce serveur local. Pour elle, déployer sur Render ([`docs/deploiement.md`](docs/deploiement.md)).
-
-### Changer de port
-
-Sous Windows PowerShell :
-
-```
-$env:PORT = "10000"
-npm start
-```
-
-## Commandes utiles
+Commandes utiles :
 
 | Commande | Effet |
 | --- | --- |
@@ -82,8 +69,7 @@ npm start
 | `npm start` | Lance le serveur. |
 | `npm test` | Lance les tests. |
 | `npm run validate:adventures` | Valide les aventures du catalogue et les exemples. |
-| `npm run dev -w @malbrume/client-phone` | Client téléphone en rechargement à chaud (le serveur doit tourner sur le port 3000). |
-| `node scripts/check-health.js 3000` | Dans un second terminal : interroge `/health`, `/` et `/tv/` du serveur local. |
+| `node scripts/check-health.js 3000` | Interroge `/health`, `/` et `/tv/` du serveur local (à lancer dans un second terminal). |
 
 ## Organisation du dépôt
 
@@ -97,6 +83,11 @@ docs/                   Guides, architecture, protocole, design, recette
 scripts/                Build Render et contrôle de santé
 render.yaml             Déploiement Render (offre gratuite)
 ```
+
+## Prérequis (développement)
+
+- **Node.js 20 ou plus récent**, avec npm.
+- Pour l'APK en local : JDK 17 et le SDK Android (sinon, GitHub Actions le construit).
 
 ## Tout est gratuit
 

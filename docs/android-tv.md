@@ -43,14 +43,15 @@ Le premier run du dépôt [MagmusOfficiel/nuit-a-malbrume](https://github.com/Ma
 | Date | Lien du run | Commit | Artefact |
 | --- | --- | --- | --- |
 | 4 décembre 2026 | [run n° 1](https://github.com/MagmusOfficiel/nuit-a-malbrume/actions/runs/47307591263) | `ac10377` | `nuit-a-malbrume-tv` (environ 4,5 Mo, APK de debug), disponible jusqu'au 4 mars 2027 |
+| 4 décembre 2026 | [run n° 47348293374](https://github.com/MagmusOfficiel/nuit-a-malbrume/actions/runs/47348293374) | `05a3b6e` | `nuit-a-malbrume-tv` (APK de debug), réussi, déclenché à la main |
 
 Pour télécharger l'APK : se connecter à GitHub, ouvrir le lien du run, puis cliquer sur **nuit-a-malbrume-tv** dans la section « Artifacts » en bas de page. Après expiration, relancer le workflow avec **Run workflow**. Les runs sont listés dans l'onglet [Actions](https://github.com/MagmusOfficiel/nuit-a-malbrume/actions).
 
-**Adresse du serveur dans cet APK :** la présence de la variable `SERVER_URL` au moment du run n'a pas été vérifiée. Si la télé demande l'adresse au démarrage, la saisir, ou définir la variable (§ 2) puis relancer le workflow. L'APK n'a pas encore été essayé sur un appareil.
+**Adresse du serveur dans cet APK :** la variable `SERVER_URL` était définie à `https://nuit-a-malbrume.onrender.com` au moment du run `05a3b6e` (contrôle de la valeur par comparaison, T-22). Si la télé demande quand même l'adresse au démarrage, la saisir, puis vérifier la variable (§ 2) et relancer le workflow. L'APK n'a pas encore été installé ni essayé sur un appareil.
 
 ### Première publication
 
-Déjà faite pour ce dépôt ; la procédure reste utile pour le publier ailleurs. Lancer les commandes depuis la racine du projet, une par une.
+Déjà faite pour ce dépôt : le projet est relié à GitHub (remote `origin`). La procédure reste utile pour le publier ailleurs. Lancer les commandes depuis la racine du projet, une par une.
 
 **1. Tout commiter.** GitHub ne construit que ce qui est commité. Il faut notamment `package-lock.json`, tous les `package.json` modifiés (sinon `npm ci` échoue), le code modifié et le projet `packages/client-tv/android/` (`gradlew`, wrapper Gradle, `MainActivity.java`, ressources).
 
@@ -63,11 +64,13 @@ git commit -m "Préparer la construction de l'APK par GitHub Actions"
 
 Avant le `git commit`, relire la liste : aucun mot de passe, fichier `.env` ni magasin de clés (`*.keystore`, `*.jks`) ne doit y figurer. Les dépendances et les fichiers générés (`node_modules/`, `dist/`, `build/`, `assets/public`) sont exclus par les `.gitignore`. Après le commit, `git status` ne doit plus rien lister.
 
-**2. Créer un dépôt vide sur GitHub** : [github.com/new](https://github.com/new), sans README, `.gitignore` ni licence. Le nom `nuit-a-malbrume` est une proposition ; en choisir un autre impose d'adapter la commande qui le relie :
+**2. Relier le dépôt à GitHub.** Vérifier d'abord avec `git remote -v`. Si `origin` apparaît, passer à l'étape suivante. Sinon, créer un dépôt vide sur GitHub ([github.com/new](https://github.com/new)), sans README, `.gitignore` ni licence, puis :
 
 ```
-git remote add origin https://github.com/MagmusOfficiel/nuit-a-malbrume.git
+git remote add origin https://github.com/<compte>/<depot>.git
 ```
+
+Remplacer `<compte>` et `<depot>` par les valeurs du dépôt créé.
 
 **3. Définir la variable `SERVER_URL` avant de pousser**, pour que la première exécution l'utilise. Si le service Render n'existe pas encore (voir [`deploiement.md`](deploiement.md)), passer cette étape : l'APK se construit quand même et demande l'adresse sur la télé. Définir la variable plus tard, puis relancer le workflow. Sur le site GitHub : **Settings → Secrets and variables → Actions → Variables → New repository variable**, nom `SERVER_URL`, valeur l'adresse du serveur (par exemple `https://mon-jeu.onrender.com`).
 

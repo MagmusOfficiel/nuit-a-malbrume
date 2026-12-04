@@ -12,7 +12,7 @@ Client téléphone React + Vite. Il s'ouvre dans le navigateur (rien à installe
 | `npm run dev -w @malbrume/client-phone` | Vite avec rechargement à chaud ; relaie Socket.IO vers `http://localhost:3000` (variable `SERVER_URL` pour changer) |
 | `npm test` | Tous les tests, dont ceux du client |
 
-`vite` est en dépendance de développement : au déploiement, il faut installer les dépendances de développement avant `npm run build` (sur Render : `npm install --include=dev`, puis `npm run build`).
+`vite` est en dépendance de développement : au déploiement, il faut installer les dépendances de développement avant le build. Sur Render, la commande `npm run render:build` s'en charge (voir [`docs/deploiement.md`](../../docs/deploiement.md)).
 
 ## Arborescence
 

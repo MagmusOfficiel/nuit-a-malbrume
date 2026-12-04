@@ -18,7 +18,7 @@ Référence des preuves :
 
 **Dérogation (2026-12-04) :** l'utilisateur a demandé la clôture de T-19 et signalera les erreurs ou problèmes rencontrés. La clôture ne vaut **pas** validation : le jeu n'a pas été éprouvé sur du matériel réel.
 
-L'agent chargé du ticket n'a ni télé, ni téléphones, ni compte Render, et le dépôt n'a pas d'adresse distante (`git remote -v` est vide). Aucun SDK Android n'a été trouvé à son emplacement par défaut. Edge est installé sur le poste, mais l'agent ne l'a pas piloté : aucun outil d'automatisation (Playwright, Puppeteer) n'a été trouvé dans `node_modules`. **Aucune case supplémentaire n'est cochée** et aucun bogue n'a été cherché en conditions réelles.
+L'agent chargé du ticket n'a ni télé, ni téléphones, ni compte Render, et le dépôt n'avait pas d'adresse distante à ce moment (`git remote -v` était vide ; depuis, le remote `origin` est configuré). Aucun SDK Android n'a été trouvé à son emplacement par défaut. Edge est installé sur le poste, mais l'agent ne l'a pas piloté : aucun outil d'automatisation (Playwright, Puppeteer) n'a été trouvé dans `node_modules`. **Aucune case supplémentaire n'est cochée** et aucun bogue n'a été cherché en conditions réelles.
 
 Seule vérification relancée : `npm test`, 321 réussis, 1 ignoré. Les essais se font avec [`mode-operatoire-recette.md`](mode-operatoire-recette.md).
 

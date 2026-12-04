@@ -1,13 +1,16 @@
 # Déployer et installer « Nuit à Malbrume »
 
-Ce guide suit deux parcours, dans l'ordre :
+Ce guide suit deux parcours :
 
-1. **Mettre le serveur en ligne sur Render** (offre gratuite). Une seule fois, par une personne.
-2. **Installer l'appli sur la télé** (APK Android TV, Google TV ou Fire TV) depuis les artefacts GitHub Actions. Une fois par télé.
+1. **Le serveur sur Render** (offre gratuite). Déjà en place pour ce projet ; à refaire seulement pour un autre compte.
+2. **L'appli sur la télé** (APK Android TV, Google TV ou Fire TV) depuis les artefacts GitHub Actions. Une fois par télé.
 
 Les téléphones des joueurs n'ont rien à installer : ils ouvrent simplement l'adresse du jeu dans le navigateur.
 
-> **État actuel du projet.** Le serveur, la manette et les écrans de la télé sont écrits et couverts par des tests automatiques. En revanche, **ce parcours n'a jamais été suivi en réel** : pas de déploiement Render confirmé, workflow d'APK jamais exécuté sur GitHub, APK jamais installé sur une télé. Les noms de menus de Render, GitHub et des télés peuvent différer. Voir [`recette.md`](recette.md).
+> **État réel au 4 décembre 2026.**
+> - **En ligne :** https://nuit-a-malbrume.onrender.com répond 200 sur `/health`, `/` et `/tv/` (contrôlé en production, T-21).
+> - **APK :** le workflow « APK Android TV » est vert sur `master` (run 47348293374, commit `05a3b6e`). La variable `SERVER_URL` pointe vers l'adresse ci-dessus. L'APK est de debug.
+> - **Pas encore vérifié :** la durée du réveil à froid (estimée à environ 50 secondes, non mesurée), l'onglet Environment de Render, l'installation de l'APK sur une vraie télé, et une partie jouée avec de vrais téléphones. Voir [`recette.md`](recette.md).
 
 ## À quoi ça sert
 
@@ -16,13 +19,18 @@ Les téléphones des joueurs n'ont rien à installer : ils ouvrent simplement l'
 
 ## Démarrage rapide
 
-Il faut un compte GitHub et un compte Render, tous deux gratuits.
+**Pour jouer avec ce serveur (télé seule) :**
 
-1. Pousser le dépôt sur GitHub, avec `package-lock.json` et le dossier `packages/client-tv/android/` : la construction de l'APK en a besoin.
+1. Télécharger l'APK (section 2.1) et l'installer sur la télé (section 2.3).
+2. Ouvrir l'appli. Si elle demande une adresse, taper `https://nuit-a-malbrume.onrender.com`.
+3. Ouvrir l'appli une minute avant la partie, à cause de la mise en veille (section 1.6).
+
+**Pour mettre le serveur en ligne sur un autre compte :**
+
+1. Pousser le dépôt sur GitHub, avec `package-lock.json` et le dossier `packages/client-tv/android/`.
 2. Sur Render : **New → Blueprint**, choisir le dépôt. Render lit `render.yaml` et crée le service `nuit-a-malbrume`.
-3. Attendre la fin du build, puis ouvrir `https://<nom>.onrender.com/health` : la page doit afficher `"status":"ok"`.
-4. Dans GitHub, définir la variable `SERVER_URL`, lancer le workflow, télécharger l'APK (section 3.1), puis l'installer sur la télé (sections 3.2 et 3.3).
-5. Jouer (section 3.4).
+3. Ouvrir `https://<nom>.onrender.com/health` : la page doit afficher `"status":"ok"`.
+4. Dans GitHub, définir la variable `SERVER_URL` puis lancer le workflow (section 2.1).
 
 ## Partie 1 : Render
 
@@ -33,7 +41,7 @@ Un seul service web sert tout le jeu :
 | Adresse | Contenu |
 | --- | --- |
 | `/` | La manette des téléphones (navigateur). |
-| `/tv/` | Le client télé dans un navigateur. L'appli Android TV, elle, n'utilise que `/health` et `/socket.io/` sur le serveur. |
+| `/tv/` | Le client télé dans un navigateur. L'appli Android TV n'utilise que `/health` et `/socket.io/`. |
 | `/socket.io/` | Le temps réel (Socket.IO, WebSocket avec repli en polling). |
 | `/health` | Contrôle de santé, en JSON. Code 200 quand le serveur tourne. |
 
@@ -50,7 +58,13 @@ Tout est gratuit : plan `free` de Render, aucun service payant, aucun SDK payant
 
 Commandes utilisées par Render : build `npm run render:build`, démarrage `npm start`. Aucune ne contient `&&` ni `|`.
 
-### 1.3 Première mise en ligne
+### 1.3 Liaison avec GitHub et déploiement automatique
+
+- Le service `nuit-a-malbrume` est créé à partir du Blueprint `render.yaml` et relié au dépôt GitHub du projet, branche `master`.
+- **Chaque push sur `master` déclenche un nouveau déploiement** de Render. Le réglage se lit dans l'onglet **Settings** du service. Cet onglet n'a pas été relu depuis Render pour ce guide.
+- Le déploiement de Render et la construction de l'APK sont indépendants : un push lance les deux, chacun de son côté.
+
+### 1.4 Première mise en ligne (autre compte)
 
 1. Pousser le dépôt sur GitHub.
 2. Sur Render : **New → Blueprint**, puis choisir le dépôt. Render crée le service `nuit-a-malbrume` (plan `free`).
@@ -62,81 +76,47 @@ Commandes utilisées par Render : build `npm run render:build`, démarrage `npm 
    ```
 
 5. Ouvrir `https://<nom>.onrender.com/` sur un téléphone : la page de la manette doit s'afficher.
+6. Ouvrir `https://<nom>.onrender.com/tv/` : le client télé doit s'afficher. Tant que le client télé n'est pas construit, cette adresse répond **503** avec « Client télé non construit ».
 
-Tant que le client télé n'est pas construit, `/tv/` répond **503** avec « Client télé non construit ».
+### 1.5 Variables d'environnement
 
-### 1.4 Variables d'environnement
+Le fichier `render.yaml` ne déclare que `NODE_VERSION` et `CORS_ORIGINS`. Les autres valeurs viennent de Render ou du code.
 
 | Variable | Obligatoire | Valeur | Rôle |
 | --- | --- | --- | --- |
-| `PORT` | Non (fournie par Render) | `10000` sur Render | Port d'écoute. `3000` par défaut en local. |
-| `RENDER_EXTERNAL_URL` | Non (fournie par Render) | `https://<nom>.onrender.com` | Adresse publique : QR code et CORS. |
-| `PUBLIC_URL` | Non | adresse publique complète | Remplace `RENDER_EXTERNAL_URL` (utile hors Render). |
-| `CORS_ORIGINS` | Non | origines séparées par des virgules | Origines web supplémentaires. Déclarée `sync: false` dans `render.yaml` : à renseigner dans le tableau de bord si besoin. |
+| `NODE_VERSION` | Déjà dans `render.yaml` | `20` | Version de Node.js. |
+| `PORT` | Non (fournie par Render) | fixée par Render | Port d'écoute. `3000` par défaut en local. |
+| `RENDER_EXTERNAL_URL` | Non (fournie par Render) | `https://<nom>.onrender.com` | Adresse publique : QR code et CORS. Constatée en production : le lien du QR code est `https://nuit-a-malbrume.onrender.com/?code=…`. |
+| `CORS_ORIGINS` | Non | origines séparées par des virgules | Origines web supplémentaires. Déclarée `sync: false` : à renseigner dans le tableau de bord si besoin. Non renseignée pour ce projet. |
+| `PUBLIC_URL` | Non | adresse publique complète | Remplace `RENDER_EXTERNAL_URL`. Inutile sur Render. |
 | `ADVENTURES_DIR` | Non | chemin d'un dossier | Dossier des aventures (défaut : `adventures/catalog`). |
-| `NODE_VERSION` | Non | `20` | Version de Node.js (déjà dans `render.yaml`). |
 
-Aucun secret n'est nécessaire.
+Aucun secret n'est nécessaire. L'onglet **Environment** du tableau de bord Render n'a pas été relu pour ce guide.
 
-### 1.5 Démarrage à froid (offre gratuite)
+### 1.6 Démarrage à froid (offre gratuite)
 
 Render met un service gratuit en veille après environ 15 minutes sans trafic. La **première requête** après la veille attend le redémarrage : compter **environ 50 secondes**. C'est une estimation, non mesurée sur ce projet.
 
 Conséquences :
 
-- ouvrir l'adresse du jeu quelques minutes avant la partie ;
+- ouvrir l'appli de la télé quelques minutes avant la partie ;
 - la télé affiche « Réveil du serveur… » pendant l'attente ;
 - une salle en cours est **perdue** si le service s'endort entre deux parties : il faut en recréer une.
 
-### 1.6 CORS et WebSocket
+### 1.7 CORS et WebSocket
 
 - Sont autorisées : les origines de l'appli Android TV (`https://localhost`, `http://localhost`, `capacitor://localhost`), l'adresse publique (`PUBLIC_URL` ou `RENDER_EXTERNAL_URL`), les origines de `CORS_ORIGINS`, et `localhost` / `127.0.0.1` en développement. Une autre origine est refusée.
 - Render gère les WebSocket sur ses services web : rien à configurer.
 - Un message Socket.IO est limité à 16 Ko.
 - Dans un navigateur, `/` et `/tv/` partagent le même domaine : CORS n'intervient pas.
 
-## Partie 2 : Vérifier en local
+## Partie 2 : Installer l'appli sur la télé
 
-Ce parcours reproduit le déploiement sur votre ordinateur. Commandes à lancer une par une.
-
-```
-npm install
-npm run build
-npm start
-```
-
-Sous Windows PowerShell, pour un autre port que 3000, définir la variable d'abord :
-
-```
-$env:PORT = "10000"
-npm start
-```
-
-Sous Linux, macOS ou Git Bash : `PORT=10000 npm start`.
-
-Dans un second terminal, vérifier :
-
-```
-node scripts/check-health.js 3000
-```
-
-Ce script affiche le code et le corps de `/health`, `/` et `/tv/`, puis sort en erreur si `/health` ou `/` ne répond pas 200. Remplacer `3000` par le port utilisé.
-
-Attendus :
-
-- `/health` : code 200, `"status":"ok"` ;
-- `/` : la page de la manette ;
-- `/tv/` : le client télé, ou 503 tant qu'il n'est pas construit.
-
-Les tests automatiques vérifient ces points sur un vrai serveur : `npm test`.
-
-## Partie 3 : Installer l'appli sur la télé
-
-### 3.1 Récupérer l'APK depuis GitHub Actions
+### 2.1 Récupérer l'APK depuis GitHub Actions
 
 Le workflow « APK Android TV » construit l'APK sur GitHub, sans rien installer sur votre ordinateur.
 
-1. **Donner l'adresse du serveur.** Sur GitHub : **Settings → Secrets and variables → Actions → Variables → New repository variable**. Nom : `SERVER_URL`. Valeur : l'adresse Render, par exemple `https://nuit-a-malbrume.onrender.com`. Il faut une adresse en **https**, sans chemin.
+1. **Vérifier l'adresse du serveur.** Sur GitHub : **Settings → Secrets and variables → Actions → Variables**. La variable `SERVER_URL` doit valoir `https://nuit-a-malbrume.onrender.com` (ou l'adresse de votre service). Elle doit être en **https**, sans chemin ni `/` final. Pour créer la variable : **New repository variable**.
 2. **Lancer le workflow.** Onglet **Actions**, workflow **APK Android TV**, bouton **Run workflow**. Le workflow se lance aussi à chaque push sur `master` ou `main`. Il lance les tests puis construit l'APK.
 3. **Télécharger l'APK.** Être connecté à GitHub, ouvrir l'exécution terminée (coche verte), section **Artifacts**, télécharger **nuit-a-malbrume-tv**. GitHub livre un fichier `.zip` : l'extraire. L'APK s'y trouve, normalement dans un sous-dossier `debug` (ou `release`). Un artefact expire après un délai (90 jours par défaut) : relancer alors le workflow.
 
@@ -144,14 +124,14 @@ Sans secret de signature, le fichier est `app-debug.apk`. La clé de debug chang
 
 Un APK signé avec une clé stable (mises à jour sans désinstaller) est décrit dans [`android-tv.md`](android-tv.md#3-construire-avec-github-actions).
 
-### 3.2 Préparer la télé
+### 2.2 Préparer la télé
 
 Sur la télé, activer les **options pour les développeurs** :
 
 - **Android TV / Google TV** : dans les réglages (souvent À propos), appuyer 7 fois sur le numéro de build pour activer les options pour les développeurs. Puis y activer **Débogage réseau** (ou **Débogage USB**). Les menus varient selon le modèle.
 - **Fire TV** : Paramètres → Ma Fire TV → Options développeur : activer **Débogage ADB** et **Applications de sources inconnues** (ou « Installer des applis inconnues »). Si « Options développeur » n'apparaît pas : Ma Fire TV → À propos, puis appuyer 7 fois sur le nom de l'appareil.
 
-### 3.3 Installer l'APK
+### 2.3 Installer l'APK
 
 Trois moyens, du plus simple au plus technique.
 
@@ -170,33 +150,95 @@ L'adresse IP de la télé se lit dans ses réglages réseau. Au premier `adb con
 
 L'appli apparaît sur l'écran d'accueil avec sa bannière (Android TV et Google TV), ou dans « Vos applications » (Fire TV). Les Fire TV sous Vega OS (non Android) ne peuvent pas installer d'APK.
 
-### 3.4 Premier lancement
+### 2.4 Premier lancement
 
 1. Ouvrir « Nuit à Malbrume » sur la télé.
-2. Si l'adresse du serveur n'a pas été fixée à la construction, l'écran de saisie s'affiche : taper `https://<nom>.onrender.com`. L'adresse est mémorisée.
+2. Si l'adresse du serveur n'a pas été fixée à la construction, l'écran de saisie s'affiche : taper `https://nuit-a-malbrume.onrender.com` (ou l'adresse de votre service). L'adresse est mémorisée.
 3. L'écran « Réveil du serveur… » interroge le serveur pendant 90 secondes au plus (réveil d'environ 50 secondes). « Réessayer maintenant » apparaît après 20 secondes.
 4. L'écran d'accueil apparaît, avec la mention « Serveur connecté. » Choisir **Créer une salle** : le code à 4 lettres et le QR code s'affichent.
-5. Chaque joueur (2 à 6) scanne le QR code et tape son prénom. Le premier arrivé choisit l'aventure sur son téléphone et lance la partie. Règles : [`regles.md`](regles.md).
+5. Chaque joueur (2 à 6) scanne le QR code ou ouvre l'adresse du jeu, tape le code, puis son prénom. Le premier arrivé choisit l'aventure sur son téléphone et lance la partie. Règles : [`regles.md`](regles.md).
 
-Sans appli, la télé peut aussi être un navigateur ouvert sur `https://<nom>.onrender.com/tv/`.
+Sans appli, la télé peut aussi être un navigateur ouvert sur `https://nuit-a-malbrume.onrender.com/tv/`.
 
-### 3.5 Télécommande
+### 2.5 Télécommande
 
 - Flèches : déplacer le focus. OK : activer.
 - Retour : revenir en arrière, ou ouvrir « Quitter ».
 
-## Partie 4 : Problèmes fréquents
+## Partie 3 : Problèmes fréquents
 
 | Symptôme | Cause probable | Action |
 | --- | --- | --- |
 | Build Render en échec | Dépendance ou version de Node | Vérifier `NODE_VERSION` (20) et les journaux `[render-build]`. |
-| `/health` ne répond pas au démarrage | Premier réveil (environ 50 s) | Attendre puis réessayer. |
-| `npm start` échoue avec `EADDRINUSE` | Un autre processus occupe le port (souvent un ancien serveur) | Arrêter ce processus, ou choisir un autre `PORT`. |
-| `/tv/` renvoie 503 | Client télé non construit | Lancer `npm run build`. |
+| `/health` ne répond pas tout de suite | Premier réveil (environ 50 s) | Attendre puis réessayer. |
+| `/tv/` renvoie 503 | Client télé non construit | Vérifier dans les journaux Render que le build (`npm run render:build`) a réussi. |
 | Téléphones bloqués à la connexion | Origine refusée par CORS | Ajouter l'origine dans `CORS_ORIGINS`. |
 | Aventure absente du jeu | JSON invalide | Lire `[catalogue] Aventure ignorée` dans les journaux, puis `npm run validate:adventures`. |
 | Workflow GitHub en échec | Tests ou build | Ouvrir l'exécution, lire la dernière étape en échec. |
+| Variable `SERVER_URL` absente | Définie après le dernier run | La définir, puis relancer le workflow. |
 | Mise à jour de l'APK refusée | Signature différente | Désinstaller l'ancienne version. |
 | « Le serveur ne répond pas » sur la télé | Adresse fausse, pas d'Internet ou serveur arrêté | Choisir « Changer l'adresse » et vérifier `/health` depuis un téléphone. |
 
 Pour aller plus loin (construction locale, Gradle, Android Studio, images) : [`android-tv.md`](android-tv.md). Pour jouer : [`regles.md`](regles.md). Pour écrire une aventure : [`creer-une-aventure.md`](creer-une-aventure.md).
+
+## Partie 4 : Développement local (optionnel)
+
+Cette partie concerne les contributeurs. Les joueurs n'en ont pas besoin : ils utilisent l'adresse Render.
+
+L'appli Android TV exige une adresse en `https` : elle ne se connecte pas à un serveur local. Un serveur local sert donc aux tests du code et aux essais sur un réseau de maison, avec un navigateur.
+
+### 4.1 Lancer le serveur
+
+Lancer les commandes une par une, depuis la racine du projet :
+
+```
+npm install
+npm run build
+npm start
+```
+
+Le serveur écoute sur le port **3000**. Vérifier, dans un second terminal :
+
+```
+node scripts/check-health.js 3000
+```
+
+Ce script affiche le code et le corps de `/health`, `/` et `/tv/`, puis sort en erreur si `/health` ou `/` ne répond pas 200. Remplacer `3000` par le port utilisé. Les tests automatiques vérifient ces points sur un vrai serveur : `npm test`.
+
+### 4.2 Changer de port
+
+Sous Windows PowerShell :
+
+```
+$env:PORT = "10000"
+npm start
+```
+
+Sous Linux, macOS ou Git Bash : `PORT=10000 npm start`.
+
+### 4.3 Erreur EADDRINUSE
+
+`npm start` affiche `EADDRINUSE` quand le port est déjà occupé, souvent par un ancien serveur resté ouvert. Sous Windows, trouver le processus avec `netstat -ano` (colonne PID, pour le port concerné), puis l'arrêter. Autre solution : choisir un autre port (section 4.2).
+
+### 4.4 Faire jouer des téléphones sur le réseau local
+
+Le PC et les téléphones doivent être sur le même Wi-Fi.
+
+1. Trouver l'adresse IPv4 du PC : `ipconfig` sous Windows (ligne « Adresse IPv4 »), par exemple `192.168.1.20`.
+2. Démarrer le serveur avec cette adresse, pour que le QR code la reprenne :
+
+   ```
+   $env:PUBLIC_URL = "http://192.168.1.20:3000"
+   npm start
+   ```
+
+3. Sur l'écran qui sert de télé, ouvrir `http://192.168.1.20:3000/tv/`. Ne pas utiliser `localhost` : les téléphones ne pourraient pas rejoindre le serveur.
+4. Si Windows demande une autorisation du pare-feu, autoriser Node.js sur les **réseaux privés**. Si les téléphones n'atteignent toujours pas le PC, vérifier ce réglage du pare-feu.
+
+### 4.5 Tests
+
+```
+npm test
+```
+
+Ce lancement regroupe les tests du moteur, du serveur, des deux clients et des aventures. Pour valider une aventure seule : `npm run validate:adventures`.
