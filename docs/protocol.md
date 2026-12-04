@@ -585,6 +585,57 @@ Seulement si l'issue porte `announce: "tv"`. Conservé pendant le vote et la ré
 
 À la mort d'un détenteur, ses objets passent à un personnage vivant joué tiré au hasard (`inventory:update` à l'ancien et au nouveau détenteur, ADR-11). `session:sync` d'un joueur porte aussi `inventory` ; celui de la télé porte `shownItems` (objets montrés seulement).
 
+### Objets (v2)
+
+Règles : [`architecture.md`](architecture.md) §15. Examiner et montrer sont possibles dans toutes les phases de jeu (narration, vote, révélation, énigme, mort), **hors pause** (`WRONG_PHASE`). Un objet qu'on ne détient pas, un objet inconnu ou un personnage mort donnent `NOT_ALLOWED`, sans dire si l'objet existe. Une charge utile invalide donne `BAD_REQUEST`.
+
+#### `inventory:update` (S→C, Joueur ciblé)
+
+Liste complète des objets du joueur, à remplacer telle quelle. `message` (facultatif) : texte privé (objet trouvé, hérité).
+
+```json
+{
+  "items": [
+    { "id": "carnet", "name": "Carnet du gardien", "description": "Un carnet relié de cuir.", "image": "carnet", "examined": false, "examineText": null, "shown": false }
+  ],
+  "message": "Tu glisses le carnet dans ta poche."
+}
+```
+
+`examineText` vaut `null` tant que ce joueur n'a pas examiné l'objet. `image` est une clé : `images/<aventure>/items/<clé>.png`.
+
+#### `item:examine` (C→S, téléphone)
+
+```json
+{ "itemId": "carnet" }
+```
+
+Accusé, au seul détenteur :
+
+```json
+{ "ok": true, "itemId": "carnet", "name": "Carnet du gardien", "description": "Un carnet relié de cuir.", "image": "carnet", "examineText": "Dernière page : « lire l'année à l'envers »." }
+```
+
+Au premier examen, le détenteur reçoit aussi `inventory:update` (`examined: true`, `examineText` rempli). Rien ne part à la télé ni aux autres joueurs.
+
+#### `item:show` (C→S, téléphone)
+
+```json
+{ "itemId": "carnet" }
+```
+
+Accusé : `{ "ok": true, "itemId": "carnet" }`. Le joueur garde l'objet. On peut le remontrer : la télé l'affiche de nouveau.
+
+#### `item:shown` (S→C, Salle)
+
+Jamais d'`examineText`. `byPlayerId` et `byCharacterId` valent `null` pour un objet montré d'office (repli `tv`).
+
+```json
+{ "itemId": "carnet", "name": "Carnet du gardien", "description": "Un carnet relié de cuir.", "image": "carnet", "byPlayerId": "p1", "byCharacterId": "ines" }
+```
+
+La première fois, le détenteur reçoit aussi `inventory:update` (`shown: true`). Pendant une énigme, `item:shown` est suivi de `puzzle:clue` pour chaque indice télé lié à cet objet.
+
 ## 7. Énigme
 
 ### `puzzle:open` (S→C, Salle)
@@ -608,9 +659,21 @@ Seulement si l'issue porte `announce: "tv"`. Conservé pendant le vote et la ré
 
 Les indices privés repliés sur `tv` sont ajoutés à `tvClues`.
 
+Chaque indice télé porte aussi `item` et `about` (v2, `null` sinon) : `{ "text", "image", "item": "cle", "about": "ines" }`. `about` : la télé affiche le portrait de ce personnage. Un indice lié à un objet (`item`) est **absent** de `puzzle:open` tant que l'objet n'a pas été montré ; s'il l'a été avant l'ouverture, il y figure directement.
+
+### `puzzle:clue` (S→C, Salle)
+
+Un indice télé lié à un objet apparaît, juste après le `item:shown` de cet objet. Il est ensuite conservé dans `tvClues` (`session:sync`).
+
+```json
+{ "puzzleId": "z1", "clue": { "text": "Sur la clé, un nombre gravé.", "image": null, "item": "cle", "about": null } }
+```
+
 ### `puzzle:private` (S→C, Joueur ciblé)
 
 **Uniquement au téléphone concerné**, jamais à la salle ni à la TV. Un joueur sans indice ne reçoit rien.
+
+Indice `holderOf` (v2) : envoyé au joueur qui détient l'objet à l'ouverture (sinon `fallback`). Si l'objet change de main pendant l'énigme, le nouveau détenteur reçoit un `puzzle:private` avec **sa liste complète** d'indices, à remplacer telle quelle.
 
 ```json
 { "puzzleId": "z1", "privateClues": [{ "text": "Au dos de la photo : « 19.. ».", "image": null }] }
