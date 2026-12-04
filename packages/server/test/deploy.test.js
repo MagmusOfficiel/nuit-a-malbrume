@@ -5,7 +5,8 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createGameServer } from '../src/server.js';
+import { createGameServer, originChecker } from '../src/server.js';
+import { publicBaseUrl } from '../src/gateway.js';
 import { miniCatalog } from './helpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -108,5 +109,39 @@ describe('serveur tel que déployé', () => {
 
     const refused = await handshake('https://site-inconnu.example.org');
     expect(refused.headers.get('access-control-allow-origin')).toBeNull();
+  });
+});
+
+// Adresse de production réelle (service Render « nuit-a-malbrume ») : tests purs, sans serveur.
+describe('origine et QR en production (https://nuit-a-malbrume.onrender.com)', () => {
+  const PROD = 'https://nuit-a-malbrume.onrender.com';
+  const verdict = (check, origin) => {
+    let allowed;
+    check(origin, (_err, ok) => {
+      allowed = ok;
+    });
+    return allowed;
+  };
+
+  it('CORS : l\'origine Render et la WebView Capacitor (https://localhost) sont autorisées', () => {
+    const check = originChecker({ publicUrl: PROD });
+    expect(verdict(check, PROD)).toBe(true);
+    expect(verdict(check, 'https://localhost')).toBe(true);
+    expect(verdict(check, 'https://site-inconnu.example.org')).toBe(false);
+  });
+
+  it('QR : avec RENDER_EXTERNAL_URL (PUBLIC_URL absente), joinUrl commence par https://nuit-a-malbrume.onrender.com/?code=', () => {
+    const base = publicBaseUrl(PROD, {});
+    expect(base).toBe(PROD);
+    const joinUrl = `${base}/?code=KFTR`;
+    expect(joinUrl).toBe('https://nuit-a-malbrume.onrender.com/?code=KFTR');
+    expect(joinUrl).not.toMatch(/localhost|127\.0\.0\.1|192\.168\./);
+  });
+
+  it('QR : sans variable, l\'hôte transmis par Render (x-forwarded-host, https) donne la même adresse', () => {
+    const handshake = {
+      headers: { host: 'nuit-a-malbrume.onrender.com', 'x-forwarded-host': 'nuit-a-malbrume.onrender.com', 'x-forwarded-proto': 'https' }
+    };
+    expect(publicBaseUrl(null, handshake)).toBe(PROD);
   });
 });
