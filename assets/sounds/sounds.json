@@ -1,0 +1,1052 @@
+{
+  "version": 1,
+  "licences": {
+    "CC0-1.0": {
+      "nom": "CC0 1.0",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "CC-BY-4.0": {
+      "nom": "Creative Commons: By Attribution 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "PD-USGov-FWS": {
+      "nom": "Domaine public (PD-USGov-FWS)",
+      "url": "https://commons.wikimedia.org/wiki/Template:PD-USGov-FWS"
+    }
+  },
+  "sources": {
+    "bsb-1469": {
+      "titre": "Campaign at night #3",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/campaign-at-night-3-s1469.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/1469.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0904": {
+      "titre": "Wind in the Trees",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/forest-wind-in-the-trees-s0904.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0904.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-1289": {
+      "titre": "Rain on concrete",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/rain-on-concrete-s1289.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/1289.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0740": {
+      "titre": "Rain and Thunder #2",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/rain-and-storm-2-s0740.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0740.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-1714": {
+      "titre": "Wind from inside #1",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/wind-from-inside-1-s1714.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/1714.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0518": {
+      "titre": "Floating Floor Squeaks",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/floating-floor-squeaks-s0518.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0518.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-2855": {
+      "titre": "Fireplace #3",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/fireplace-3-s2855.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/2855.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-2135": {
+      "titre": "Cave #1",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/cave-1-s2135.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/2135.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0691": {
+      "titre": "Pond in a Field",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/pond-in-a-field-s0691.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0691.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-3099": {
+      "titre": "Car interior, 50 km/h",
+      "auteur": "Joseph SARDIN & Axeline T.",
+      "page": "https://bigsoundbank.com/car-interior-50-km-h-s3099.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/3099.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0306": {
+      "titre": "Long creaking door",
+      "auteur": "DenisChardonnet",
+      "page": "https://bigsoundbank.com/long-creaking-door-s0306.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0306.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0103": {
+      "titre": "Door Slamming #1",
+      "auteur": "charlesdu76",
+      "page": "https://bigsoundbank.com/door-slamming-s0103.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0103.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0095": {
+      "titre": "Door Knock",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/door-knock-s0095.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0095.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0148": {
+      "titre": "Glass Burst",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/glass-burst-s0148.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0148.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0208": {
+      "titre": "Footstep in the Snow #1",
+      "auteur": "gamin",
+      "page": "https://bigsoundbank.com/on-snow-s0208.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0208.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0165": {
+      "titre": "Man Footsteps on the Wooden Floor",
+      "auteur": "DavidGreck",
+      "page": "https://bigsoundbank.com/man-footsteps-on-the-wooden-floor-s0165.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0165.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-1300": {
+      "titre": "Broken twigs #2",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/broken-twigs-2-s1300.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/1300.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-1662": {
+      "titre": "Howling of a Girl #1",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/howling-of-a-girl-1-s1662.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/1662.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-1345": {
+      "titre": "Breathless Woman",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/breathless-woman-s1345.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/1345.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-3113": {
+      "titre": "Thunder #2",
+      "auteur": "Joseph SARDIN & Axeline T.",
+      "page": "https://bigsoundbank.com/thunder-2-s3113.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/3113.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0063": {
+      "titre": "Landline Ringtone",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/landline-ringtone-s0063.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0063.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0312": {
+      "titre": "Crackling Radio #1",
+      "auteur": "DenisChardonnet",
+      "page": "https://bigsoundbank.com/crackling-radio-1-s0312.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0312.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0872": {
+      "titre": "Car: Difficult Start",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/car-difficult-start-s0872.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0872.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0189": {
+      "titre": "Car, Starting and Departure",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/car-starting-and-departure-s0189.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0189.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-1320": {
+      "titre": "Open a Entrance Door with a Key",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/open-a-entrance-door-with-a-key-s1320.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/1320.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-2574": {
+      "titre": "Knife blade #1",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/knife-blade-1-s2574.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/2574.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-2452": {
+      "titre": "Body Fall #1",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/body-fall-1-s2452.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/2452.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0218": {
+      "titre": "Heart Beat",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/heart-beat-s0218.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0218.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-1539": {
+      "titre": "Barn lock, unlocking",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/barn-lock-unlocking-s1539.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/1539.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-1485": {
+      "titre": "Gong, very strong",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/gong-very-strong-s1485.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/1485.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-2400": {
+      "titre": "Drum roll 1 S",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/drum-roll-1-s-s2400.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/2400.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "fws-loup": {
+      "titre": "Wolf howls",
+      "auteur": "Agent du U.S. Fish and Wildlife Service (non nommé)",
+      "page": "https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Wolf_howls.ogg",
+      "licence": "PD-USGov-FWS",
+      "format": "ogg"
+    },
+    "km-accueil": {
+      "titre": "Comfortable Mystery 4",
+      "auteur": "Kevin MacLeod",
+      "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100535",
+      "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Comfortable%20Mystery%204.mp3",
+      "licence": "CC-BY-4.0",
+      "format": "mp3"
+    },
+    "km-calme": {
+      "titre": "Comfortable Mystery 3",
+      "auteur": "Kevin MacLeod",
+      "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100536",
+      "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Comfortable%20Mystery%203.mp3",
+      "licence": "CC-BY-4.0",
+      "format": "mp3"
+    },
+    "km-tension": {
+      "titre": "Basement Floor",
+      "auteur": "Kevin MacLeod",
+      "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100538",
+      "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Basement%20Floor.mp3",
+      "licence": "CC-BY-4.0",
+      "format": "mp3"
+    },
+    "km-danger": {
+      "titre": "Nerves",
+      "auteur": "Kevin MacLeod",
+      "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100698",
+      "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Nerves.mp3",
+      "licence": "CC-BY-4.0",
+      "format": "mp3"
+    },
+    "km-poursuite": {
+      "titre": "Volatile Reaction",
+      "auteur": "Kevin MacLeod",
+      "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039",
+      "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Volatile%20Reaction.mp3",
+      "licence": "CC-BY-4.0",
+      "format": "mp3"
+    },
+    "km-victoire": {
+      "titre": "Finding Movement",
+      "auteur": "Kevin MacLeod",
+      "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100693",
+      "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Finding%20Movement.mp3",
+      "licence": "CC-BY-4.0",
+      "format": "mp3"
+    },
+    "km-amere": {
+      "titre": "Lamentation",
+      "auteur": "Kevin MacLeod",
+      "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100607",
+      "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lamentation.mp3",
+      "licence": "CC-BY-4.0",
+      "format": "mp3"
+    },
+    "km-tragique": {
+      "titre": "Mourning Song",
+      "auteur": "Kevin MacLeod",
+      "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100431",
+      "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mourning%20Song.mp3",
+      "licence": "CC-BY-4.0",
+      "format": "mp3"
+    },
+    "km-mystere": {
+      "titre": "Spider Eyes",
+      "auteur": "Kevin MacLeod",
+      "page": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100526",
+      "url": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Spider%20Eyes.mp3",
+      "licence": "CC-BY-4.0",
+      "format": "mp3"
+    }
+  },
+  "sons": [
+    {
+      "id": "amb_foret_nuit",
+      "fichier": "amb_foret_nuit.mp3",
+      "type": "ambiance",
+      "boucle": true,
+      "volume": 50,
+      "couches": [
+        {
+          "source": "bsb-1469"
+        }
+      ],
+      "montage": {
+        "debut": 10,
+        "duree": 45,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 45.5
+    },
+    {
+      "id": "amb_vent",
+      "fichier": "amb_vent.mp3",
+      "type": "ambiance",
+      "boucle": true,
+      "volume": 50,
+      "couches": [
+        {
+          "source": "bsb-0904"
+        }
+      ],
+      "montage": {
+        "debut": 20,
+        "duree": 45,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 45.5
+    },
+    {
+      "id": "amb_pluie",
+      "fichier": "amb_pluie.mp3",
+      "type": "ambiance",
+      "boucle": true,
+      "volume": 45,
+      "couches": [
+        {
+          "source": "bsb-1289"
+        }
+      ],
+      "montage": {
+        "debut": 5,
+        "duree": 45,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 45.5
+    },
+    {
+      "id": "amb_orage",
+      "fichier": "amb_orage.mp3",
+      "type": "ambiance",
+      "boucle": true,
+      "volume": 55,
+      "couches": [
+        {
+          "source": "bsb-0740"
+        }
+      ],
+      "montage": {
+        "debut": 20,
+        "duree": 60,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 60.5
+    },
+    {
+      "id": "amb_chalet",
+      "fichier": "amb_chalet.mp3",
+      "type": "ambiance",
+      "boucle": true,
+      "volume": 45,
+      "couches": [
+        {
+          "source": "bsb-1714"
+        },
+        {
+          "source": "bsb-0518",
+          "gain": 0.35,
+          "instants": [
+            7,
+            31
+          ]
+        }
+      ],
+      "montage": {
+        "debut": 10,
+        "duree": 55,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 55.5
+    },
+    {
+      "id": "amb_cheminee",
+      "fichier": "amb_cheminee.mp3",
+      "type": "ambiance",
+      "boucle": true,
+      "volume": 45,
+      "couches": [
+        {
+          "source": "bsb-2855"
+        }
+      ],
+      "montage": {
+        "debut": 15,
+        "duree": 45,
+        "fondu": 2,
+        "niveau": -30
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 45.5
+    },
+    {
+      "id": "amb_cave",
+      "fichier": "amb_cave.mp3",
+      "type": "ambiance",
+      "boucle": true,
+      "volume": 50,
+      "couches": [
+        {
+          "source": "bsb-2135"
+        }
+      ],
+      "montage": {
+        "debut": 3,
+        "duree": 45,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 45.5
+    },
+    {
+      "id": "amb_lac",
+      "fichier": "amb_lac.mp3",
+      "type": "ambiance",
+      "boucle": true,
+      "volume": 45,
+      "couches": [
+        {
+          "source": "bsb-0691"
+        }
+      ],
+      "montage": {
+        "debut": 15,
+        "duree": 45,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 45.5
+    },
+    {
+      "id": "amb_voiture",
+      "fichier": "amb_voiture.mp3",
+      "type": "ambiance",
+      "boucle": true,
+      "volume": 45,
+      "couches": [
+        {
+          "source": "bsb-3099"
+        }
+      ],
+      "montage": {
+        "debut": 40,
+        "duree": 45,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 45.5
+    },
+    {
+      "id": "mus_accueil",
+      "fichier": "mus_accueil.mp3",
+      "type": "musique",
+      "boucle": true,
+      "volume": 40,
+      "couches": [
+        {
+          "source": "km-accueil"
+        }
+      ],
+      "montage": {
+        "debut": 0,
+        "duree": 60,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 60.5
+    },
+    {
+      "id": "mus_calme",
+      "fichier": "mus_calme.mp3",
+      "type": "musique",
+      "boucle": true,
+      "volume": 30,
+      "couches": [
+        {
+          "source": "km-calme"
+        }
+      ],
+      "montage": {
+        "debut": 0,
+        "duree": 60,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 60.5
+    },
+    {
+      "id": "mus_tension",
+      "fichier": "mus_tension.mp3",
+      "type": "musique",
+      "boucle": true,
+      "volume": 35,
+      "couches": [
+        {
+          "source": "km-tension"
+        }
+      ],
+      "montage": {
+        "debut": 0,
+        "duree": 60,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 60.5
+    },
+    {
+      "id": "mus_danger",
+      "fichier": "mus_danger.mp3",
+      "type": "musique",
+      "boucle": true,
+      "volume": 40,
+      "couches": [
+        {
+          "source": "km-danger"
+        }
+      ],
+      "montage": {
+        "debut": 10,
+        "duree": 60,
+        "fondu": 2
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 60.5
+    },
+    {
+      "id": "mus_poursuite",
+      "fichier": "mus_poursuite.mp3",
+      "type": "musique",
+      "boucle": true,
+      "volume": 45,
+      "couches": [
+        {
+          "source": "km-poursuite"
+        }
+      ],
+      "montage": {
+        "debut": 10,
+        "duree": 60,
+        "fondu": 1.5
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 60.5
+    },
+    {
+      "id": "mus_fin_victoire",
+      "fichier": "mus_fin_victoire.mp3",
+      "type": "musique",
+      "boucle": true,
+      "volume": 45,
+      "couches": [
+        {
+          "source": "km-victoire"
+        }
+      ],
+      "montage": {
+        "debut": 0,
+        "duree": 60,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 60.5
+    },
+    {
+      "id": "mus_fin_amere",
+      "fichier": "mus_fin_amere.mp3",
+      "type": "musique",
+      "boucle": true,
+      "volume": 45,
+      "couches": [
+        {
+          "source": "km-amere"
+        }
+      ],
+      "montage": {
+        "debut": 0,
+        "duree": 60,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 60.5
+    },
+    {
+      "id": "mus_fin_tragique",
+      "fichier": "mus_fin_tragique.mp3",
+      "type": "musique",
+      "boucle": true,
+      "volume": 45,
+      "couches": [
+        {
+          "source": "km-tragique"
+        }
+      ],
+      "montage": {
+        "debut": 0,
+        "duree": 60,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 60.5
+    },
+    {
+      "id": "mus_fin_mystere",
+      "fichier": "mus_fin_mystere.mp3",
+      "type": "musique",
+      "boucle": true,
+      "volume": 45,
+      "couches": [
+        {
+          "source": "km-mystere"
+        }
+      ],
+      "montage": {
+        "debut": 0,
+        "duree": 60,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 60.5
+    },
+    {
+      "id": "sfx_porte_grince",
+      "fichier": "sfx_porte_grince.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 75,
+      "couches": [
+        {
+          "source": "bsb-0306"
+        }
+      ],
+      "montage": {
+        "duree": 6,
+        "fondu": 0.3
+      }
+    },
+    {
+      "id": "sfx_porte_claque",
+      "fichier": "sfx_porte_claque.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 80,
+      "couches": [
+        {
+          "source": "bsb-0103"
+        }
+      ],
+      "montage": {
+        "duree": 3,
+        "fondu": 0.3
+      }
+    },
+    {
+      "id": "sfx_coups_porte",
+      "fichier": "sfx_coups_porte.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 90,
+      "couches": [
+        {
+          "source": "bsb-0095"
+        }
+      ],
+      "montage": {
+        "duree": 4,
+        "fondu": 0.2
+      }
+    },
+    {
+      "id": "sfx_verre_brise",
+      "fichier": "sfx_verre_brise.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 85,
+      "couches": [
+        {
+          "source": "bsb-0148"
+        }
+      ],
+      "montage": {
+        "duree": 3,
+        "fondu": 0.2
+      }
+    },
+    {
+      "id": "sfx_pas_neige",
+      "fichier": "sfx_pas_neige.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 75,
+      "couches": [
+        {
+          "source": "bsb-0208"
+        }
+      ],
+      "montage": {
+        "duree": 5,
+        "fondu": 0.5
+      }
+    },
+    {
+      "id": "sfx_pas_plancher",
+      "fichier": "sfx_pas_plancher.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 75,
+      "couches": [
+        {
+          "source": "bsb-0165"
+        }
+      ],
+      "montage": {
+        "duree": 5,
+        "fondu": 0.5
+      }
+    },
+    {
+      "id": "sfx_branche_casse",
+      "fichier": "sfx_branche_casse.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 80,
+      "couches": [
+        {
+          "source": "bsb-1300"
+        }
+      ],
+      "montage": {
+        "duree": 2.5,
+        "fondu": 0.2
+      }
+    },
+    {
+      "id": "sfx_cri",
+      "fichier": "sfx_cri.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 80,
+      "couches": [
+        {
+          "source": "bsb-1662"
+        }
+      ],
+      "montage": {
+        "duree": 3.5,
+        "fondu": 0.3
+      }
+    },
+    {
+      "id": "sfx_respiration",
+      "fichier": "sfx_respiration.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 70,
+      "couches": [
+        {
+          "source": "bsb-1345"
+        }
+      ],
+      "montage": {
+        "duree": 8,
+        "fondu": 1
+      }
+    },
+    {
+      "id": "sfx_tonnerre",
+      "fichier": "sfx_tonnerre.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 85,
+      "couches": [
+        {
+          "source": "bsb-3113"
+        }
+      ],
+      "montage": {
+        "duree": 6,
+        "fondu": 1
+      }
+    },
+    {
+      "id": "sfx_telephone",
+      "fichier": "sfx_telephone.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 70,
+      "couches": [
+        {
+          "source": "bsb-0063"
+        }
+      ],
+      "montage": {
+        "duree": 7,
+        "fondu": 0.5
+      }
+    },
+    {
+      "id": "sfx_radio",
+      "fichier": "sfx_radio.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 70,
+      "couches": [
+        {
+          "source": "bsb-0312"
+        }
+      ],
+      "montage": {
+        "duree": 5,
+        "fondu": 0.4
+      }
+    },
+    {
+      "id": "sfx_moteur_refuse",
+      "fichier": "sfx_moteur_refuse.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 80,
+      "couches": [
+        {
+          "source": "bsb-0872"
+        }
+      ],
+      "montage": {
+        "duree": 8,
+        "fondu": 0.8
+      }
+    },
+    {
+      "id": "sfx_moteur_demarre",
+      "fichier": "sfx_moteur_demarre.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 80,
+      "couches": [
+        {
+          "source": "bsb-0189"
+        }
+      ],
+      "montage": {
+        "duree": 10,
+        "fondu": 1
+      }
+    },
+    {
+      "id": "sfx_cle_serrure",
+      "fichier": "sfx_cle_serrure.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 80,
+      "couches": [
+        {
+          "source": "bsb-1320"
+        }
+      ],
+      "montage": {
+        "duree": 6,
+        "fondu": 0.3
+      }
+    },
+    {
+      "id": "sfx_lame",
+      "fichier": "sfx_lame.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 80,
+      "couches": [
+        {
+          "source": "bsb-2574"
+        }
+      ],
+      "montage": {
+        "duree": 2.5,
+        "fondu": 0.1
+      }
+    },
+    {
+      "id": "sfx_chute",
+      "fichier": "sfx_chute.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 85,
+      "couches": [
+        {
+          "source": "bsb-2452"
+        }
+      ],
+      "montage": {
+        "duree": 2.5,
+        "fondu": 0.2
+      }
+    },
+    {
+      "id": "sfx_loup",
+      "fichier": "sfx_loup.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 65,
+      "couches": [
+        {
+          "source": "fws-loup"
+        }
+      ],
+      "montage": {
+        "duree": 9,
+        "fondu": 1.5
+      }
+    },
+    {
+      "id": "sfx_coeur",
+      "fichier": "sfx_coeur.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 80,
+      "couches": [
+        {
+          "source": "bsb-0218"
+        }
+      ],
+      "montage": {
+        "duree": 9,
+        "fondu": 0.5
+      }
+    },
+    {
+      "id": "sfx_sys_cadenas",
+      "fichier": "sfx_sys_cadenas.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 85,
+      "couches": [
+        {
+          "source": "bsb-1539"
+        }
+      ],
+      "montage": {
+        "duree": 4,
+        "fondu": 0.2
+      }
+    },
+    {
+      "id": "sfx_sys_mort",
+      "fichier": "sfx_sys_mort.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 85,
+      "couches": [
+        {
+          "source": "bsb-1485"
+        }
+      ],
+      "montage": {
+        "duree": 7,
+        "fondu": 2
+      }
+    },
+    {
+      "id": "sfx_sys_revelation_vote",
+      "fichier": "sfx_sys_revelation_vote.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 75,
+      "couches": [
+        {
+          "source": "bsb-2400"
+        }
+      ],
+      "montage": {
+        "duree": 4,
+        "fondu": 0.2
+      }
+    }
+  ]
+}

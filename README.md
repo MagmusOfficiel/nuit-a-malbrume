@@ -27,7 +27,7 @@ Première aventure : **Nuit à Malbrume**. Six amis passent le week-end dans un 
 - **En ligne :** le serveur répond sur https://nuit-a-malbrume.onrender.com (contrôlé le 4 décembre 2026).
 - **APK :** construit par GitHub Actions. L'artefact `nuit-a-malbrume-tv` est publié à chaque run réussi.
 - **Non vérifié :** l'APK n'a pas encore été installé sur une vraie télé, la durée de réveil du serveur n'est pas mesurée, et une partie complète avec de vrais joueurs n'a pas eu lieu. Voir [`docs/recette.md`](docs/recette.md).
-- **Absents :** décors, sons et portraits de la télé.
+- **Absents :** décors et portraits de la télé. Les sons sont dans `assets/sounds/` (crédits : [`CREDITS.md`](CREDITS.md)), mais la télé ne les joue pas encore.
 
 Les guides décrivent ce que fait le code. Ils ne garantissent pas qu'un premier essai réel se passera sans problème.
 

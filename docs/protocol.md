@@ -898,4 +898,12 @@ Fichier attendu : `assets/sounds/<repère>.mp3`. La liste fermée fait foi dans 
 | Musiques | `mus_aucune`, `mus_accueil`, `mus_calme`, `mus_tension`, `mus_danger`, `mus_poursuite`, `mus_fin_victoire`, `mus_fin_amere`, `mus_fin_tragique`, `mus_fin_mystere` |
 | Effets d'histoire | `sfx_porte_grince`, `sfx_porte_claque`, `sfx_coups_porte`, `sfx_verre_brise`, `sfx_pas_neige`, `sfx_pas_plancher`, `sfx_branche_casse`, `sfx_cri`, `sfx_respiration`, `sfx_tonnerre`, `sfx_telephone`, `sfx_radio`, `sfx_moteur_refuse`, `sfx_moteur_demarre`, `sfx_cle_serrure`, `sfx_lame`, `sfx_chute`, `sfx_loup`, `sfx_coeur` |
 
-La table des effets système `sfx_sys_*`, déclenchés par la télé elle-même, reste à définir.
+Effets système, déclenchés par la télé elle-même (jamais écrits dans une aventure) :
+
+| Repère | Moment |
+|---|---|
+| `sfx_sys_revelation_vote` | `vote:result` |
+| `sfx_sys_cadenas` | `puzzle:closed` avec `outcome: "solved"` |
+| `sfx_sys_mort` | `death:announce` (en plus du `sfx` éventuel de l'événement) |
+
+Le manifeste `assets/sounds/sounds.json` donne pour chaque repère : `id`, `fichier`, `type` (`ambiance`, `musique`, `effet`), `boucle` et `volume` conseillé (0 à 100, à multiplier par le volume de la salle). Pour les boucles, il ajoute `debutBoucle` et `finBoucle` en secondes : la télé doit boucler entre ces deux points (Web Audio, `loop`, `loopStart`, `loopEnd`). Une simple balise `<audio loop>` rejouerait la marge et ferait entendre un raccord.

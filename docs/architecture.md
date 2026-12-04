@@ -459,7 +459,7 @@ Le serveur calcule l'ambiance et la musique et les envoie (`scene:state.sound`, 
 
 **Volume et coupure.** Réservés à l'hôte (`audio:set`, sinon `NOT_HOST`), possibles dans toutes les phases, pause comprise. Le serveur garde `audio { volume, muted }` (défaut 80 et `false`) et le relaie à la salle (`audio:set`). La télé l'applique ; le téléphone de l'hôte affiche le réglage courant.
 
-**Fichiers.** `assets/sounds/<repère>.mp3`, MP3 mono, 96 kbit/s ; boucles (`amb_*`, `mus_*`) de 30 s à 2 min, sans blanc aux extrémités. Licences libres seulement (CC0 ou CC-BY, crédits dans `assets/sounds/CREDITS.md`). Un fichier absent ou illisible donne un silence, sans erreur affichée.
+**Fichiers.** `assets/sounds/<repère>.mp3`, MP3 mono, 96 kbit/s ; boucles (`amb_*`, `mus_*`) de 30 s à 2 min, avec les points de bouclage du manifeste `assets/sounds/sounds.json` (`protocol.md` §15). Licences libres seulement (CC0, domaine public ou CC-BY), crédits dans [`CREDITS.md`](../CREDITS.md) à la racine. Les fichiers se reconstruisent avec `node scripts/preparer-sons.js`. Un fichier absent ou illisible donne un silence, sans erreur affichée.
 
 ## 18. Images
 
