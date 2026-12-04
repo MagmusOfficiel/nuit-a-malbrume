@@ -1,6 +1,6 @@
 {
   "$schema": "../schema.json",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "nuit-a-malbrume",
   "title": "Nuit à Malbrume",
   "subtitle": "Un chalet, la brume, et quelqu'un dehors",
@@ -8,7 +8,7 @@
   "author": "Équipe Malbrume",
   "language": "fr",
   "contentWarning": "Violence, morts de personnages, ambiance angoissante. Déconseillé aux moins de 12 ans.",
-  "durationMinutes": { "min": 30, "max": 45 },
+  "durationMinutes": { "min": 45, "max": 60 },
   "players": { "min": 2, "max": 6 },
   "settings": { "voteSeconds": 120, "assignmentModes": ["random", "choice"] },
   "menace": {
@@ -19,13 +19,13 @@
       {
         "at": 40,
         "lines": [
-          { "text": "Des pas font le tour du chalet. Lents. Patients.", "mood": "tendu" }
+          { "text": "Des pas font le tour du chalet. Lents. Patients.", "mood": "tendu", "sfx": "sfx_pas_neige" }
         ]
       },
       {
         "at": 70,
         "lines": [
-          { "text": "Il est tout près. Vous entendez sa respiration derrière les murs.", "mood": "peur" },
+          { "text": "Il est tout près. Vous entendez sa respiration derrière les murs.", "mood": "peur", "sfx": "sfx_respiration" },
           { "text": "Encore une erreur, et il entrera.", "mood": "chuchote" }
         ],
         "effects": [{ "setFlag": "veilleur_proche" }]
@@ -36,7 +36,7 @@
           { "text": "Vous avez trop attendu. Le Veilleur est parmi vous.", "mood": "cri" }
         ],
         "effects": [
-          { "kill": "@random", "text": "La Menace était à son comble. Le Veilleur a frappé sans prévenir." },
+          { "kill": "@random", "text": "La Menace était à son comble. Le Veilleur a frappé sans prévenir.", "sfx": "sfx_lame" },
           { "setMenace": 60 }
         ]
       }
@@ -50,9 +50,67 @@
     { "id": "nora", "name": "Nora", "description": "Coureuse de trail. La plus rapide du groupe.", "color": "#E57373" },
     { "id": "theo", "name": "Théo", "description": "Le blagueur. Toujours un briquet et une bombe de laque.", "color": "#FFF176" }
   ],
+  "items": [
+    {
+      "id": "photo_anselme",
+      "name": "Photo de l'oncle Anselme",
+      "description": "Un vieux tirage noir et blanc. Un garde forestier sourit sur son perron, le lac derrière lui.",
+      "examineText": "Au dos, d'une écriture penchée : « Chaque soir, de mon perron, je regarde le soleil se coucher sur le lac. »",
+      "image": "photo_anselme",
+      "holder": "sacha"
+    },
+    {
+      "id": "appareil_photo",
+      "name": "Appareil photo argentique",
+      "description": "Un reflex chargé d'une pellicule neuve. Le flash marche encore.",
+      "examineText": "Le compteur indique une vue déjà prise. Tu ne te souviens pas de l'avoir prise.",
+      "image": "appareil_photo",
+      "holder": "jade"
+    },
+    {
+      "id": "briquet_laque",
+      "name": "Briquet tempête et bombe de laque",
+      "description": "Le briquet ne s'éteint jamais. La bombe de laque est presque pleine.",
+      "examineText": "Approchés l'un de l'autre, ils feraient une belle flamme. Une très mauvaise idée. Ou une très bonne.",
+      "image": "briquet_laque",
+      "holder": "theo"
+    },
+    {
+      "id": "fusee_detresse",
+      "name": "Fusée de détresse",
+      "description": "Une fusée à main, encore dans son emballage. Rouge vif, visible à des kilomètres.",
+      "image": "fusee_detresse"
+    },
+    {
+      "id": "carnet_anselme",
+      "name": "Carnet de l'oncle Anselme",
+      "description": "Un carnet relié de cuir, gonflé d'humidité. Sur la couverture : « A. Vautrin ».",
+      "examineText": "La dernière page date de la semaine dernière : « Ils reviennent avec la brume. Je garde la porte. »",
+      "image": "carnet_anselme"
+    },
+    {
+      "id": "carte_routiere",
+      "name": "Carte routière annotée",
+      "description": "Une carte du massif, couverte de notes au crayon. Le village est entouré.",
+      "examineText": "Autour du nom du village, un cercle appuyé. Les premières lettres sont rayées si fort que le papier est troué.",
+      "image": "carte_routiere"
+    },
+    {
+      "id": "corde",
+      "name": "Corde d'escalade",
+      "description": "Trente mètres de corde solide, avec un mousqueton au bout.",
+      "image": "corde"
+    },
+    {
+      "id": "pistolet_fusee",
+      "name": "Pistolet de détresse",
+      "description": "Le vieux pistolet orange du garde, chargé. Il reste deux fusées dans la crosse.",
+      "image": "pistolet_fusee"
+    }
+  ],
   "flags": {
     "cabanon_visite": { "description": "Le groupe a fouillé le cabanon." },
-    "fusee": { "description": "Le groupe a une fusée de détresse." },
+    "fusee": { "description": "Le groupe a une fusée de détresse (cabanon ou poste de guet)." },
     "photo_silhouette": { "description": "Jade a photographié le Veilleur." },
     "legende_connue": { "description": "Sacha a raconté la légende du Veilleur." },
     "trousse": { "description": "Camille a trouvé la trousse de secours de l'oncle." },
@@ -60,6 +118,7 @@
     "courant_retabli": { "description": "Le disjoncteur a été réenclenché." },
     "sacha_avoue": { "description": "Sacha a révélé le secret de l'oncle Anselme." },
     "carnet_lu": { "description": "Le carnet de l'oncle a été trouvé au grenier." },
+    "corde": { "description": "Le groupe a récupéré la corde de la remise à bateaux." },
     "secours_appeles": { "description": "Les gendarmes ont été prévenus (radio ou fusée)." },
     "voiture_prete": { "description": "Les clés du 4x4 ont été trouvées." },
     "guet": { "description": "Le groupe a monté la garde pendant la nuit." },
@@ -81,6 +140,8 @@
       "type": "narration",
       "chapter": "Prologue",
       "title": "Le chalet de Malbrume",
+      "estimatedSeconds": 90,
+      "sound": { "ambience": "amb_voiture" },
       "onEnter": [
         {
           "secret": {
@@ -100,10 +161,10 @@
       "lines": [
         { "text": "Vendredi soir. Six amis, une forêt, un chalet au bout d'un chemin de terre." },
         { "text": "Le chalet appartenait à l'oncle de Sacha. Personne n'y a dormi depuis vingt ans." },
-        { "text": "À la radio de la voiture : « Brume épaisse sur tout le massif. Restez chez vous. »" },
-        { "speaker": "sacha", "text": "Bienvenue à Malbrume ! Pas de réseau, mais il y a du vin.", "mood": "calme" },
+        { "text": "À la radio de la voiture : « Brume épaisse sur tout le massif. Restez chez vous. »", "sfx": "sfx_radio" },
+        { "speaker": "sacha", "text": "Bienvenue à Malbrume ! Pas de réseau, mais il y a du vin. Et une vieille photo de mon oncle.", "mood": "calme" },
         { "speaker": "theo", "text": "Pas de réseau ? Parfait. Personne ne viendra nous déranger.", "mood": "calme" },
-        { "text": "Dehors, la brume avale déjà les arbres. Quelque part, une branche casse.", "mood": "tendu" }
+        { "text": "Dehors, la brume avale déjà les arbres. Quelque part, une branche casse.", "mood": "tendu", "sfx": "sfx_branche_casse" }
       ],
       "next": "s02_soiree"
     },
@@ -111,6 +172,8 @@
       "type": "choice",
       "chapter": "Acte I — La brume",
       "title": "Le feu s'éteint",
+      "estimatedSeconds": 150,
+      "sound": { "ambience": "amb_cheminee" },
       "lines": [
         { "text": "Vingt-deux heures. Le feu baisse. Il ne reste plus une bûche." },
         { "text": "Le bois est rangé dans le cabanon, à vingt mètres, au bord des arbres." },
@@ -118,11 +181,15 @@
         { "speaker": "camille", "text": "Dans cette brume, tu ne verras même pas tes pieds.", "mood": "tendu" }
       ],
       "prompt": "Que faites-vous pour le feu ?",
+      "context": {
+        "tv": "Le feu meurt et il n'y a plus de bûches. Le bois est rangé au cabanon, à vingt mètres, au bord des arbres. Dehors, la brume avale tout.",
+        "phone": "Le feu s'éteint et le bois est rangé dehors, au cabanon."
+      },
       "choices": [
         {
           "id": "aller_cabanon",
           "label": "Aller au cabanon à deux, avec la lampe",
-          "lines": [{ "text": "Nora et Malo sortent. La lampe ne perce pas la brume.", "mood": "tendu" }],
+          "lines": [{ "text": "Nora et Malo sortent. La lampe ne perce pas la brume.", "mood": "tendu", "sfx": "sfx_porte_grince" }],
           "effects": [{ "setFlag": "cabanon_visite" }, { "menace": 5 }],
           "next": "s03_cabanon"
         },
@@ -131,12 +198,13 @@
           "label": "Rester au chaud, tant pis pour le feu",
           "lines": [{ "text": "Vous vous serrez sous les couvertures. Le froid gagne le chalet." }],
           "effects": [{ "menace": 10 }],
-          "next": "s03b_veillee"
+          "next": "s03c_vitre"
         },
         {
           "id": "photo_flash",
           "label": "Jade photographie la lisière au flash",
           "onlyFor": "jade",
+          "variants": [{ "for": "jade", "label": "Je photographie la lisière au flash" }],
           "lines": [
             { "text": "Le flash claque dans la nuit." },
             { "text": "Jade fixe l'écran de son appareil. Elle ne dit plus rien.", "mood": "peur" }
@@ -153,27 +221,65 @@
               }
             }
           ],
-          "next": "s03b_veillee"
+          "next": "s03c_vitre"
+        }
+      ],
+      "personalActions": [
+        {
+          "id": "fouiller_buffet",
+          "label": "Je fouille le buffet de la cuisine",
+          "risk": "faible",
+          "riskHint": "Aucun danger : le chalet est encore calme.",
+          "outcomes": [
+            {
+              "announce": "private",
+              "text": "Derrière les assiettes, une coupure de journal jaunie : « Trois jours de brume. Le garde Anselme Vautrin a disparu. » Tu peux en parler aux autres.",
+              "effects": [{ "counter": "indices", "add": 1 }]
+            }
+          ]
         }
       ]
     },
     "s03_cabanon": {
       "type": "narration",
       "title": "Le cabanon",
-      "onEnter": [{ "setFlag": "fusee" }, { "counter": "indices", "add": 1 }],
+      "estimatedSeconds": 75,
+      "danger": true,
+      "sound": { "ambience": "amb_foret_nuit" },
+      "onEnter": [
+        { "setFlag": "fusee" },
+        { "counter": "indices", "add": 1 },
+        { "giveItem": "fusee_detresse", "to": "nora", "text": "Tu glisses la fusée de détresse dans ta veste." }
+      ],
       "lines": [
         { "text": "La porte du cabanon pend sur un seul gond. Quelqu'un l'a forcée.", "mood": "tendu" },
         { "text": "Sur l'établi : des copeaux frais, et un masque de bois à moitié sculpté." },
         { "speaker": "malo", "text": "Quelqu'un travaille ici. La nuit.", "mood": "chuchote" },
         { "text": "Dans un coin, Nora trouve une fusée de détresse, encore emballée." },
-        { "speaker": "nora", "text": "Je la garde. On ne sait jamais." },
-        { "text": "Ils reviennent en courant, les bras chargés de bois. Le feu repart." }
+        { "text": "Un sifflement. Une hache se plante dans la porte, à un mètre de la tête de Malo.", "mood": "cri", "sfx": "sfx_lame" },
+        { "text": "Ils reviennent en courant, les bras chargés de bois. Personne ne parle de la hache." }
+      ],
+      "next": "s03b_veillee"
+    },
+    "s03c_vitre": {
+      "type": "narration",
+      "title": "La vitre",
+      "estimatedSeconds": 70,
+      "danger": true,
+      "sound": { "ambience": "amb_vent" },
+      "lines": [
+        { "text": "La vitre du salon tremble. Un choc sourd, contre le verre.", "mood": "peur", "sfx": "sfx_coups_porte" },
+        { "text": "Une main gantée est plaquée sur le givre. Immobile. Elle s'en va." },
+        { "text": "Sous la fenêtre, des traces de pas font le tour du chalet.", "mood": "tendu" },
+        { "text": "Quelqu'un vous observe depuis le début de la soirée." }
       ],
       "next": "s03b_veillee"
     },
     "s03b_veillee": {
       "type": "choice",
       "title": "La veillée",
+      "estimatedSeconds": 150,
+      "sound": { "ambience": "amb_cheminee" },
       "lines": [
         { "text": "Les flammes dansent dans la cheminée. Les verres se remplissent.", "condition": { "flag": "cabanon_visite" } },
         { "text": "Il fait froid. Vous partagez les couvertures et une bouteille.", "condition": { "flag": "cabanon_visite", "is": false } },
@@ -182,10 +288,15 @@
         { "speaker": "sacha", "text": "Au village, il y en a une. Celle du Veilleur.", "mood": "chuchote" }
       ],
       "prompt": "Comment passez-vous la soirée ?",
+      "context": {
+        "tv": "Le chalet s'est un peu réchauffé. Sacha connaît une vieille histoire du village. Personne n'a envie de regarder vers les fenêtres.",
+        "phone": "La soirée continue et chacun cherche à oublier la brume."
+      },
       "choices": [
         {
           "id": "legende",
           "label": "Écouter Sacha raconter la légende du Veilleur",
+          "variants": [{ "for": "sacha", "label": "Je raconte la légende du Veilleur" }],
           "lines": [
             { "speaker": "sacha", "text": "Les nuits de brume, le Veilleur fait sa ronde. Un masque de bois. Une hache." },
             { "speaker": "sacha", "text": "Il frappe aux portes. Il ne tue que ceux qui lui ouvrent." },
@@ -209,6 +320,7 @@
           "id": "trousse",
           "label": "Camille inspecte la vieille trousse de secours du chalet",
           "onlyFor": "camille",
+          "variants": [{ "for": "camille", "label": "J'inspecte la vieille trousse de secours du chalet" }],
           "lines": [
             { "text": "Sous l'évier, Camille trouve une trousse de garde forestier." },
             { "speaker": "camille", "text": "Fil, aiguilles, compresses. Tout est encore stérile.", "mood": "calme" }
@@ -221,11 +333,13 @@
     "s04_coupure": {
       "type": "narration",
       "title": "Coupure",
+      "estimatedSeconds": 60,
+      "sound": { "ambience": "amb_chalet" },
       "lines": [
         { "text": "Minuit approche. D'un coup, toutes les lumières s'éteignent." },
         { "text": "Le frigo se tait. Le chalet plonge dans le silence." },
         { "speaker": "theo", "text": "C'est rien. Les plombs ont sauté.", "mood": "tendu" },
-        { "text": "Trois coups frappent à la porte d'entrée. Lents. Réguliers.", "mood": "peur" },
+        { "text": "Trois coups frappent à la porte d'entrée. Lents. Réguliers.", "mood": "peur", "sfx": "sfx_coups_porte" },
         { "text": "Une voix d'homme : « Ouvrez… Je suis blessé… J'ai eu un accident. »" },
         { "text": "Puis, plus bas : « Sacha ? C'est toi, mon grand ? »", "mood": "chuchote" }
       ],
@@ -234,6 +348,7 @@
     "s05_porte": {
       "type": "choice",
       "title": "On frappe",
+      "estimatedSeconds": 75,
       "onEnter": [
         {
           "secret": {
@@ -250,12 +365,16 @@
       ],
       "prompt": "Vite ! Que faites-vous ?",
       "timerSeconds": 30,
+      "context": {
+        "tv": "Une voix d'homme supplie qu'on lui ouvre. Elle connaît le prénom de Sacha. La poignée tourne doucement.",
+        "phone": "Quelqu'un frappe et supplie qu'on lui ouvre la porte."
+      },
       "choices": [
         {
           "id": "ouvrir",
           "label": "Ouvrir : il est blessé",
           "lines": [
-            { "text": "La porte s'ouvre sur la brume. Une hache s'abat.", "mood": "cri" },
+            { "text": "La porte s'ouvre sur la brume. Une hache s'abat.", "mood": "cri", "sfx": "sfx_lame" },
             { "text": "Le Veilleur frappe deux fois, puis disparaît dans la nuit." }
           ],
           "effects": [
@@ -270,7 +389,7 @@
           "label": "Barricader la porte avec le buffet",
           "lines": [
             { "text": "Vous poussez le buffet contre la porte." },
-            { "text": "Un coup de hache fend le bois… puis plus rien.", "mood": "peur" }
+            { "text": "Un coup de hache fend le bois… puis plus rien.", "mood": "peur", "sfx": "sfx_lame" }
           ],
           "effects": [{ "setFlag": "porte_barricadee" }, { "menace": -5 }],
           "next": "s06_noir"
@@ -280,7 +399,7 @@
           "label": "Ne pas bouger, ne pas répondre",
           "lines": [
             { "text": "Vous retenez votre souffle." },
-            { "text": "Les pas font le tour du chalet. Longtemps.", "mood": "chuchote" }
+            { "text": "Les pas font le tour du chalet. Longtemps.", "mood": "chuchote", "sfx": "sfx_pas_neige" }
           ],
           "effects": [{ "menace": 10 }],
           "next": "s06_noir"
@@ -291,8 +410,10 @@
       "type": "narration",
       "chapter": "Acte II — Le siège",
       "title": "Dans le noir",
+      "estimatedSeconds": 60,
+      "sound": { "ambience": "amb_chalet" },
       "lines": [
-        { "text": "Le silence revient. Dans le noir, vous n'entendez plus que vos cœurs." },
+        { "text": "Le silence revient. Dans le noir, vous n'entendez plus que vos cœurs.", "sfx": "sfx_coeur" },
         { "text": "Le buffet tient. Pour l'instant.", "condition": { "flag": "porte_barricadee" } },
         { "text": "Il faut de la lumière. Le boîtier électrique est dans le couloir." },
         { "speaker": "malo", "text": "Le disjoncteur est sous clé. Un cadenas à code !", "condition": { "alive": "malo" } },
@@ -303,51 +424,59 @@
     "s07_compteur": {
       "type": "puzzle",
       "title": "Le boîtier électrique",
+      "estimatedSeconds": 330,
       "lines": [
-        { "text": "À la lueur des briquets, vous examinez le boîtier. Chacun fouille autour de lui." }
+        { "text": "À la lueur des briquets, vous longez le couloir jusqu'au boîtier." },
+        { "text": "Au-dessus, une vieille horloge. À côté, un calendrier jauni." },
+        { "text": "Chacun fouille autour de lui. Il faut faire vite.", "mood": "tendu" }
       ],
       "puzzle": {
         "title": "Le cadenas du disjoncteur",
         "prompt": "Trouvez le code à 4 chiffres qui ouvre le boîtier électrique.",
         "answerType": "code",
         "answerLength": 4,
-        "answers": ["2004"],
+        "answers": ["2120"],
         "tvClues": [
-          { "text": "Gravé sur le couvercle : « L'année de la Grande Brume. »" },
-          { "text": "Un calendrier jauni, ouvert sur un mois d'hiver. Aucune année." }
+          { "text": "Gravé sur le couvercle : « Mon heure de ronde garde la lumière. »" },
+          { "text": "Une horloge de couloir, au-dessus du boîtier. Son balancier ne bouge plus." }
         ],
         "privateClues": [
           {
             "for": "malo",
-            "text": "À lire à voix haute : sous le cadenas, une étiquette. « Code changé par A. Vautrin, hiver 20.. ». La fin est effacée.",
+            "text": "À lire à voix haute : tu examines l'horloge arrêtée. La petite aiguille est juste après le 9. La grande pointe droit sur le 4.",
             "fallback": "randomPlayer"
           },
           {
             "for": "jade",
-            "text": "À lire à voix haute : une coupure de journal encadrée. « Trois jours de brume. Le garde Anselme Vautrin a disparu. » De la date, il ne reste que « ..04 ».",
+            "text": "À lire à voix haute : sur le calendrier, au crayon : « Ronde du soir, chaque jour. Jamais celle du matin. »",
             "fallback": "randomPlayer"
           },
           {
             "for": "camille",
-            "text": "À lire à voix haute : sur le calendrier, au crayon. « Depuis la Grande Brume, je ne dors plus. »",
-            "fallback": "none"
+            "text": "À lire à voix haute : sous le cadenas, une étiquette : « Heure de garde forestier. On compte jusqu'à 24, sur 4 chiffres. »",
+            "fallback": "tv"
           }
+        ],
+        "reasoning": [
+          "L'horloge arrêtée (Malo) : petite aiguille après le 9, grande sur le 4, soit 9 h 20.",
+          "Le calendrier (Jade) : l'oncle faisait la ronde du soir, donc 21 h 20 et non 9 h 20.",
+          "L'étiquette (Camille) : l'heure s'écrit sur 24 heures et en 4 chiffres, soit 2120."
         ],
         "timeLimitSeconds": 180,
         "wrongAnswerMenace": 10,
         "hint": {
-          "text": "La Grande Brume, c'est l'hiver où le garde a disparu. Assemblez le début et la fin de cette année.",
+          "text": "L'horloge indique neuf heures vingt. Mais l'oncle ne faisait sa ronde que le soir.",
           "afterErrors": 3,
           "menaceCost": 15
         },
         "onSuccess": {
-          "lines": [{ "text": "Clac. Le disjoncteur remonte. La lumière revient, crue et tremblante." }],
+          "lines": [{ "text": "Clac. Le disjoncteur remonte. La lumière revient, crue et tremblante.", "sfx": "sfx_cle_serrure" }],
           "effects": [{ "setFlag": "courant_retabli" }, { "menace": -10 }],
           "next": "s08_choix_piste"
         },
         "onTimeout": {
           "lines": [
-            { "text": "Un courant d'air glacé traverse le couloir. Une porte s'est ouverte.", "mood": "peur" },
+            { "text": "Un courant d'air glacé traverse le couloir. Une porte s'est ouverte.", "mood": "peur", "sfx": "sfx_porte_grince" },
             { "text": "Quelque chose bouge dans le noir.", "mood": "cri" }
           ],
           "effects": [
@@ -361,6 +490,7 @@
     "s08_choix_piste": {
       "type": "choice",
       "title": "Deux espoirs",
+      "estimatedSeconds": 150,
       "lines": [
         { "text": "Il faut appeler à l'aide, ou partir d'ici.", "condition": { "flag": "sacha_avoue", "is": false } },
         { "text": "Au plafond, la trappe du grenier. Il paraît qu'une vieille radio y dort." },
@@ -368,17 +498,21 @@
         { "speaker": "camille", "text": "On ne peut pas tout faire. Pas avec lui dehors.", "condition": { "alive": "camille" } }
       ],
       "prompt": "Où allez-vous ?",
+      "context": {
+        "tv": "La lumière est revenue, mais le Veilleur rôde encore. Au grenier dort une vieille radio. Au garage attend le 4x4 de l'oncle.",
+        "phone": "La radio du grenier ou le 4x4 du garage : il faut choisir."
+      },
       "choices": [
         {
           "id": "grenier",
           "label": "Le grenier : réparer la vieille radio",
-          "lines": [{ "text": "Vous dépliez l'échelle du grenier." }],
+          "lines": [{ "text": "Vous dépliez l'échelle du grenier.", "sfx": "sfx_pas_plancher" }],
           "next": "s09_grenier"
         },
         {
           "id": "garage",
           "label": "Le garage : démarrer le 4x4",
-          "lines": [{ "text": "Vous longez le couloir jusqu'au garage." }],
+          "lines": [{ "text": "Vous longez le couloir jusqu'au garage.", "sfx": "sfx_pas_plancher" }],
           "next": "s12_garage"
         },
         {
@@ -386,14 +520,38 @@
           "label": "Sacha révèle le secret de l'oncle Anselme",
           "onlyFor": "sacha",
           "condition": { "flag": "sacha_avoue", "is": false },
+          "variants": [{ "for": "sacha", "label": "Je révèle le secret de l'oncle Anselme" }],
           "effects": [{ "setFlag": "sacha_avoue" }, { "counter": "indices", "add": 1 }],
           "next": "s08_aveu"
+        }
+      ],
+      "personalActions": [
+        {
+          "id": "ecouter_porte",
+          "label": "J'écoute à la porte d'entrée",
+          "risk": "moyen",
+          "riskHint": "S'il t'entend respirer contre le bois, il saura où tu es.",
+          "outcomes": [
+            {
+              "chance": 50,
+              "announce": "tv",
+              "text": "Un souffle, de l'autre côté du bois. Il était là, tout près.",
+              "sfx": "sfx_respiration",
+              "effects": [{ "menace": 5 }]
+            },
+            {
+              "announce": "private",
+              "text": "Des pas s'éloignent vers le lac. Il fait le tour par la remise à bateaux. Tu peux le dire aux autres.",
+              "effects": [{ "counter": "indices", "add": 1 }]
+            }
+          ]
         }
       ]
     },
     "s08_aveu": {
       "type": "narration",
       "title": "L'aveu",
+      "estimatedSeconds": 60,
       "lines": [
         { "speaker": "sacha", "text": "Il faut que je vous dise. Ce chalet était à mon oncle, Anselme." },
         { "speaker": "sacha", "text": "Il était garde forestier. Il a disparu il y a vingt ans, pendant la Grande Brume." },
@@ -407,21 +565,28 @@
     "s09_grenier": {
       "type": "narration",
       "title": "Le grenier",
-      "onEnter": [{ "setFlag": "carnet_lu" }, { "counter": "indices", "add": 1 }],
+      "estimatedSeconds": 90,
+      "sound": { "ambience": "amb_vent" },
+      "onEnter": [
+        { "setFlag": "carnet_lu" },
+        { "counter": "indices", "add": 1 },
+        { "giveItem": "carnet_anselme", "to": "camille", "text": "Tu ranges le carnet de l'oncle dans ta poche. Examine-le : il cache peut-être quelque chose." }
+      ],
       "lines": [
-        { "text": "L'échelle grince. Le grenier sent la poussière et le bois mouillé." },
+        { "text": "L'échelle grince. Le grenier sent la poussière et le bois mouillé.", "sfx": "sfx_porte_grince" },
         { "text": "Sur une table, une radio de garde forestier, sous une bâche." },
         { "text": "À côté, un carnet relié de cuir. Sur la couverture : « A. Vautrin »." },
         { "speaker": "jade", "text": "Il a écrit jusqu'à la dernière page. Regardez la date…", "condition": { "alive": "jade" } },
         { "text": "La dernière page date de la semaine dernière.", "mood": "peur" },
-        { "text": "La radio s'allume. Reste à trouver le bon canal." }
+        { "text": "La radio s'allume. Reste à trouver le bon canal.", "sfx": "sfx_radio" }
       ],
       "next": "s10_radio"
     },
     "s10_radio": {
       "type": "puzzle",
       "title": "La radio du garde",
-      "lines": [{ "text": "Le haut-parleur crache un souffle continu. Il faut faire vite." }],
+      "estimatedSeconds": 300,
+      "lines": [{ "text": "Le haut-parleur crache un souffle continu. Il faut trouver le bon canal." }],
       "puzzle": {
         "title": "Le canal d'urgence",
         "prompt": "Réglez la radio sur le canal d'urgence du garde : un nombre à 2 chiffres.",
@@ -429,58 +594,67 @@
         "answerLength": 2,
         "answers": ["42"],
         "tvClues": [
-          { "text": "Dans le carnet : « Mon canal ? Les pins devant ma fenêtre, multipliés par les marches de mon perron. »" },
-          { "text": "Une étiquette sur la radio : « Canaux 1 à 80 »." }
+          { "text": "Sur la radio, une étiquette : « Canaux 1 à 80 »." },
+          { "item": "carnet_anselme", "text": "Le carnet montré à tous : sur la couverture, l'oncle a dessiné son perron et une rangée de pins." }
         ],
         "privateClues": [
           {
             "for": "theo",
-            "text": "À lire à voix haute : par la lucarne, on compte les grands pins devant le chalet. Il y en a 7.",
+            "text": "À lire à voix haute : par la lucarne du grenier, tu comptes les grands pins devant le chalet. Il y en a sept, alignés comme des gardes.",
             "fallback": "randomPlayer"
           },
           {
             "for": "nora",
-            "text": "À lire à voix haute : Nora a monté le perron deux marches à la fois, en trois enjambées.",
+            "text": "À lire à voix haute : en arrivant, tu as monté le perron deux marches à la fois. Il t'a fallu trois enjambées.",
             "fallback": "randomPlayer"
           },
           {
-            "for": "camille",
-            "text": "À lire à voix haute : dans la marge du carnet. « Jamais le canal 16. Ils écoutent. »",
-            "fallback": "none"
+            "holderOf": "carnet_anselme",
+            "text": "À lire à voix haute : une page du carnet que tu portes : « Mon canal ? Les pins devant ma fenêtre, multipliés par les marches de mon perron. Jamais le canal 16 : ils écoutent. »"
           }
+        ],
+        "reasoning": [
+          "Théo compte 7 pins devant le chalet.",
+          "Nora a monté le perron en 3 enjambées de 2 marches : il compte 6 marches.",
+          "Le carnet (son détenteur) dit de multiplier les pins par les marches : 7 × 6 = 42."
         ],
         "timeLimitSeconds": 180,
         "wrongAnswerMenace": 10,
         "hint": {
-          "text": "Il y a 7 pins. Le perron compte deux marches par enjambée. Multipliez.",
+          "text": "Sept pins. Deux marches par enjambée, trois enjambées. Multipliez.",
           "afterErrors": 3,
           "menaceCost": 15
         },
         "onSuccess": {
           "lines": [
-            { "text": "Grésillement… puis une voix : « Gendarmerie de Malbrume, on vous reçoit. »" },
+            { "text": "Grésillement… puis une voix : « Gendarmerie de Malbrume, on vous reçoit. »", "sfx": "sfx_radio" },
             { "text": "« La route est noyée de brume. Nous serons là à l'aube. Tenez bon. »" }
           ],
           "effects": [{ "setFlag": "secours_appeles" }, { "counter": "indices", "add": 1 }, { "menace": -10 }],
-          "next": "s14_guet"
+          "next": "s11_dehors"
         },
         "onTimeout": {
           "lines": [
-            { "text": "Le canal reste muet. Puis une respiration, dans le haut-parleur.", "mood": "peur" },
+            { "text": "Le canal reste muet. Puis une respiration, dans le haut-parleur.", "mood": "peur", "sfx": "sfx_respiration" },
             { "text": "Une voix rauque murmure : « Je vous entends, les enfants. »", "mood": "chuchote" }
           ],
           "effects": [{ "menace": 20 }],
-          "next": "s14_guet"
+          "next": "s11_dehors"
         }
       }
     },
     "s12_garage": {
       "type": "narration",
       "title": "Le garage",
+      "estimatedSeconds": 90,
+      "onEnter": [
+        { "giveItem": "carte_routiere", "to": "malo", "text": "Tu prends la carte routière de la boîte à gants. Examine-la." }
+      ],
       "lines": [
         { "text": "Le garage sent l'huile et le moisi." },
         { "text": "Le vieux 4x4 est là, sous une bâche. Les pneus semblent bons." },
         { "speaker": "malo", "text": "La batterie est faible, mais je peux le faire démarrer.", "condition": { "alive": "malo" } },
+        { "text": "Dans la boîte à gants, une carte routière couverte de notes au crayon." },
         { "text": "Les clés sont dans une boîte en métal, fermée par un cadenas à lettres." },
         { "text": "Sur la porte du garage, de profondes entailles. Des coups de hache, tout frais.", "mood": "peur" }
       ],
@@ -489,7 +663,8 @@
     "s13_cles": {
       "type": "puzzle",
       "title": "La boîte à clés",
-      "lines": [{ "text": "Cinq molettes de lettres. Dehors, quelqu'un gratte contre la porte du garage." }],
+      "estimatedSeconds": 300,
+      "lines": [{ "text": "Cinq molettes de lettres. Dehors, quelqu'un gratte contre la porte du garage.", "mood": "tendu" }],
       "puzzle": {
         "title": "Le cadenas à lettres",
         "prompt": "Trouvez le mot de 5 lettres qui ouvre la boîte à clés.",
@@ -497,43 +672,257 @@
         "answerLength": 5,
         "answers": ["BRUME"],
         "tvClues": [
-          { "text": "Gravé sur la boîte : « Ce qui m'a pris ne lâche jamais Malbrume. »" },
-          { "text": "Une photo punaisée : un garde en uniforme, avalé par un nuage blanc." }
+          { "text": "Gravé sur la boîte : « Ce qui m'a pris ne lâche jamais ce pays. »" },
+          { "text": "Une photo punaisée au mur : un garde en uniforme, devant le panneau d'entrée du village. Tout est flou autour de lui." }
         ],
         "privateClues": [
           {
             "for": "sacha",
-            "text": "À lire à voix haute : l'oncle disait souvent « Ici, ce n'est pas la nuit qui fait peur. C'est ce qui monte des marais. »",
+            "text": "À lire à voix haute : l'oncle disait souvent : « Ici, ce n'est pas la nuit qui fait peur. C'est ce qui monte des marais. »",
             "fallback": "randomPlayer"
           },
           {
-            "for": "malo",
-            "text": "À lire à voix haute : une molette est usée à force d'être tournée. La première, sur la lettre B.",
-            "fallback": "randomPlayer"
+            "holderOf": "carte_routiere",
+            "text": "À lire à voix haute : sur ta carte routière, le nom du village est entouré au crayon. Ses trois premières lettres sont barrées."
+          },
+          {
+            "for": "jade",
+            "text": "À lire à voix haute : au dos de la photo punaisée, au feutre : « Le jour où elle est tombée sur nous. »",
+            "fallback": "tv"
           }
+        ],
+        "reasoning": [
+          "La carte routière (Malo) : le village s'appelle Malbrume, et ses trois premières lettres sont barrées.",
+          "La photo devant le panneau du village confirme que le nom du village compte. Il reste un mot de cinq lettres.",
+          "Le souvenir de Sacha (ce qui monte des marais) et le dos de la photo (Jade : « elle est tombée sur nous ») confirment ce mot.",
+          "Réponse : BRUME."
         ],
         "timeLimitSeconds": 150,
         "wrongAnswerMenace": 10,
         "hint": {
-          "text": "La réponse est cachée dans le nom du village.",
+          "text": "Lisez le nom du village sur la carte. Retirez ce qui est barré.",
           "afterErrors": 3,
           "menaceCost": 15
         },
         "onSuccess": {
           "lines": [
-            { "text": "Le cadenas s'ouvre. Les clés sont là, froides comme la glace." },
-            { "text": "Le moteur tousse, puis tourne. Le 4x4 est prêt." }
+            { "text": "Le cadenas s'ouvre. Les clés sont là, froides comme la glace.", "sfx": "sfx_cle_serrure" },
+            { "text": "Le moteur tousse, puis tourne. Le 4x4 est prêt.", "sfx": "sfx_moteur_demarre" }
           ],
           "effects": [{ "setFlag": "voiture_prete" }],
-          "next": "s14_guet"
+          "next": "s11_dehors"
         },
         "onTimeout": {
           "lines": [
             { "text": "La porte du garage se soulève de quelques centimètres.", "mood": "peur" },
-            { "text": "Une main passe dessous et attrape une cheville.", "mood": "cri" }
+            { "text": "Une main passe dessous et attrape une cheville.", "mood": "cri", "sfx": "sfx_cri" }
           ],
           "effects": [
             { "kill": "@random", "text": "Le Veilleur a tiré sa proie sous la porte, dans la brume." },
+            { "menace": 15 }
+          ],
+          "next": "s11_dehors"
+        }
+      }
+    },
+    "s11_dehors": {
+      "type": "choice",
+      "title": "Une seule sortie",
+      "estimatedSeconds": 150,
+      "lines": [
+        { "text": "Minuit et demi. Le chalet tient, mais il vous manque de quoi tenir jusqu'à l'aube." },
+        { "text": "Au bord du lac, la remise à bateaux de l'oncle. Il y rangeait cordes et gaffes." },
+        { "text": "À la lisière, son vieux poste de guet. On dit qu'il y cachait un pistolet de détresse." },
+        { "text": "Aller à l'un, c'est renoncer à l'autre. Il ne vous laissera pas sortir deux fois.", "mood": "tendu" }
+      ],
+      "prompt": "Où allez-vous ?",
+      "context": {
+        "tv": "Il vous manque de quoi tenir jusqu'à l'aube. La remise à bateaux est au bord du lac, le poste de guet à la lisière. Vous n'aurez le temps que pour une seule sortie.",
+        "phone": "Une seule sortie possible : la remise du lac ou le poste de guet."
+      },
+      "choices": [
+        {
+          "id": "remise",
+          "label": "La remise à bateaux, au bord du lac",
+          "lines": [{ "text": "Vous descendez vers le lac, collés les uns aux autres.", "sfx": "sfx_pas_neige" }],
+          "next": "s11a_remise"
+        },
+        {
+          "id": "lisiere",
+          "label": "Le poste de guet, à la lisière",
+          "lines": [{ "text": "Vous longez le mur du chalet jusqu'aux premiers sapins.", "sfx": "sfx_pas_neige" }],
+          "next": "s11c_lisiere"
+        }
+      ]
+    },
+    "s11a_remise": {
+      "type": "narration",
+      "title": "La remise à bateaux",
+      "estimatedSeconds": 80,
+      "danger": true,
+      "sound": { "ambience": "amb_lac" },
+      "onEnter": [{ "counter": "indices", "add": 1 }],
+      "lines": [
+        { "text": "La remise est entrouverte. L'eau noire clapote sous le plancher." },
+        { "text": "Au ponton, une barque à l'eau. Sa coque est encore mouillée.", "mood": "peur" },
+        { "text": "Il vient par le lac. Voilà pourquoi il n'y a jamais de traces sur le chemin." },
+        { "text": "Au mur, des barques retournées, chacune d'une couleur. Au fond, une armoire cadenassée." }
+      ],
+      "next": "s11b_barques"
+    },
+    "s11b_barques": {
+      "type": "puzzle",
+      "title": "L'armoire de la remise",
+      "estimatedSeconds": 300,
+      "lines": [
+        { "text": "L'armoire est fermée par un cadenas à 4 chiffres." },
+        { "text": "Sur la porte, une gravure. Dehors, un clapotis qui n'est pas celui du vent.", "mood": "tendu" }
+      ],
+      "puzzle": {
+        "title": "Le cadenas de l'armoire",
+        "prompt": "Trouvez le code à 4 chiffres de l'armoire.",
+        "answerType": "code",
+        "answerLength": 4,
+        "answers": ["8563"],
+        "tvClues": [
+          { "text": "Gravé sur la porte de l'armoire : « Range mes barques comme le soleil se couche : de la plus claire à la plus sombre. »" },
+          { "text": "Sous la gravure, quelqu'un a ajouté au couteau : « Une encoche, un chiffre. »" }
+        ],
+        "privateClues": [
+          {
+            "for": "nora",
+            "text": "À lire à voix haute : au mur, quatre barques retournées. Une jaune, une rouge, une bleue et une noire.",
+            "fallback": "randomPlayer"
+          },
+          {
+            "for": "theo",
+            "text": "À lire à voix haute : chaque proue porte des encoches. Trois sur la noire, huit sur la jaune, cinq sur la rouge, six sur la bleue.",
+            "fallback": "randomPlayer"
+          },
+          {
+            "for": "camille",
+            "text": "À lire à voix haute : sur l'établi, un mot de l'oncle : « Le soleil est jaune quand il est haut. Puis il rougit, le ciel bleuit, et la nuit tombe. »",
+            "fallback": "tv"
+          }
+        ],
+        "reasoning": [
+          "La gravure : les barques se rangent de la plus claire à la plus sombre, comme un coucher de soleil.",
+          "Le mot de l'oncle (Camille) donne l'ordre : jaune, rouge, bleue, noire.",
+          "Les encoches (Théo) : jaune 8, rouge 5, bleue 6, noire 3, soit 8563."
+        ],
+        "timeLimitSeconds": 180,
+        "wrongAnswerMenace": 10,
+        "hint": {
+          "text": "Ordre du coucher de soleil : jaune, rouge, bleue, noire. Comptez les encoches de chaque barque.",
+          "afterErrors": 3,
+          "menaceCost": 15
+        },
+        "onSuccess": {
+          "lines": [
+            { "text": "Le cadenas cède. Dans l'armoire, une longue corde d'escalade, en parfait état.", "sfx": "sfx_cle_serrure" },
+            { "text": "Vous remontez vers le chalet sans vous retourner." }
+          ],
+          "effects": [
+            { "setFlag": "corde" },
+            { "giveItem": "corde", "to": "@solver", "text": "Tu passes la corde en bandoulière." },
+            { "menace": -5 }
+          ],
+          "next": "s14_guet"
+        },
+        "onTimeout": {
+          "lines": [
+            { "text": "Un clapotis, juste derrière vous. La barque n'est plus au ponton.", "mood": "peur" },
+            { "text": "Il était dans l'eau, sous le plancher.", "mood": "cri", "sfx": "sfx_cri" }
+          ],
+          "effects": [
+            { "kill": "@random", "text": "Une main a jailli de l'eau noire et a tiré sa proie sous le ponton." },
+            { "menace": 15 }
+          ],
+          "next": "s14_guet"
+        }
+      }
+    },
+    "s11c_lisiere": {
+      "type": "narration",
+      "title": "Les abords de la forêt",
+      "estimatedSeconds": 80,
+      "danger": true,
+      "sound": { "ambience": "amb_foret_nuit" },
+      "onEnter": [{ "counter": "indices", "add": 1 }],
+      "lines": [
+        { "text": "À la lisière, les sapins sont blancs de givre." },
+        { "text": "Aux branches pendent des masques de bois. Des dizaines. Certains très vieux.", "mood": "peur" },
+        { "text": "Le poste de guet de l'oncle est là, une cabane sur pilotis.", "sfx": "sfx_branche_casse" },
+        { "text": "Contre un tronc, une boîte de fer, cadenassée. Quelque chose craque dans les arbres.", "mood": "tendu" }
+      ],
+      "next": "s11d_cache"
+    },
+    "s11d_cache": {
+      "type": "puzzle",
+      "title": "La boîte du poste de guet",
+      "estimatedSeconds": 300,
+      "lines": [
+        { "text": "La boîte de fer est fermée par un cadenas à 4 chiffres." },
+        { "text": "Sous l'auvent du poste de guet, une vieille carte de la forêt est clouée." }
+      ],
+      "puzzle": {
+        "title": "Le cadenas du poste de guet",
+        "prompt": "Trouvez le code à 4 chiffres de la boîte.",
+        "answerType": "code",
+        "answerLength": 4,
+        "answers": ["0270"],
+        "tvClues": [
+          { "text": "Une plaque sur la boîte : « Mon code : la direction de mon lac, vue de mon perron, en degrés. »" },
+          { "text": "Une boussole de garde est vissée sous la plaque. Le nord y vaut zéro." },
+          { "item": "photo_anselme", "text": "La photo montrée à tous : l'oncle sur son perron. Derrière lui, le soleil se couche sur le lac." }
+        ],
+        "privateClues": [
+          {
+            "holderOf": "photo_anselme",
+            "text": "À lire à voix haute : au dos de ta photo, l'oncle a écrit : « Chaque soir, de mon perron, je regarde le soleil se coucher sur le lac. »"
+          },
+          {
+            "for": "theo",
+            "text": "À lire à voix haute : tu connais ce modèle de boussole. Elle se lit dans le sens des aiguilles d'une montre. Un quart de tour depuis le nord, c'est l'est. Un tour complet, trois cent soixante.",
+            "fallback": "randomPlayer"
+          },
+          {
+            "for": "nora",
+            "text": "À lire à voix haute : sur la carte clouée sous l'auvent, l'oncle note tous ses caps sur quatre chiffres, avec des zéros devant s'il le faut.",
+            "fallback": "randomPlayer"
+          }
+        ],
+        "reasoning": [
+          "La photo (Sacha) : de son perron, l'oncle voit le soleil se coucher sur le lac, donc le lac est à l'ouest.",
+          "La boussole (Théo) : nord à zéro, sens des aiguilles d'une montre, un quart de tour vaut 90 degrés : l'ouest vaut 270.",
+          "La carte (Nora) : un cap s'écrit sur 4 chiffres, avec des zéros devant, soit 0270."
+        ],
+        "timeLimitSeconds": 180,
+        "wrongAnswerMenace": 10,
+        "hint": {
+          "text": "Le soleil se couche à l'ouest. L'ouest, c'est trois quarts de tour depuis le nord.",
+          "afterErrors": 3,
+          "menaceCost": 15
+        },
+        "onSuccess": {
+          "lines": [
+            { "text": "Le cadenas s'ouvre. Dans la boîte : le pistolet de détresse du garde, chargé.", "sfx": "sfx_cle_serrure" },
+            { "text": "Vous rentrez au chalet en courant. Les masques se balancent derrière vous." }
+          ],
+          "effects": [
+            { "setFlag": "fusee" },
+            { "giveItem": "pistolet_fusee", "to": "@solver", "text": "Tu glisses le pistolet de détresse dans ta ceinture." },
+            { "menace": -5 }
+          ],
+          "next": "s14_guet"
+        },
+        "onTimeout": {
+          "lines": [
+            { "text": "Une trappe claque au-dessus de vous, dans le poste de guet.", "mood": "peur", "sfx": "sfx_porte_claque" },
+            { "text": "Il attendait là-haut depuis le début.", "mood": "cri" }
+          ],
+          "effects": [
+            { "kill": "@random", "text": "Le Veilleur a sauté du poste de guet. La hache n'a fait aucun bruit." },
             { "menace": 15 }
           ],
           "next": "s14_guet"
@@ -543,6 +932,8 @@
     "s14_guet": {
       "type": "choice",
       "title": "La nuit avance",
+      "estimatedSeconds": 150,
+      "sound": { "ambience": "amb_cheminee" },
       "lines": [
         { "text": "Une heure du matin. Les paupières sont lourdes. Le feu crépite." },
         { "text": "Dehors, les pas se sont tus. Depuis trop longtemps.", "mood": "tendu" },
@@ -550,6 +941,10 @@
         { "speaker": "nora", "text": "Je ne tiendrai pas jusqu'à l'aube sans dormir un peu.", "condition": { "alive": "nora" } }
       ],
       "prompt": "Comment passez-vous le reste de la nuit ?",
+      "context": {
+        "tv": "Il est une heure du matin et tout le monde tombe de sommeil. Dehors, les pas se sont tus. Depuis trop longtemps.",
+        "phone": "La nuit est longue et tout le monde tombe de sommeil."
+      },
       "choices": [
         {
           "id": "tours_de_garde",
@@ -572,6 +967,7 @@
           "id": "ronde",
           "label": "Nora fait le tour des fenêtres, seule et sans bruit",
           "onlyFor": "nora",
+          "variants": [{ "for": "nora", "label": "Je fais le tour des fenêtres, seule et sans bruit" }],
           "lines": [{ "text": "Nora glisse de pièce en pièce, pieds nus, sans un bruit." }],
           "effects": [
             { "setFlag": "guet" },
@@ -586,16 +982,38 @@
           ],
           "next": "s15_assaut"
         }
+      ],
+      "personalActions": [
+        {
+          "id": "guetter_etage",
+          "label": "Je guette depuis la fenêtre de l'étage",
+          "risk": "moyen",
+          "riskHint": "La vitre est fine. S'il te voit, il saura où frapper.",
+          "outcomes": [
+            {
+              "chance": 40,
+              "announce": "tv",
+              "text": "Une silhouette lève lentement la tête vers la fenêtre de l'étage.",
+              "sfx": "sfx_coeur",
+              "effects": [{ "menace": 10 }]
+            },
+            {
+              "announce": "private",
+              "text": "Tu repères ses traces dans la neige : il tourne autour du chalet, et il revient toujours vers le salon. Préviens les autres."
+            }
+          ]
+        }
       ]
     },
     "s14b_sommeil": {
       "type": "narration",
       "title": "Le sommeil",
+      "estimatedSeconds": 50,
       "onEnter": [
         { "kill": "@random", "text": "Le Veilleur est venu pendant votre sommeil. Une couverture est vide, encore tiède." }
       ],
       "lines": [
-        { "text": "Vous vous réveillez en sursaut. La porte de derrière bat dans le vent.", "mood": "peur" },
+        { "text": "Vous vous réveillez en sursaut. La porte de derrière bat dans le vent.", "mood": "peur", "sfx": "sfx_porte_claque" },
         { "text": "Sur le parquet, des traces de neige fondue mènent jusqu'à vous." }
       ],
       "next": "s15_assaut"
@@ -604,9 +1022,14 @@
       "type": "narration",
       "chapter": "Acte III — Le Veilleur",
       "title": "L'assaut",
-      "onEnter": [{ "setFlag": "malo_blesse" }],
+      "estimatedSeconds": 70,
+      "danger": true,
+      "onEnter": [
+        { "setFlag": "malo_blesse" },
+        { "wound": "malo", "text": "La hache a ouvert l'avant-bras de Malo." }
+      ],
       "lines": [
-        { "text": "Une vitre explose dans le salon.", "mood": "cri" },
+        { "text": "Une vitre explose dans le salon.", "mood": "cri", "sfx": "sfx_verre_brise" },
         { "text": "Vous l'attendiez. Tout le monde recule à temps.", "condition": { "flag": "guet" } },
         { "text": "Un bras passe par la fenêtre. La hache tournoie." },
         { "text": "Malo s'interpose. La lame lui ouvre l'avant-bras.", "condition": { "alive": "malo" } },
@@ -621,24 +1044,29 @@
     "s16_blessure": {
       "type": "choice",
       "title": "La blessure",
+      "estimatedSeconds": 80,
       "lines": [
         { "text": "Malo saigne beaucoup. Sa main tremble." },
         { "speaker": "camille", "text": "Je suis infirmière. Laissez-moi faire.", "condition": { "alive": "camille" } },
         { "text": "Sans vrais soins, il ne tiendra pas une longue course dans la neige.", "mood": "tendu" }
       ],
-      "prompt": "Comment soigner Malo ?",
+      "prompt": "Comment soigner la blessure ?",
       "timerSeconds": 60,
       "decidedBy": "camille",
       "soloFallback": "group",
+      "context": {
+        "tv": "Malo saigne de l'avant-bras et le temps presse. Sans vrais soins, il ne tiendra pas une longue course dans la neige.",
+        "phone": "La blessure saigne beaucoup et le temps presse."
+      },
       "choices": [
         {
           "id": "recoudre",
           "label": "Recoudre la plaie, même si ça prend du temps",
           "lines": [
             { "text": "Aiguille, fil, alcool. Malo serre les dents." },
-            { "text": "Dehors, les pas se rapprochent.", "mood": "tendu" }
+            { "text": "Dehors, les pas se rapprochent.", "mood": "tendu", "sfx": "sfx_pas_neige" }
           ],
-          "effects": [{ "setFlag": "malo_soigne" }, { "menace": 10 }],
+          "effects": [{ "setFlag": "malo_soigne" }, { "heal": "malo" }, { "menace": 10 }],
           "next": "s17_plan"
         },
         {
@@ -646,13 +1074,14 @@
           "label": "Utiliser la trousse du garde : des points propres et rapides",
           "condition": { "flag": "trousse" },
           "lines": [{ "text": "Trois points de suture, une compresse. Du travail de pro." }],
-          "effects": [{ "setFlag": "malo_soigne" }],
+          "effects": [{ "setFlag": "malo_soigne" }, { "heal": "malo" }],
           "next": "s17_plan"
         },
         {
           "id": "garrot",
           "label": "Un garrot rapide, et on bouge",
           "lines": [{ "text": "Un torchon serré, un nœud. Ça tiendra… peut-être." }],
+          "effects": [],
           "next": "s17_plan"
         }
       ]
@@ -660,15 +1089,21 @@
     "s17_plan": {
       "type": "choice",
       "title": "Le plan",
+      "estimatedSeconds": 150,
       "lines": [
-        { "text": "Le Veilleur tourne autour du chalet. Ses pas crissent dans la neige." },
+        { "text": "Le Veilleur tourne autour du chalet. Ses pas crissent dans la neige.", "sfx": "sfx_pas_neige" },
         { "text": "Il sait exactement où vous êtes.", "mood": "peur", "condition": { "flag": "veilleur_proche" } },
         { "text": "Les gendarmes arrivent à l'aube. Il reste quatre heures.", "condition": { "flag": "secours_appeles" } },
         { "text": "Le 4x4 attend dans le garage, clés sur le contact.", "condition": { "flag": "voiture_prete" } },
+        { "text": "Vous avez la corde de la remise, et de quoi lancer une fusée.", "condition": { "all": [{ "flag": "corde" }, { "flag": "fusee" }] } },
         { "text": "Il y a la cave, aussi. Sa trappe se verrouille de l'extérieur." },
         { "text": "Et il y a la forêt. Trois kilomètres jusqu'à la route." }
       ],
       "prompt": "Quel est votre plan ?",
+      "context": {
+        "tv": "Il reste quatre heures avant l'aube. Le Veilleur tourne autour du chalet. Il faut un plan, maintenant.",
+        "phone": "Il reste quatre heures avant l'aube : choisissez un plan."
+      },
       "choices": [
         {
           "id": "voiture",
@@ -692,16 +1127,40 @@
           "label": "Fuir à pied à travers la forêt",
           "next": "s18_foret"
         }
+      ],
+      "personalActions": [
+        {
+          "id": "tester_flamme",
+          "label": "Je teste mon briquet sur la bombe de laque",
+          "risk": "moyen",
+          "riskHint": "Une flamme dans le noir se voit de loin.",
+          "requiresItem": "briquet_laque",
+          "outcomes": [
+            {
+              "chance": 50,
+              "announce": "tv",
+              "text": "Une langue de feu éclaire la cuisine. Dehors, un grognement. Il a vu.",
+              "effects": [{ "menace": 5 }]
+            },
+            {
+              "announce": "private",
+              "text": "La flamme jaillit, longue et vive, puis s'éteint. Ça marchera, le moment venu."
+            }
+          ]
+        }
       ]
     },
     "s18_foret": {
       "type": "narration",
       "title": "La forêt",
+      "estimatedSeconds": 70,
+      "danger": true,
+      "sound": { "ambience": "amb_foret_nuit" },
       "lines": [
         { "text": "Vous sortez par la porte de derrière. La brume vous avale aussitôt." },
         { "text": "Les sapins se ressemblent tous. Vous vous tenez par la manche." },
         { "text": "Une pancarte pourrie pend à un arbre : « Pont du ravin : FERMÉ, danger ».", "mood": "tendu" },
-        { "text": "Derrière vous, une branche craque. Puis une autre. Il vous suit.", "mood": "peur" },
+        { "text": "Derrière vous, une branche craque. Puis une autre. Il vous suit.", "mood": "peur", "sfx": "sfx_branche_casse" },
         { "text": "Dans cette brume, on ne distance le Veilleur que s'il est encore loin." }
       ],
       "next": [
@@ -711,22 +1170,60 @@
           },
           "scene": "s18b_malo"
         },
-        { "scene": "s19_ravin" }
+        { "scene": "s18c_sentier" }
       ]
     },
     "s18b_malo": {
       "type": "narration",
       "title": "La plaie se rouvre",
+      "estimatedSeconds": 50,
       "onEnter": [{ "kill": "malo", "text": "La plaie de Malo s'est rouverte. Il s'est effondré dans la neige, sans un bruit." }],
       "lines": [
         { "text": "Le garrot avait glissé. Le sang a marqué la neige tout le long du chemin." },
         { "text": "Vous ne pouvez pas vous arrêter. Le Veilleur suit la trace rouge.", "mood": "peur" }
       ],
-      "next": "s19_ravin"
+      "next": "s18c_sentier"
+    },
+    "s18c_sentier": {
+      "type": "choice",
+      "title": "Le ruisseau gelé",
+      "estimatedSeconds": 120,
+      "lines": [
+        { "text": "La brume s'ouvre sur un ruisseau gelé." },
+        { "text": "La glace est grise et fine. On entend l'eau couler dessous.", "mood": "tendu" },
+        { "text": "Sur la rive, une vieille balise du garde. Une flèche peinte, vers l'amont." },
+        { "text": "Derrière vous, il approche. Il ne court pas. Il n'en a pas besoin.", "mood": "peur", "sfx": "sfx_pas_neige" }
+      ],
+      "prompt": "Quel chemin prendre ?",
+      "timerSeconds": 60,
+      "context": {
+        "tv": "Vous fuyez dans la forêt et il vous suit. Un ruisseau gelé coupe le chemin. Une balise du garde montre l'amont.",
+        "phone": "Un ruisseau gelé coupe le chemin, et il vous suit."
+      },
+      "choices": [
+        {
+          "id": "balise",
+          "label": "Suivre la balise du garde, vers l'amont",
+          "lines": [{ "text": "Le détour est long, mais la brume vous cache. Ses pas s'éloignent." }],
+          "effects": [{ "menace": -5 }],
+          "next": "s19_ravin"
+        },
+        {
+          "id": "glace",
+          "label": "Traverser le ruisseau sur la glace",
+          "lines": [{ "text": "La glace craque. Puis elle s'ouvre.", "mood": "cri", "sfx": "sfx_chute" }],
+          "effects": [
+            { "kill": "@random", "text": "La glace a cédé. Le courant a emporté sa victime sous la surface." },
+            { "menace": -10 }
+          ],
+          "next": "s19_ravin"
+        }
+      ]
     },
     "s19_ravin": {
       "type": "choice",
       "title": "Le ravin",
+      "estimatedSeconds": 75,
       "lines": [
         { "text": "Le chemin s'arrête au bord d'un ravin. En bas, un torrent gronde." },
         { "text": "Un vieux pont de corde traverse le vide. Un sentier longe le précipice." },
@@ -734,13 +1231,17 @@
       ],
       "prompt": "Par où fuir ?",
       "timerSeconds": 30,
+      "context": {
+        "tv": "Le chemin s'arrête au bord d'un ravin. Un vieux pont de corde, un sentier glissant. Il est juste derrière vous.",
+        "phone": "Un ravin vous barre la route et il arrive : décidez vite."
+      },
       "choices": [
         {
           "id": "pont",
           "label": "Traverser le pont de corde",
           "lines": [
             { "text": "Les planches craquent sous vos pieds." },
-            { "text": "À mi-chemin, l'une d'elles cède.", "mood": "cri" }
+            { "text": "À mi-chemin, l'une d'elles cède.", "mood": "cri", "sfx": "sfx_chute" }
           ],
           "effects": [
             { "kill": "@random", "text": "Une planche a cédé. Le torrent a tout emporté." },
@@ -757,7 +1258,7 @@
         },
         {
           "id": "fusee",
-          "label": "Tirer la fusée de détresse du cabanon",
+          "label": "Tirer une fusée de détresse",
           "condition": { "flag": "fusee" },
           "lines": [
             { "text": "Une lumière rouge déchire la brume. Le Veilleur recule, ébloui." },
@@ -767,9 +1268,21 @@
           "next": "s21_route"
         },
         {
+          "id": "descendre_corde",
+          "label": "Descendre dans le ravin avec la corde de la remise",
+          "condition": { "flag": "corde" },
+          "lines": [
+            { "text": "La corde file entre vos gants. Un par un, vous touchez le fond." },
+            { "text": "Là-haut, le Veilleur regarde la corde coupée tomber à côté de vous." }
+          ],
+          "effects": [{ "menace": -15 }],
+          "next": "s21_route"
+        },
+        {
           "id": "appat",
           "label": "Nora sprinte pour attirer le Veilleur loin du groupe",
           "onlyFor": "nora",
+          "variants": [{ "for": "nora", "label": "Je sprinte pour attirer le Veilleur loin du groupe" }],
           "lines": [{ "text": "Nora crie et file dans la brume. Les pas lourds la suivent." }],
           "effects": [{ "setFlag": "nora_appat" }, { "menace": -10 }],
           "next": [
@@ -782,9 +1295,10 @@
     "s19b_nora": {
       "type": "narration",
       "title": "Le sacrifice de Nora",
+      "estimatedSeconds": 50,
       "onEnter": [{ "kill": "nora", "text": "Nora courait vite. Mais le Veilleur était déjà trop près." }],
       "lines": [
-        { "text": "Un cri, loin dans la brume. Puis plus rien.", "mood": "peur" },
+        { "text": "Un cri, loin dans la brume. Puis plus rien.", "mood": "peur", "sfx": "sfx_cri" },
         { "text": "Grâce à elle, vous avez gagné de précieuses minutes." }
       ],
       "next": "s21_route"
@@ -792,6 +1306,7 @@
     "s21_route": {
       "type": "narration",
       "title": "La route",
+      "estimatedSeconds": 60,
       "lines": [
         { "text": "Vous dévalez la dernière pente. Du goudron ! La route départementale." },
         { "text": "Nora sort des arbres, à bout de souffle. Elle l'a semé.", "condition": { "all": [{ "flag": "nora_appat" }, { "alive": "nora" }] } },
@@ -804,8 +1319,10 @@
     "s20_voiture": {
       "type": "choice",
       "title": "Le 4x4",
+      "estimatedSeconds": 75,
+      "sound": { "ambience": "amb_voiture" },
       "lines": [
-        { "text": "Vous vous entassez dans le 4x4. Le moteur tousse, puis rugit." },
+        { "text": "Vous vous entassez dans le 4x4. Le moteur tousse, puis rugit.", "sfx": "sfx_moteur_demarre" },
         { "text": "La porte du garage s'ouvre. Le Veilleur est là, dans les phares.", "mood": "cri" },
         { "text": "Derrière le chalet, le chemin est boueux, gorgé d'eau." },
         { "speaker": "malo", "text": "Accrochez-vous !", "condition": { "alive": "malo" } }
@@ -814,6 +1331,10 @@
       "timerSeconds": 30,
       "decidedBy": "malo",
       "soloFallback": "group",
+      "context": {
+        "tv": "Le 4x4 rugit dans le garage. Le Veilleur se tient dans les phares, devant la porte. Derrière le chalet, le chemin est gorgé de boue.",
+        "phone": "Il bloque la sortie du garage : décidez vite."
+      },
       "choices": [
         {
           "id": "foncer",
@@ -837,44 +1358,143 @@
     "s20c_enlise": {
       "type": "narration",
       "title": "Enlisés",
+      "estimatedSeconds": 50,
       "onEnter": [{ "kill": "@random", "text": "Le Veilleur a ouvert une portière arrière." }],
       "lines": [
         { "text": "Le 4x4 s'était enfoncé dans la boue. Le Veilleur n'a eu qu'à marcher.", "mood": "peur" },
-        { "text": "Dans un dernier effort, le moteur arrache enfin la voiture au bourbier." }
+        { "text": "Dans un dernier effort, le moteur arrache enfin la voiture au bourbier.", "sfx": "sfx_moteur_demarre" }
       ],
       "next": "s20b_route"
     },
     "s20b_route": {
       "type": "narration",
       "title": "La route de brume",
+      "estimatedSeconds": 60,
       "lines": [
         { "text": "Le 4x4 file sur la route forestière. Les phares ne percent pas la brume." },
         { "text": "Dans le rétroviseur, une silhouette se relève lentement.", "mood": "peur", "condition": { "flag": "veilleur_blesse" } },
         { "text": "Personne ne parle. Personne ne se retourne." }
+      ],
+      "next": "s20d_barriere"
+    },
+    "s20d_barriere": {
+      "type": "choice",
+      "title": "La barrière",
+      "estimatedSeconds": 120,
+      "lines": [
+        { "text": "Deux kilomètres plus loin, les phares accrochent du métal." },
+        { "text": "Une barrière forestière barre la route. Fermée par une chaîne neuve.", "mood": "tendu" },
+        { "text": "Quelqu'un l'a posée cette nuit. Il voulait que vous descendiez de voiture.", "mood": "peur" },
+        { "text": "Dans le fossé, les fougères bougent. Peut-être le vent." }
+      ],
+      "prompt": "La route est barrée. Que faites-vous ?",
+      "timerSeconds": 60,
+      "context": {
+        "tv": "Une barrière forestière barre la route. Sa chaîne est neuve. Quelqu'un l'a posée cette nuit, pour vous.",
+        "phone": "Une barrière fermée par une chaîne neuve barre la route."
+      },
+      "choices": [
+        {
+          "id": "defoncer",
+          "label": "Défoncer la barrière avec le 4x4",
+          "lines": [
+            { "text": "Le pare-chocs plie la barrière. Un phare explose.", "mood": "cri", "sfx": "sfx_verre_brise" },
+            { "text": "Le 4x4 passe, en boitant. Le moteur fume, mais il tient." }
+          ],
+          "effects": [{ "menace": 10 }],
+          "next": "s20e_village"
+        },
+        {
+          "id": "descendre",
+          "label": "Descendre lever la chaîne à la main",
+          "lines": [
+            { "text": "Une portière s'ouvre. Le froid entre. Un pas dans la boue…" },
+            { "text": "Il était dans le fossé. Il attendait.", "mood": "cri", "sfx": "sfx_lame" }
+          ],
+          "effects": [
+            { "kill": "@random", "text": "Le Veilleur attendait dans le fossé, juste à côté de la barrière." },
+            { "menace": -10 }
+          ],
+          "next": "s20e_village"
+        }
+      ]
+    },
+    "s20e_village": {
+      "type": "narration",
+      "title": "La vallée",
+      "estimatedSeconds": 60,
+      "lines": [
+        { "text": "La route descend. La brume s'effiloche entre les sapins." },
+        { "text": "Au loin, les premiers lampadaires du village. Une lumière orange, banale, merveilleuse." },
+        { "text": "Personne ne lâche la poignée de sa portière avant d'être arrivé." }
       ],
       "next": { "autoEnding": true }
     },
     "s22_siege": {
       "type": "narration",
       "title": "L'étage",
+      "estimatedSeconds": 70,
+      "sound": { "ambience": "amb_chalet" },
       "lines": [
         { "text": "Vous montez à l'étage et poussez tous les meubles contre la porte." },
         { "text": "Les gendarmes ont promis d'être là à l'aube. Il faut tenir.", "condition": { "flag": "secours_appeles" } },
         { "text": "Personne ne sait que vous êtes ici. Il faut tenir jusqu'au jour.", "condition": { "flag": "secours_appeles", "is": false } },
-        { "text": "Les heures passent. Trois heures. Quatre heures." },
-        { "text": "Puis des pas montent l'escalier. Un par un.", "mood": "peur" }
+        { "text": "Les heures passent. Deux heures. Trois heures." }
       ],
-      "next": "s23_escalier"
+      "next": "s22b_heures"
+    },
+    "s22b_heures": {
+      "type": "choice",
+      "title": "La lampe",
+      "estimatedSeconds": 120,
+      "lines": [
+        { "text": "Un craquement, au rez-de-chaussée. Puis un autre, plus près.", "sfx": "sfx_pas_plancher" },
+        { "text": "Il est entré dans le chalet.", "mood": "peur" },
+        { "text": "Sur la commode, une lampe tempête brûle. Sa lumière passe sous la porte." }
+      ],
+      "prompt": "Que faites-vous de la lampe ?",
+      "timerSeconds": 90,
+      "context": {
+        "tv": "Vous êtes barricadés à l'étage. Il est entré dans le chalet. La lumière de votre lampe passe sous la porte.",
+        "phone": "Il est entré dans le chalet et votre lampe brille sous la porte."
+      },
+      "choices": [
+        {
+          "id": "eteindre",
+          "label": "Éteindre la lampe et retenir son souffle",
+          "lines": [
+            { "text": "Le noir complet. Les pas hésitent dans le couloir." },
+            { "text": "Il cherche. Longtemps. Puis il monte quand même l'escalier.", "mood": "tendu" }
+          ],
+          "effects": [{ "menace": -10 }],
+          "next": "s23_escalier"
+        },
+        {
+          "id": "garder_lampe",
+          "label": "Garder la lampe allumée pour le voir venir",
+          "lines": [
+            { "text": "La lumière vous rassure. Elle le guide aussi." },
+            { "text": "Des pas montent l'escalier. Un par un, sans hésiter.", "mood": "peur" }
+          ],
+          "effects": [{ "menace": 10 }],
+          "next": "s23_escalier"
+        }
+      ]
     },
     "s23_escalier": {
       "type": "choice",
       "title": "La porte de la chambre",
+      "estimatedSeconds": 75,
       "lines": [
-        { "text": "Un coup de hache fend la porte. Puis un autre.", "mood": "cri" },
+        { "text": "Un coup de hache fend la porte. Puis un autre.", "mood": "cri", "sfx": "sfx_lame" },
         { "text": "Par la fente, vous voyez le masque de bois." }
       ],
       "prompt": "La porte va céder ! Que faites-vous ?",
       "timerSeconds": 30,
+      "context": {
+        "tv": "La hache fend la porte de la chambre. Par la fente, le masque de bois vous regarde. La porte ne tiendra plus longtemps.",
+        "phone": "La porte va céder : décidez vite."
+      },
       "choices": [
         {
           "id": "retenir",
@@ -889,7 +1509,7 @@
         {
           "id": "fenetre",
           "label": "Sauter par la fenêtre dans la neige",
-          "lines": [{ "text": "Vous sautez dans la neige molle… pas tous au même endroit.", "mood": "cri" }],
+          "lines": [{ "text": "Vous sautez dans la neige molle… pas tous au même endroit.", "mood": "cri", "sfx": "sfx_chute" }],
           "effects": [{ "kill": "@randomPlayed", "text": "Le râteau caché sous la neige n'a pas pardonné." }],
           "next": "s24_aube_siege"
         },
@@ -897,18 +1517,43 @@
           "id": "laque",
           "label": "Théo transforme sa laque et son briquet en lance-flammes",
           "onlyFor": "theo",
+          "variants": [{ "for": "theo", "label": "Je transforme ma laque et mon briquet en lance-flammes" }],
           "lines": [
-            { "text": "Une gerbe de feu jaillit par la fente. Un hurlement.", "mood": "cri" },
+            { "text": "Une gerbe de feu jaillit par la fente. Un hurlement.", "mood": "cri", "sfx": "sfx_cri" },
             { "text": "Les pas dévalent l'escalier et s'enfuient dehors." }
           ],
           "effects": [{ "setFlag": "veilleur_blesse" }, { "menace": -20 }],
           "next": "s24_aube_siege"
+        }
+      ],
+      "personalActions": [
+        {
+          "id": "tirer_fusee",
+          "label": "Je tire une fusée par la fente de la porte",
+          "risk": "eleve",
+          "riskHint": "Dans une pièce fermée, la fusée peut ricocher sur toi.",
+          "requiresItem": "pistolet_fusee",
+          "outcomes": [
+            {
+              "chance": 50,
+              "announce": "tv",
+              "text": "La fusée frappe le masque de bois. Un hurlement, puis des pas qui dévalent l'escalier.",
+              "sfx": "sfx_cri",
+              "effects": [{ "menace": -15 }]
+            },
+            {
+              "announce": "tv",
+              "text": "La fusée ricoche contre le chambranle et brûle la main du tireur. Derrière la porte, il rit.",
+              "effects": [{ "wound": "@actor", "text": "Une brûlure profonde à la main." }, { "menace": 10 }]
+            }
+          ]
         }
       ]
     },
     "s24_aube_siege": {
       "type": "narration",
       "title": "L'aube",
+      "estimatedSeconds": 60,
       "lines": [
         { "text": "Le ciel pâlit derrière la brume. Un oiseau chante, puis un autre." },
         { "text": "Des sirènes montent du chemin. Des portières claquent. « Gendarmerie ! »", "condition": { "flag": "secours_appeles" } },
@@ -919,6 +1564,8 @@
     "s25_piege": {
       "type": "narration",
       "title": "Le piège",
+      "estimatedSeconds": 70,
+      "sound": { "ambience": "amb_cave" },
       "onEnter": [
         {
           "secret": {
@@ -939,42 +1586,48 @@
     "s26_trappe": {
       "type": "puzzle",
       "title": "Le mécanisme de la trappe",
-      "lines": [{ "text": "Trois leviers de fonte dépassent du plancher. Dehors, le silence est trop long." }],
+      "estimatedSeconds": 240,
+      "lines": [{ "text": "Trois leviers de fonte dépassent du plancher. Dehors, le silence est trop long.", "mood": "tendu" }],
       "puzzle": {
         "title": "Les trois leviers",
         "prompt": "Dans quel ordre tirer les leviers ? Tapez les couleurs, par exemple BLEU-JAUNE-VERT.",
         "answerType": "combination",
         "answers": ["ROUGE-VERT-NOIR"],
         "tvClues": [
-          { "text": "Trois leviers : un rouge, un vert, un noir." },
-          { "text": "Gravé sur la trappe : « D'abord le feu, puis la forêt, enfin la nuit. »" }
+          { "text": "Trois leviers de fonte : un rouge, un vert, un noir." },
+          { "text": "Gravé sur la trappe : « Mes leviers suivent ma journée. »" }
         ],
         "privateClues": [
           {
-            "for": "camille",
-            "text": "À lire à voix haute : le levier noir est le plus usé. C'est toujours le dernier qu'on tire.",
+            "for": "jade",
+            "text": "À lire à voix haute : au mur de la cuisine, l'emploi du temps de l'oncle : « À l'aube, je ranime le feu. À midi, ronde en forêt. Le soir, je guette la nuit. »",
             "fallback": "randomPlayer"
           },
           {
-            "for": "jade",
-            "text": "À lire à voix haute : au-dessus du premier emplacement, une petite flamme est peinte.",
+            "for": "camille",
+            "text": "À lire à voix haute : chaque levier porte un petit symbole gravé. Le rouge, une flamme. Le vert, un sapin. Le noir, une lune.",
             "fallback": "randomPlayer"
           }
+        ],
+        "reasoning": [
+          "La gravure : l'ordre des leviers suit la journée de l'oncle.",
+          "L'emploi du temps (Jade) : le feu, puis la forêt, puis la nuit.",
+          "Les symboles (Camille) : flamme rouge, sapin vert, lune noire, soit ROUGE-VERT-NOIR."
         ],
         "timeLimitSeconds": 150,
         "wrongAnswerMenace": 10,
         "hint": {
-          "text": "Le feu est rouge, la forêt est verte, la nuit est noire.",
+          "text": "Associez chaque moment de la journée de l'oncle au symbole gravé sur un levier.",
           "afterErrors": 3,
           "menaceCost": 15
         },
         "onSuccess": {
-          "lines": [{ "text": "Le mécanisme claque. Le verrou est armé. Reste à l'attirer en bas." }],
+          "lines": [{ "text": "Le mécanisme claque. Le verrou est armé. Reste à l'attirer en bas.", "sfx": "sfx_cle_serrure" }],
           "effects": [{ "menace": -10 }],
           "next": "s27_appat"
         },
         "onTimeout": {
-          "lines": [{ "text": "Trop tard. Le plancher de la cuisine craque derrière vous.", "mood": "cri" }],
+          "lines": [{ "text": "Trop tard. Le plancher de la cuisine craque derrière vous.", "mood": "cri", "sfx": "sfx_pas_plancher" }],
           "effects": [
             { "kill": "@random", "text": "Le Veilleur était déjà dans la cuisine." },
             { "menace": 20 }
@@ -986,12 +1639,17 @@
     "s27_appat": {
       "type": "choice",
       "title": "L'appât",
+      "estimatedSeconds": 120,
       "lines": [
         { "text": "Le piège est prêt. Il faut maintenant attirer le Veilleur dans la cave." },
         { "text": "Les autres se cachent derrière le comptoir, près de la trappe." }
       ],
       "prompt": "Comment l'attirer dans la cave ?",
       "timerSeconds": 90,
+      "context": {
+        "tv": "Le piège de la cave est armé. Il faut maintenant attirer le Veilleur en bas. Les autres se cachent près de la trappe.",
+        "phone": "Le piège est prêt : comment l'attirer dans la cave ?"
+      },
       "choices": [
         {
           "id": "casseroles",
@@ -1012,6 +1670,7 @@
           "id": "appeler_oncle",
           "label": "Sacha appelle : « Oncle Anselme, je suis en bas ! »",
           "onlyFor": "sacha",
+          "variants": [{ "for": "sacha", "label": "J'appelle : « Oncle Anselme, je suis en bas ! »" }],
           "lines": [
             { "speaker": "sacha", "text": "Oncle Anselme ! C'est moi ! Je suis en bas !", "mood": "cri" },
             { "text": "Un long silence. Puis une voix brisée répond : « Sacha… »", "mood": "chuchote" }
@@ -1024,19 +1683,24 @@
     "s29_cave": {
       "type": "choice",
       "title": "La trappe",
+      "estimatedSeconds": 60,
       "lines": [
-        { "text": "Des pas lourds traversent la cuisine." },
+        { "text": "Des pas lourds traversent la cuisine.", "sfx": "sfx_pas_plancher" },
         { "text": "Le Veilleur descend l'escalier de la cave. Marche après marche.", "mood": "chuchote" },
         { "text": "Il est à mi-hauteur. Maintenant !", "mood": "cri" }
       ],
       "prompt": "Le Veilleur est dans l'escalier !",
       "timerSeconds": 30,
+      "context": {
+        "tv": "Le Veilleur descend l'escalier de la cave. Il est à mi-hauteur. C'est maintenant ou jamais.",
+        "phone": "Il est dans l'escalier de la cave : maintenant !"
+      },
       "choices": [
         {
           "id": "refermer",
           "label": "Claquer la trappe et tirer le verrou",
           "lines": [
-            { "text": "La trappe retombe dans un bruit de tonnerre. Le verrou glisse." },
+            { "text": "La trappe retombe dans un bruit de tonnerre. Le verrou glisse.", "sfx": "sfx_porte_claque" },
             { "text": "En dessous, un hurlement de rage.", "mood": "cri" }
           ],
           "effects": [{ "setFlag": "veilleur_enferme" }, { "setMenace": 10 }],
@@ -1057,12 +1721,17 @@
     "s28_corps_a_corps": {
       "type": "choice",
       "title": "Il est dans le chalet",
+      "estimatedSeconds": 50,
       "lines": [
         { "text": "Le Veilleur est dans le salon. Entre vous et l'escalier.", "mood": "cri" },
         { "text": "La porte de derrière est à trois pas." }
       ],
       "prompt": "Fuyez ! Mais où ?",
       "timerSeconds": 30,
+      "context": {
+        "tv": "Le Veilleur est dans le salon, entre vous et l'escalier. La porte de derrière est à trois pas.",
+        "phone": "Il est dans le chalet : fuyez !"
+      },
       "choices": [
         {
           "id": "porte_derriere",
@@ -1081,8 +1750,10 @@
     "s30_masque": {
       "type": "choice",
       "title": "Sous la trappe",
+      "estimatedSeconds": 120,
+      "sound": { "ambience": "amb_cave" },
       "lines": [
-        { "text": "Sous la trappe, le Veilleur frappe. Encore et encore." },
+        { "text": "Sous la trappe, le Veilleur frappe. Encore et encore.", "sfx": "sfx_coups_porte" },
         { "text": "Puis il s'arrête. Un silence épais remplit la cuisine." },
         {
           "text": "Vous en savez beaucoup sur l'oncle Anselme. Peut-être assez pour lui parler.",
@@ -1090,6 +1761,10 @@
         }
       ],
       "prompt": "Que faites-vous jusqu'à l'aube ?",
+      "context": {
+        "tv": "Le Veilleur est enfermé sous la trappe. Il a cessé de frapper. Un silence épais remplit la cuisine.",
+        "phone": "Il est enfermé sous la trappe : que faire jusqu'à l'aube ?"
+      },
       "choices": [
         {
           "id": "garder",
@@ -1108,6 +1783,7 @@
     "s31_aube_piege": {
       "type": "narration",
       "title": "La garde",
+      "estimatedSeconds": 60,
       "lines": [
         { "text": "Vous restez assis sur la trappe, à tour de rôle, jusqu'au matin." },
         { "text": "En dessous, plus un bruit." },
@@ -1119,8 +1795,9 @@
     "s32_verite": {
       "type": "narration",
       "title": "La voix sous la trappe",
+      "estimatedSeconds": 60,
       "lines": [
-        { "text": "Vous collez l'oreille contre le bois. Une respiration lente, puis une voix." },
+        { "text": "Vous collez l'oreille contre le bois. Une respiration lente, puis une voix.", "sfx": "sfx_respiration" },
         { "text": "« Vingt ans… Vingt ans que je garde cette forêt. Pour qu'elle ne prenne personne. »", "mood": "chuchote" },
         { "text": "« La brume est entrée dans ma tête. Je ne sais plus qui est l'ennemi. »", "mood": "chuchote" },
         { "speaker": "sacha", "text": "Oncle Anselme… C'est moi. C'est Sacha.", "condition": { "alive": "sacha" } },

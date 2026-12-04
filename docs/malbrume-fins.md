@@ -74,6 +74,21 @@ Le graphe a été vérifié : toutes les scènes sont atteignables, chacune mèn
 | Le coup de pelle | Secret de Malo : « Ne l'affrontez jamais au corps-à-corps. » |
 | Menace à 100 | Paliers annoncés à 40 et 70 (« Encore une erreur, et il entrera »). |
 
+## 3 bis. Énigmes à indices combinés
+
+Aucun code n'est écrit dans un indice. Chaque réponse combine au moins 2 indices tenus par des personnages différents, plus une étape de raisonnement. Partout : +10 de Menace par erreur, indice payant après 3 erreurs (+15 de Menace).
+
+| Énigme (scène) | Indices observés | Détenteur | Raisonnement | Réponse | Temps dépassé |
+|---|---|---|---|---|---|
+| Disjoncteur (`s07_compteur`, 180 s) | Gravure du couvercle ; horloge arrêtée ; calendrier ; étiquette du cadenas | Télé ; Malo ; Jade ; Camille (repli télé) | Horloge : 9 h 20. Calendrier : ronde du soir, donc 21 h 20. Étiquette : 24 heures sur 4 chiffres | `2120` | Un mort au hasard, +15 |
+| Radio (`s10_radio`, 180 s) | Étiquette « canaux 1 à 80 » ; couverture du carnet (si montré) ; pins par la lucarne ; enjambées du perron ; page du carnet | Télé ; télé ; Théo ; Nora ; détenteur du carnet (Camille) | 7 pins. 3 enjambées de 2 marches = 6 marches. Le carnet dit de multiplier : 7 × 6 | `42` | Pas de mort, +20 |
+| Boîte à clés (`s13_cles`, 150 s) | Gravure de la boîte ; photo devant le panneau du village ; souvenir des marais ; carte routière ; dos de la photo | Télé ; télé ; Sacha ; détenteur de la carte (Malo) ; Jade (repli télé) | Carte : Malbrume, 3 premières lettres barrées, il reste un mot de 5 lettres. Marais et « elle est tombée sur nous » confirment | `BRUME` | Un mort au hasard, +15 |
+| Armoire (`s11b_barques`, 180 s) | Gravure « de la plus claire à la plus sombre » ; « une encoche, un chiffre » ; couleurs des barques ; encoches ; mot sur l'établi | Télé ; télé ; Nora ; Théo ; Camille (repli télé) | Ordre du coucher de soleil : jaune, rouge, bleue, noire. Encoches : 8, 5, 6, 3 | `8563` | Un mort au hasard, +15 |
+| Boîte du guet (`s11d_cache`, 180 s) | Plaque « direction du lac en degrés » ; boussole ; photo d'Anselme (si montrée) ; dos de la photo ; mode d'emploi de la boussole ; carte clouée | Télé ; télé ; télé ; détenteur de la photo (Sacha) ; Théo ; Nora | Soleil couchant sur le lac : le lac est à l'ouest. Ouest = 3 quarts de tour = 270°. Caps sur 4 chiffres | `0270` | Un mort au hasard, +15 |
+| Leviers (`s26_trappe`, 150 s) | Leviers rouge, vert, noir ; gravure « suivent ma journée » ; emploi du temps de l'oncle ; symboles des leviers | Télé ; télé ; Jade ; Camille | Aube : feu, midi : forêt, soir : nuit. Flamme rouge, sapin vert, lune noire | `ROUGE-VERT-NOIR` | Un mort au hasard, +20, corps-à-corps |
+
+Un personnage absent ou mort : son indice part chez un autre joueur vivant (`randomPlayer`) ou s'affiche sur la télé (`tv`). Un indice lié à un objet va à son détenteur ; si l'objet n'a pas de détenteur vivant, il part chez un joueur vivant au hasard.
+
 ## 4. Personnages, choix réservés et parties de 2 à 6 joueurs
 
 | Personnage | Choix réservé ou décision | Indices privés et secrets |
