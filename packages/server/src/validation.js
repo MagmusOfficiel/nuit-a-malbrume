@@ -20,6 +20,7 @@ export const ERROR_MESSAGES = {
   BAD_TOKEN: 'Session expirée.',
   NO_SESSION: "Rejoignez d'abord une salle.",
   NOT_ALLOWED: 'Vous ne pouvez pas faire cela.',
+  ALREADY_SEATED: 'Vous êtes déjà dans cette salle.',
   SERVER_BUSY: 'Trop de salles ouvertes, réessayez plus tard.'
 };
 

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nuit à Malbrume</string>
+    <string name="title_activity_main">Nuit à Malbrume</string>
+    <string name="package_name">fr.malbrume.tv</string>
+    <string name="custom_url_scheme">fr.malbrume.tv</string>
+</resources>

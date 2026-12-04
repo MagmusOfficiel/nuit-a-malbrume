@@ -5,7 +5,7 @@
 // Horloge, aléa, générateur de jetons et minuteurs sont injectables pour les tests.
 
 import { randomUUID } from 'node:crypto';
-import { createRoomState, applyAction, buildSync, roomStatePayload, ROOM } from '@malbrume/engine';
+import { createRoomState, applyAction, buildSync, roomStatePayload, ROOM, PRE_GAME_PHASES } from '@malbrume/engine';
 
 /** Noms des salons Socket.IO (docs/protocol.md §1). */
 export const channels = {
@@ -95,6 +95,18 @@ export class RoomManager {
     };
     this.rooms.set(code, room);
     return room;
+  }
+
+  /**
+   * Serveur saturé : libère une salle abandonnée (aucune connexion, partie non lancée), la moins
+   * peuplée puis la plus ancienne. Sans cela, un seul client créant des salles en boucle bloque
+   * tout le monde pendant `idleTtlMs`. Une partie lancée n'est jamais sacrifiée.
+   */
+  reclaimRoom() {
+    const [victim] = [...this.rooms.values()]
+      .filter((r) => r.idleSince !== null && PRE_GAME_PHASES.includes(r.state.phase))
+      .sort((a, b) => a.state.players.length - b.state.players.length || a.idleSince - b.idleSince);
+    return victim ? this.closeRoom(victim.code, 'expired') : false;
   }
 
   getRoom(code) {
@@ -292,14 +304,19 @@ export class RoomManager {
       const current = this.rooms.get(room.code);
       if (current) this.dispatch(current, { type: 'PLAYER_AWAY', playerId });
     }, this.graceMs);
-    if (player.isHost) {
-      presence.hostTimer = this.timers.setTimeout(() => {
-        presence.hostTimer = null;
-        const current = this.rooms.get(room.code);
-        if (current) this.dispatch(current, { type: 'HOST_TIMEOUT', playerId });
-      }, this.hostTransferMs);
-    }
     room.presence.set(playerId, presence);
+    if (player.isHost) this.armHostTimer(room, playerId, this.hostTransferMs);
+  }
+
+  /** Programme la transmission du rôle d'hôte d'un joueur coupé. */
+  armHostTimer(room, playerId, delayMs) {
+    const presence = room.presence.get(playerId);
+    if (!presence || presence.hostTimer) return;
+    presence.hostTimer = this.timers.setTimeout(() => {
+      presence.hostTimer = null;
+      const current = this.rooms.get(room.code);
+      if (current) this.dispatch(current, { type: 'HOST_TIMEOUT', playerId });
+    }, delayMs);
   }
 
   clearPresence(room, playerId) {
@@ -311,17 +328,19 @@ export class RoomManager {
   }
 
   /**
-   * Si l'hôte est coupé depuis plus de `hostTransferMs` (personne n'était connecté pour
-   * reprendre le rôle à l'échéance), le rôle passe maintenant au joueur connecté le plus ancien.
+   * À appeler après une arrivée, une reprise ou un départ. Si l'hôte est coupé depuis plus de
+   * `hostTransferMs` (personne n'était connecté pour reprendre le rôle à l'échéance), le rôle
+   * passe maintenant au joueur connecté le plus ancien. S'il est coupé depuis moins longtemps
+   * sans minuteur (rôle reçu alors qu'il était déjà hors ligne), le minuteur est armé.
    */
   checkStaleHost(room) {
     const host = room.state.players.find((p) => p.isHost);
     if (!host || host.connected) return;
     const presence = room.presence.get(host.id);
     if (!presence || presence.hostTimer) return;
-    if (this.clock() - presence.disconnectedAt >= this.hostTransferMs) {
-      this.dispatch(room, { type: 'HOST_TIMEOUT', playerId: host.id });
-    }
+    const remainingMs = this.hostTransferMs - (this.clock() - presence.disconnectedAt);
+    if (remainingMs <= 0) this.dispatch(room, { type: 'HOST_TIMEOUT', playerId: host.id });
+    else this.armHostTimer(room, host.id, remainingMs);
   }
 
   /**

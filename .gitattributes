@@ -1,0 +1,4 @@
+# Les scripts exécutés sur les machines Linux (GitHub Actions, Render)
+# doivent rester en fins de ligne Unix, même sur un poste Windows.
+gradlew text eol=lf
+*.sh text eol=lf

@@ -160,7 +160,8 @@ export function attachGateway(io, manager, options = {}) {
 
     on('tv:create', (p, reply) => {
       checkProtocol(p);
-      const room = manager.createRoom();
+      let room = manager.createRoom();
+      if (!room && manager.reclaimRoom()) room = manager.createRoom();
       if (!room) throw new ProtocolError('BAD_REQUEST', ERROR_MESSAGES.SERVER_BUSY);
       detach(socket);
       manager.attachTv(room, socket.id);
@@ -194,6 +195,9 @@ export function attachGateway(io, manager, options = {}) {
       const name = playerName(p.name);
       const room = manager.getRoom(code);
       if (!room) throw new ProtocolError('ROOM_NOT_FOUND', ERROR_MESSAGES.ROOM_NOT_FOUND);
+      // Un téléphone = une place : pas de joueurs fantômes depuis un socket déjà assis.
+      const s = socket.data.session;
+      if (s?.role === 'player' && s.code === code) throw new ProtocolError('NOT_ALLOWED', ERROR_MESSAGES.ALREADY_SEATED);
       const r = manager.join(room, name);
       if (r.error) return reply(errorReply(r.error.code, r.error.message));
       detach(socket);
@@ -202,6 +206,7 @@ export function attachGateway(io, manager, options = {}) {
       reply({ ok: true, playerId: r.playerId, token: r.token });
       socket.emit('session:sync', manager.sync(room, { role: 'player', playerId: r.playerId }));
       manager.route(room, r.messages, r.now);
+      manager.checkStaleHost(room);
       return undefined;
     });
 
@@ -232,6 +237,7 @@ export function attachGateway(io, manager, options = {}) {
       unbind(socket);
       reply({ ok: true });
       manager.route(room, r.messages, r.now);
+      manager.checkStaleHost(room);
       return undefined;
     });
 

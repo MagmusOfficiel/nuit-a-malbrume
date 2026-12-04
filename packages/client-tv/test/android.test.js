@@ -50,6 +50,16 @@ describe('workflow android-tv.yml', () => {
     }
   });
 
+  it('garde gradlew en LF et le rend exécutable avant Gradle', () => {
+    const attributes = read(root, '.gitattributes');
+    expect(attributes).toMatch(/^gradlew text eol=lf\r?$/m);
+    expect(attributes).toMatch(/^\*\.sh text eol=lf\r?$/m);
+    expect(read(pkgDir, 'android', 'gradlew')).not.toContain('\r');
+    const chmod = yaml.indexOf('chmod +x packages/client-tv/android/gradlew');
+    expect(chmod).toBeGreaterThan(-1);
+    expect(chmod).toBeLessThan(yaml.indexOf('./gradlew '));
+  });
+
   it('aucune commande n\'enchaîne avec && ni |', () => {
     const commands = [...yaml.matchAll(/^\s*run: (.*)$/gm)].map((m) => m[1]);
     expect(commands.length).toBeGreaterThan(4);

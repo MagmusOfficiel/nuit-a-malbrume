@@ -46,23 +46,26 @@ GitHub Actions est gratuit pour un dépôt public ; un dépôt privé dispose d'
 
 ### Première publication
 
-**1. Vérifier que tout est commité.** `git status` ne doit plus lister `package-lock.json` ni de fichier sous `packages/client-tv/android/`. Sans `package-lock.json`, `npm ci` échoue ; sans `gradlew`, le wrapper Gradle, `MainActivity.java` et les ressources, l'APK ne peut pas être construit.
+Lancer les commandes depuis la racine du projet, une par une.
+
+**1. Tout commiter.** GitHub ne construit que ce qui est commité. Il faut notamment `package-lock.json`, tous les `package.json` modifiés (sinon `npm ci` échoue), le code modifié et le projet `packages/client-tv/android/` (`gradlew`, wrapper Gradle, `MainActivity.java`, ressources).
 
 ```
-git add .gitattributes package-lock.json packages/client-tv/android
 git status
-git commit -m "Ajouter le projet Android complet et le fichier de verrouillage npm"
+git add -A
+git status
+git commit -m "Préparer la construction de l'APK par GitHub Actions"
 ```
 
-Les fichiers générés (`build/`, `assets/public`, etc.) sont déjà exclus par les `.gitignore`.
+Avant le `git commit`, relire la liste : aucun mot de passe, fichier `.env` ni magasin de clés (`*.keystore`, `*.jks`) ne doit y figurer. Les dépendances et les fichiers générés (`node_modules/`, `dist/`, `build/`, `assets/public`) sont exclus par les `.gitignore`. Après le commit, `git status` ne doit plus rien lister.
 
-**2. Créer un dépôt vide sur GitHub** (sans README ni `.gitignore`), puis le relier :
+**2. Créer un dépôt vide sur GitHub** : [github.com/new](https://github.com/new), sans README, `.gitignore` ni licence. Le nom `nuit-a-malbrume` est une proposition ; en choisir un autre impose d'adapter la commande qui le relie :
 
 ```
-git remote add origin https://github.com/COMPTE/DEPOT.git
+git remote add origin https://github.com/MagmusOfficiel/nuit-a-malbrume.git
 ```
 
-**3. Définir la variable `SERVER_URL` avant de pousser**, pour que la première exécution l'utilise. Sur le site GitHub : **Settings → Secrets and variables → Actions → Variables → New repository variable**, nom `SERVER_URL`, valeur l'adresse du serveur (par exemple `https://mon-jeu.onrender.com`).
+**3. Définir la variable `SERVER_URL` avant de pousser**, pour que la première exécution l'utilise. Si le service Render n'existe pas encore (voir [`deploiement.md`](deploiement.md)), passer cette étape : l'APK se construit quand même et demande l'adresse sur la télé. Définir la variable plus tard, puis relancer le workflow. Sur le site GitHub : **Settings → Secrets and variables → Actions → Variables → New repository variable**, nom `SERVER_URL`, valeur l'adresse du serveur (par exemple `https://mon-jeu.onrender.com`).
 
 L'outil en ligne de commande `gh` est facultatif : tout se fait avec `git` et le site GitHub. Il n'était pas installé sur le poste de développement au 4 décembre 2026. S'il est installé et connecté (`gh auth login`) :
 

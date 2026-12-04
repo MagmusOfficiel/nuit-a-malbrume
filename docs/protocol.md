@@ -57,7 +57,7 @@ Refus :
 | `RATE_LIMITED` | Réponses trop rapprochées (une toutes les 2 s), ou plus de 40 événements en 2 s sur un même socket |
 | `INTERNAL` | Erreur inattendue du serveur (journalisée) |
 
-`BAD_REQUEST` couvre aussi : socket qui n'a ni créé ni rejoint de salle, socket remplacé par une reprise ailleurs, version de `protocol` différente de 1, serveur saturé à la création de salle. Une action de joueur envoyée par la télé reçoit `NOT_ALLOWED`.
+`BAD_REQUEST` couvre aussi : socket qui n'a ni créé ni rejoint de salle, socket remplacé par une reprise ailleurs, version de `protocol` différente de 1, serveur saturé à la création de salle (après libération, si possible, d'une salle abandonnée dont la partie n'est pas lancée). Une action de joueur envoyée par la télé reçoit `NOT_ALLOWED`.
 
 ## 2. Récapitulatif
 
@@ -145,7 +145,7 @@ Accusé :
 { "ok": true, "playerId": "p1", "token": "9b1d2c3e-4f50-4617-8293-a4b5c6d7e8f9" }
 ```
 
-Le code est accepté en minuscules. Suivi de `session:sync` (au nouveau joueur) et `room:state` (salle). Le client garde `code` et `token` dans `localStorage`.
+Un socket déjà assis dans la salle ne peut pas y prendre une seconde place (`NOT_ALLOWED`). Le code est accepté en minuscules. Suivi de `session:sync` (au nouveau joueur) et `room:state` (salle). Le client garde `code` et `token` dans `localStorage`.
 
 ### `player:resume` (C→S, téléphone)
 
