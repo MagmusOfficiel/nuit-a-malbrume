@@ -1,0 +1,18 @@
+# Blueprint Render : un seul service web, offre gratuite.
+# Le serveur Express sert l'API temps réel (Socket.IO), le client téléphone sur / et le client télé sur /tv/.
+# Documentation : docs/deploiement.md
+services:
+  - type: web
+    name: nuit-a-malbrume
+    runtime: node
+    plan: free
+    buildCommand: npm run render:build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      # PUBLIC_URL n'est pas nécessaire : Render fournit RENDER_EXTERNAL_URL, lu par le serveur.
+      # CORS_ORIGINS est optionnelle (origines supplémentaires, séparées par des virgules).
+      - key: CORS_ORIGINS
+        sync: false

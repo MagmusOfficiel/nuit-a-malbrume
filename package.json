@@ -15,7 +15,9 @@
     "start": "node packages/server/src/index.js",
     "test": "vitest run",
     "test:watch": "vitest",
-    "validate:adventures": "node adventures/scripts/validate.js"
+    "validate:adventures": "node adventures/scripts/validate.js",
+    "build": "npm run build --workspaces --if-present",
+    "render:build": "node scripts/render-build.js"
   },
   "devDependencies": {
     "ajv": "^8.20.0",

@@ -3,7 +3,7 @@
 Un seul service web sert tout le jeu :
 
 - **`/`** : le client téléphone (manette de vote, dans le navigateur) ;
-- **`/tv/`** : le client télé (affichage de l'aventure ; l'appli Android TV charge cette adresse) ;
+- **`/tv/`** : le client télé dans un navigateur (l'appli Android TV, elle, embarque ce client dans l'APK et ne contacte le serveur que pour `/health` et `/socket.io/`) ;
 - **`/socket.io/`** : le temps réel (Socket.IO, transport WebSocket avec repli en polling) ;
 - **`/health`** : contrôle de santé (JSON, code 200 quand le serveur tourne).
 
@@ -30,7 +30,8 @@ Ces commandes n'enchaînent rien avec `&&` ni `|`.
 1. Pousser le dépôt sur GitHub.
 2. Sur Render : **New → Blueprint**, puis choisir le dépôt. Render lit `render.yaml` et crée le service `nuit-a-malbrume` (plan `free`).
 3. Attendre la fin du build (les journaux affichent `[render-build] Construction terminée.`).
-4. Ouvrir l'adresse `https://<nom>.onrender.com/health` : la réponse doit être `{"status":"ok", ...}`.
+4. Ouvrir l'adresse `https://<nom>.onrender.com/health` : la réponse doit avoir le code 200 et la forme suivante (`uptimeSeconds`, `rooms` et `players` varient) :
+   `{"status":"ok","protocol":1,"uptimeSeconds":2,"adventures":1,"rooms":0,"players":0}`
 5. Ouvrir `https://<nom>.onrender.com/` sur un téléphone : la page de la manette doit s'afficher.
 
 Pour la télé, l'adresse à donner à l'appli Android TV est `https://<nom>.onrender.com` (voir [`android-tv.md`](android-tv.md)). `https://<nom>.onrender.com/tv/` affiche le même client dans un navigateur.
@@ -53,12 +54,12 @@ Aucun secret n'est nécessaire.
 ## 4. CORS et WebSocket
 
 - **CORS** : le serveur autorise, pour Socket.IO, les origines de la WebView Capacitor de l'appli Android TV (`https://localhost`, `http://localhost`, `capacitor://localhost`), l'origine de `PUBLIC_URL` / `RENDER_EXTERNAL_URL`, les origines de `CORS_ORIGINS`, et `localhost` / `127.0.0.1` en développement. Une autre origine est refusée.
-- **WebSocket** : Socket.IO commence en polling puis passe en WebSocket. Render gère les WebSocket sur ses services web : aucune configuration supplémentaire. Le serveur accepte les messages de 16 Ko au maximum.
-- **Même origine** : le téléphone et la télé chargent leur client depuis le même domaine, donc aucun appel CORS n'est nécessaire pour le navigateur.
+- **WebSocket** : Socket.IO commence en polling puis passe en WebSocket. Render gère les WebSocket sur ses services web : aucune configuration supplémentaire. Le serveur accepte les messages Socket.IO de 16 Ko au maximum (`maxHttpBufferSize` dans `server.js`).
+- **Même origine** : dans un navigateur, le téléphone (`/`) et la télé (`/tv/`) sont servis par le même domaine, donc CORS n'intervient pas. L'APK Android TV a pour origine `https://localhost` : elle dépend de la liste ci-dessus, et `/health` autorise toute origine.
 
 ## 5. Démarrage à froid (offre gratuite)
 
-Render met en veille un service gratuit après environ 15 minutes sans trafic. La **première requête** après la veille prend environ **50 secondes**, le temps de redémarrer le serveur.
+Render met en veille un service gratuit après environ 15 minutes sans trafic. La **première requête** après la veille attend le redémarrage du serveur : compter **environ 50 secondes**. C'est une estimation fondée sur l'offre gratuite de Render, non mesurée sur ce projet ; le délai réel peut être différent. L'écran de la télé attend jusqu'à 90 secondes.
 
 Conséquences pour les joueurs :
 
@@ -78,7 +79,13 @@ npm run build
 PORT=10000 npm start
 ```
 
-Puis, dans un autre terminal :
+La syntaxe `PORT=10000 npm start` vaut pour un shell POSIX (Linux, macOS, Git Bash). Puis, dans un autre terminal :
+
+```
+node scripts/check-health.js 10000
+```
+
+Ce script affiche le code et le corps de `/health`, `/` et `/tv/`, et sort en erreur si `/health` ou `/` ne répond pas 200. Vérifier ensuite :
 
 - `/health` doit répondre 200 avec `"status":"ok"` ;
 - `/` doit afficher la page de la manette ;
@@ -91,7 +98,8 @@ Les tests automatiques vérifient ces points sur un vrai serveur (`packages/serv
 | Symptôme | Cause probable | Action |
 | --- | --- | --- |
 | Build Render en échec | Dépendance ou version de Node | Vérifier `NODE_VERSION` (20) et les journaux `[render-build]`. |
-| `/health` ne répond pas au démarrage | Premier réveil (environ 50 s) | Attendre puis réessayer. |
+| `/health` ne répond pas au démarrage | Premier réveil (environ 50 s, estimation) | Attendre puis réessayer. |
+| `npm start` échoue avec `EADDRINUSE` | Un autre processus (souvent un ancien serveur) occupe le port | Arrêter ce processus ou choisir un autre `PORT`. |
 | `/tv/` renvoie 503 | Client télé non construit | Lancer `npm run build`. |
 | Téléphones bloqués à la connexion | Origine refusée par CORS | Ajouter l'origine dans `CORS_ORIGINS`. |
 | Aventure absente du catalogue | Fichier JSON invalide | Lire le message `[catalogue] Aventure ignorée` dans les journaux. |
