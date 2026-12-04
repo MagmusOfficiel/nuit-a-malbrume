@@ -727,6 +727,9 @@ function endGame(ctx, endingId) {
     endingId: ending.id,
     title: ending.title,
     tone: ending.tone ?? null,
+    // « Fin N sur T » (TV-14) : position dans le tableau endings de l'aventure.
+    number: adv.endings.indexOf(ending) + 1,
+    total: adv.endings.length,
     lines: ending.lines
       .filter((l) => evalCondition(l.condition, s))
       .map((l) => ({ speaker: l.speaker ?? null, text: l.text, mood: l.mood ?? null })),

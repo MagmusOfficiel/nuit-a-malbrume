@@ -136,6 +136,8 @@ export function summarizeAdventure(adv) {
     durationMinutes: adv.durationMinutes ? { ...adv.durationMinutes } : null,
     players: { ...adv.players },
     assignmentModes: assignmentModes(adv),
+    // Repères de la jauge (TV) : seulement les valeurs, jamais les effets des paliers.
+    menaceThresholds: (adv.menace?.thresholds || []).map((t) => t.at).filter((at) => typeof at === 'number'),
     characters: adv.characters.map((c) => ({
       id: c.id,
       name: c.name,
