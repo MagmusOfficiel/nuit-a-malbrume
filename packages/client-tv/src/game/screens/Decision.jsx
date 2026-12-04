@@ -1,6 +1,19 @@
 // TV-07 Vote, TV-07b Décision solitaire, TV-08 Révélation, TV-09 Pièce, TV-10 Roulette.
 // Aucun bouton, et aucun choix avant la clôture : la télé ne les reçoit même pas.
 import { characterById, Pip, playerById, Timer, useNow } from '../ui.jsx';
+import { Announcements } from '../overlays.jsx';
+
+/** Rappel de la situation : le lieu (titre de la scène) et le texte « context.tv ». */
+function Context({ game }) {
+  const { vote, scene } = game;
+  if (!vote.context) return null;
+  return (
+    <section key={vote.voteId} className="context" aria-label="Situation">
+      {scene?.title && <p className="context-place">{scene.title}</p>}
+      <p className="context-text">{vote.context}</p>
+    </section>
+  );
+}
 
 export function Vote({ game, paused }) {
   const { vote, room } = game;
@@ -16,9 +29,10 @@ export function Vote({ game, paused }) {
   };
 
   return (
-    <main className="screen in-game">
+    <main className={`screen in-game vote${vote.context ? ' has-context' : ''}`}>
       <Timer block={vote} paused={paused} frozenMs={game.pause?.remainingMs} />
       <p className="question">{vote.prompt}</p>
+      <Context game={game} />
       {solo ? (
         <p className="solo" style={{ '--c': solo.color }}>
           Décision de <strong>{solo.name}</strong>
@@ -35,6 +49,7 @@ export function Vote({ game, paused }) {
             <Pip key={p.id} game={game} player={p} status={statusOf(p)} />
           ))}
       </div>
+      <Announcements game={game} limit={2} />
     </main>
   );
 }
@@ -139,6 +154,7 @@ export function Reveal({ game, paused }) {
           );
         })}
       </ul>
+      <Announcements game={game} limit={1} />
     </main>
   );
 }

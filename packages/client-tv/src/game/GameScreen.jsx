@@ -4,6 +4,8 @@ import { isPreGame, shownPhase } from './reducer.js';
 import { Adventures, Characters, Lobby } from './screens/PreGame.jsx';
 import { Reveal, Vote } from './screens/Decision.jsx';
 import { Death, Ending, Narration, Puzzle } from './screens/Story.jsx';
+import { Backdrop } from './media.jsx';
+import { ItemSpotlight } from './overlays.jsx';
 
 function Phase({ game, phase, paused, joinUrl, onCloseRoom }) {
   if (phase === 'lobby') return <Lobby game={game} joinUrl={joinUrl} onCloseRoom={onCloseRoom} />;
@@ -24,8 +26,12 @@ export function GameScreen({ game, joinUrl, onCloseRoom }) {
   const inGame = !isPreGame(phase) && phase !== 'ending';
   const by = paused ? playerById(game, game.pause?.byPlayerId) : null;
 
+  const image = phase === 'ending' ? game.ending?.image : inGame ? game.scene?.image : null;
+
   return (
     <div className={`game${inGame && game.room.menace >= 70 ? ' menace-high' : ''}`}>
+      {/* Doit rester avant l'écran : game.css s'appuie sur « .backdrop ~ ». */}
+      <Backdrop path={image} />
       {inGame && <Hud game={game} />}
       <Phase game={game} phase={phase} paused={paused} joinUrl={joinUrl} onCloseRoom={onCloseRoom} />
       {inGame && game.publicSecret && (
@@ -33,6 +39,7 @@ export function GameScreen({ game, joinUrl, onCloseRoom }) {
           <Paper title="Découverte : " text={game.publicSecret.text} />
         </aside>
       )}
+      {inGame && <ItemSpotlight game={game} />}
       {paused && (
         <div className="pause" role="status">
           <h1>PAUSE</h1>

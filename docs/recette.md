@@ -126,8 +126,10 @@ Seul l'utilisateur a le matériel et les comptes nécessaires. Suivre le pas à 
 
 ## 7. Écarts connus de la télé avec `design.md`
 
-Non réalisés : décors, sons et portraits (l'aventure ne fournit aucun `media`), carton titre de 2 s entre les scènes, grand œil des paliers (TV-12b, remplacé par un fond rouge dès 70), flash rouge à 100, secousses du décor des humeurs `tendu`, option « Animations réduites », panneaux illustrés de « Comment jouer ».
+Les décors, les portraits et les images d'objets sont affichés quand le fichier existe dans `assets/images/` (aucun pour l'instant : le fond dégradé, les pastilles et une icône les remplacent). Non vérifié à l'écran.
 
-Le cahier des charges cite les décors. **Non tranché :** l'utilisateur n'a pas encore dit si les décors et les sons sont obligatoires pour cette livraison ou reportés. Ils ne sont pas dans le code.
+Non réalisés : sons, carton titre de 2 s entre les scènes, grand œil des paliers (TV-12b, remplacé par un fond rouge dès 70), flash rouge à 100, secousses du décor des humeurs `tendu`, option « Animations réduites », panneaux illustrés de « Comment jouer ».
+
+La télé ne joue pas encore les sons : les fichiers sont dans `assets/sounds/`, mais leur lecture n'est pas dans le code.
 
 « Fermer la salle » déconnecte seulement la télé (le protocole n'a pas d'événement de fermeture) : les téléphones ne sont pas prévenus.

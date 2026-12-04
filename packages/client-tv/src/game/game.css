@@ -111,7 +111,51 @@ h3 { margin: 0 0 12px; font-family: var(--mb-font-display); font-size: var(--mb-
 .puzzle .wrong { color: var(--mb-blood-300); animation: mb-shake 500ms; }
 .discovery { position: absolute; left: var(--mb-tv-safe-x); bottom: var(--mb-tv-safe-y); text-align: left; }
 
-.paper img { display: block; max-width: 100%; max-height: 200px; }
+.paper .clue-image { display: block; max-width: 100%; max-height: 160px; margin: 8px auto 0; }
+.clue-source { display: flex; align-items: center; justify-content: center; margin-top: 8px; font-weight: 700; }
+.clue-source > :first-child { margin-right: 16px; }
+.clue-source .item-art { width: 72px; height: 72px; }
+
+/* Décor plein écran, voilé pour garder le texte lisible à 3 m. */
+.backdrop { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+.backdrop img { width: 100%; height: 100%; object-fit: cover; animation: mb-fade-in var(--mb-dur-scene) both; }
+.backdrop-veil { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(rgba(7, 9, 12, 0.82), rgba(7, 9, 12, 0.62) 40%, rgba(7, 9, 12, 0.85)); }
+.menace-high .backdrop-veil { box-shadow: inset 0 0 260px 80px var(--mb-blood-900); }
+/* Avec un décor, les fonds opaques des écrans le laissent voir. */
+.backdrop ~ .ending { background: none; text-shadow: 0 2px 8px #000; }
+.backdrop ~ .death { background: rgba(42, 3, 6, 0.82); }
+
+/* Portraits : pastille et initiale, recouvertes par l'image quand elle existe. */
+.portrait { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: var(--c); color: var(--mb-night-900); font-family: var(--mb-font-ui); font-weight: 700; }
+.portrait img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.portrait-s { width: 72px; height: 72px; font-size: var(--mb-tv-text-s); }
+.portrait-m { width: 140px; height: 140px; font-size: var(--mb-tv-text-l); }
+.portrait-l { width: 300px; height: 300px; font-size: var(--mb-tv-text-xxl); border: 6px solid var(--c); }
+.line.has-portrait { display: flex; align-items: center; text-align: left; }
+.line.has-portrait .portrait { margin-right: 56px; }
+.line.has-portrait .text { max-width: 1300px; }
+
+/* Contexte du vote : écran dense, on resserre. */
+.vote.has-context .timer { font-size: var(--mb-tv-text-l); }
+.vote.has-context .question { margin-bottom: 16px; font-size: var(--mb-tv-text-l); }
+.vote.has-context .pips { margin: 8px 0; }
+.context { width: 1600px; margin-bottom: 20px; padding: 16px 32px; background: var(--mb-overlay); border-left: 8px solid var(--mb-ember-400); border-radius: var(--mb-radius-m); text-align: left; animation: mb-line-in 600ms both; }
+.context p { max-width: none; margin: 0; }
+.context-place { color: var(--mb-ember-300); font-size: var(--mb-tv-text-xs); font-weight: 700; text-transform: uppercase; }
+.context-text { font-size: var(--mb-tv-text-s); }
+
+/* Annonces d'actions personnelles */
+.announcements { display: flex; flex-direction: column; align-items: center; }
+.announcement { display: flex; align-items: center; max-width: 1600px; margin-top: 8px; padding: 8px 24px; background: var(--mb-blood-900); border: 3px solid var(--mb-blood-400); border-radius: var(--mb-radius-m); text-align: left; animation: mb-line-in 600ms both; }
+.announcement p { margin: 0 0 0 20px; font-size: var(--mb-tv-text-xs); }
+
+/* Objet montré par un joueur */
+.spotlight { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; z-index: 50; }
+.spotlight-card { display: flex; align-items: center; width: 1400px; padding: 48px; background: var(--mb-card); border: 4px solid var(--mb-ember-400); border-radius: var(--mb-radius-l); box-shadow: var(--mb-shadow-card); text-align: left; animation: mb-card-flip-in 600ms both; }
+.spotlight-card .item-art { flex-shrink: 0; width: 420px; height: 420px; margin-right: 56px; object-fit: contain; color: var(--mb-ember-300); }
+.spotlight-card h2 { margin-bottom: 24px; }
+.spotlight-by { margin-bottom: 8px; color: var(--c); font-size: var(--mb-tv-text-s); font-weight: 700; }
+.spotlight-text { margin: 0; font-size: var(--mb-tv-text-m); }
 
 /* Mort */
 .death { background: var(--mb-blood-900); }

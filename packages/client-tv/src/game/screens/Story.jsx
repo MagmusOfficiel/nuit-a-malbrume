@@ -1,5 +1,6 @@
 // TV-06 Narration, TV-11 Énigme, TV-13 Mort, TV-14 Fin.
 import { characterById, hostName, Paper, playerById, Timer } from '../ui.jsx';
+import { AssetImage, ItemImage, Portrait } from '../media.jsx';
 
 const MOODS = ['calme', 'tendu', 'peur', 'cri', 'colere', 'chuchote'];
 
@@ -10,22 +11,48 @@ export function Narration({ game }) {
   return (
     <main className={`screen in-game mood-${mood}`}>
       {line ? (
-        <div key={line.stepId} className="line">
-          {line.speaker && (
-            <p className="speaker" style={{ '--c': speaker?.color ?? 'var(--mb-fog-300)' }}>
-              {speaker?.name ?? line.speaker}
+        <div key={line.stepId} className={`line${speaker ? ' has-portrait' : ''}`}>
+          {speaker && <Portrait game={game} characterId={line.speaker} size="l" />}
+          <div>
+            {line.speaker && (
+              <p className="speaker" style={{ '--c': speaker?.color ?? 'var(--mb-fog-300)' }}>
+                {speaker?.name ?? line.speaker}
+              </p>
+            )}
+            <p className="text">{line.text}</p>
+            <p className="progress" aria-label={`Ligne ${line.index + 1} sur ${line.total}`}>
+              {Array.from({ length: line.total }, (_, i) => (i <= line.index ? '●' : '○')).join(' ')}
             </p>
-          )}
-          <p className="text">{line.text}</p>
-          <p className="progress" aria-label={`Ligne ${line.index + 1} sur ${line.total}`}>
-            {Array.from({ length: line.total }, (_, i) => (i <= line.index ? '●' : '○')).join(' ')}
-          </p>
+          </div>
         </div>
       ) : (
         <p className="question">{game.scene?.title}</p>
       )}
       <p className="hint-bar">♛ {hostName(game)} peut passer ou mettre en pause</p>
     </main>
+  );
+}
+
+/** Indice commun. v2 : « item » (apparu quand l'objet est montré) et « about » (un personnage). */
+function Clue({ game, clue }) {
+  const item = clue.item ? game.items[clue.item] : null;
+  const about = clue.about ? characterById(game, clue.about) : null;
+  return (
+    <Paper text={clue.text}>
+      <AssetImage className="clue-image" path={clue.image} />
+      {item && (
+        <span className="clue-source">
+          <ItemImage game={game} imageKey={item.image} />
+          {item.name}
+        </span>
+      )}
+      {about && (
+        <span className="clue-source">
+          <Portrait game={game} characterId={clue.about} size="s" />
+          {about.name}
+        </span>
+      )}
+    </Paper>
   );
 }
 
@@ -39,9 +66,7 @@ export function Puzzle({ game, paused }) {
       <p>{puzzle.prompt}</p>
       <div className="clues">
         {puzzle.tvClues.map((clue, i) => (
-          <Paper key={i} text={clue.text}>
-            {clue.image && <img src={clue.image} alt="" />}
-          </Paper>
+          <Clue key={i} game={game} clue={clue} />
         ))}
       </div>
       {length > 0 && (

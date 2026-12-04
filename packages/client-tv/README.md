@@ -36,6 +36,13 @@ Construction et installation de l'APK : [`docs/android-tv.md`](../../docs/androi
 | `src/game/screens/Decision.jsx` | Vote et révélation. |
 | `src/game/screens/Story.jsx` | Narration, énigme, mort, fin. |
 | `src/game/ui.jsx`, `game.css` | Composants et styles communs aux écrans de jeu. |
+| `src/game/assets.js` | Adresses des images de `assets/` (conventions de `docs/architecture.md` §18). |
+| `src/game/media.jsx` | Décor, portrait et image d'objet, chacun avec son repli. |
+| `src/game/overlays.jsx` | Objet montré par un joueur (8 s, à la file) et annonces d'actions personnelles. |
+
+## Images
+
+Le build (`vite.config.js`) relève les images présentes dans `assets/`. La télé ne demande que celles-là : une image absente ne produit ni erreur 404 dans la console, ni image cassée. **Après l'ajout d'une image, reconstruire** (ou relancer `npm run dev`). Une image illisible est aussi retirée (`onError`). Replis : fond dégradé pour un décor, pastille et initiale pour un portrait, icône pour un objet.
 
 ## Règles à respecter
 
@@ -53,7 +60,9 @@ Construction et installation de l'APK : [`docs/android-tv.md`](../../docs/androi
 | `ecrans.test.jsx` | Écrans de connexion (saisie, réveil, « Quitter ») dans un DOM simulé. |
 | `recette.test.js` | Les 7 fins, les règles et les reprises, télé et téléphones, contre le vrai serveur ; les écrans de jeu y sont rendus en HTML. |
 | `android.test.js` | Manifeste, bannière, configuration Capacitor, workflow de l'APK. |
+| `jeu-v2.test.jsx` | Repli des images, contexte de vote, objets montrés, annonces, indices v2. |
+| `jeu-v2-serveur.test.js` | Les mêmes éléments avec le vrai serveur et l'aventure v2 de référence. |
 
 ## Limites connues
 
-Pas encore de décors, de sons ni de portraits. Les autres écarts avec `docs/design.md` sont listés dans [`docs/recette.md`](../../docs/recette.md), section 7.
+La télé ne joue pas encore les sons. Aucune image n'est encore fournie dans `assets/images/`. Les autres écarts avec `docs/design.md` sont listés dans [`docs/recette.md`](../../docs/recette.md), section 7.

@@ -19,8 +19,16 @@ const emptyGame = () => ({
   ending: null,
   pause: null,
   publicSecret: null,
-  menaceDelta: null
+  menaceDelta: null,
+  announcements: [], // actions personnelles annoncées à la télé, pour le vote en cours
+  items: {}, // objets montrés, par identifiant
+  itemShows: [] // file d'affichage des objets montrés : { ...item:shown, until }
 });
+
+/** Durée d'affichage d'un objet montré. */
+export const ITEM_SHOW_MS = 8000;
+
+const knownItem = ({ itemId, name, description, image }) => ({ itemId, name, description, image });
 
 export const initialState = Object.freeze({
   room: null,
@@ -65,8 +73,26 @@ function applySync(state, sync, now) {
     death: sync.death ?? null,
     ending: sync.ending ?? null,
     pause: sync.pause ?? null,
-    publicSecret: sync.publicSecrets?.at(-1) ?? null
+    // Pas de « .at() » : absent des anciennes WebView visées par le build.
+    publicSecret: sync.publicSecrets?.[sync.publicSecrets.length - 1] ?? null,
+    announcements: sync.actionAnnouncements ?? [],
+    items: Object.fromEntries((sync.shownItems ?? []).map((i) => [i.itemId, knownItem(i)]))
   };
+}
+
+/** Un objet déjà à l'écran ou en attente n'est pas ajouté une seconde fois. */
+function applyItemShown(s, p, now) {
+  const items = { ...s.items, [p.itemId]: knownItem(p) };
+  const pending = s.itemShows.filter((e) => e.until > now);
+  if (pending.some((e) => e.itemId === p.itemId)) return { ...s, items, itemShows: pending };
+  const start = pending.length ? pending[pending.length - 1].until : now;
+  return { ...s, items, itemShows: [...pending, { ...p, until: start + ITEM_SHOW_MS }] };
+}
+
+function applyPuzzleClue(s, p) {
+  if (!samePuzzle(s, p)) return s;
+  const known = s.puzzle.tvClues.some((c) => c.text === p.clue.text && c.item === p.clue.item);
+  return known ? s : { ...s, puzzle: { ...s.puzzle, tvClues: [...s.puzzle.tvClues, p.clue] } };
 }
 
 function applyRoomState(state, room) {
@@ -100,13 +126,24 @@ const SERVER_EVENTS = {
     puzzleOutcome: null,
     wrongAnswers: [],
     death: null,
-    publicSecret: null
+    publicSecret: null,
+    announcements: []
   }),
   // Une ligne après une révélation, une énigme ou une mort remplace l'écran précédent.
   'narration:line': (s, p) => ({ ...s, line: p }),
   'secret:public': (s, p) => ({ ...s, publicSecret: { secretId: p.secretId, text: p.text } }),
   'menace:update': (s, p) => (s.room ? { ...s, room: { ...s.room, menace: p.menace }, menaceDelta: p.delta } : s),
-  'vote:open': (s, p, now) => ({ ...s, line: null, voteResult: null, vote: withDeadline(p, p.remainingMs, now) }),
+  'vote:open': (s, p, now) => ({
+    ...s,
+    line: null,
+    voteResult: null,
+    vote: withDeadline(p, p.remainingMs, now),
+    announcements: s.announcements.filter((a) => a.voteId === p.voteId)
+  }),
+  'action:announce': (s, p) =>
+    s.announcements.some((a) => a.resultId === p.resultId) ? s : { ...s, announcements: [...s.announcements, p] },
+  'item:shown': applyItemShown,
+  'puzzle:clue': applyPuzzleClue,
   'vote:progress': (s, p) =>
     sameVote(s, p) ? { ...s, vote: { ...s.vote, voters: p.voters, votedPlayerIds: p.votedPlayerIds } } : s,
   'vote:closed': (s, p) => (sameVote(s, p) ? { ...s, vote: { ...s.vote, closed: true } } : s),
@@ -126,7 +163,7 @@ const SERVER_EVENTS = {
   'puzzle:hint': (s, p) => patchPuzzle(s, p, { hintAvailable: false, hint: p.text }),
   'puzzle:closed': (s, p) => (samePuzzle(s, p) ? { ...s, puzzle: null, puzzleOutcome: p } : s),
   'death:announce': (s, p) => ({ ...s, death: p }),
-  'ending:show': (s, p) => ({ ...s, ending: p }),
+  'ending:show': (s, p) => ({ ...s, ending: p, itemShows: [] }),
   'game:paused': (s, p) => ({ ...s, pause: p }),
   'game:resumed': (s, p, now) => {
     const next = { ...s, pause: null };
