@@ -74,11 +74,15 @@ function moves(state, adventure) {
       const voters = living.filter((p) => choicesForPlayer(state, p.id).some((c) => c.id === choice.id));
       if (voters.length === 0) return [];
       // Choix commun : tous votent pareil. Choix réservé : son joueur le prend, les autres
-      // votent un choix ouvert à tous (le réservé l'emporte quand même).
-      const fallback = state.vote.choices.find((c) => !c.onlyFor)?.id;
+      // votent un choix ouvert à tous (le réservé l'emporte quand même). Un joueur à qui le
+      // choix est masqué (variante v2) vote le premier choix qu'il voit.
+      const fallback = (p) => {
+        const mine = choicesForPlayer(state, p.id);
+        return (mine.find((c) => !c.onlyFor) ?? mine[0]).id;
+      };
       const actions = living
         .filter((p) => choicesForPlayer(state, p.id).length > 0)
-        .map((p) => ({ type: 'VOTE', playerId: p.id, voteId, choiceId: voters.includes(p) ? choice.id : fallback }));
+        .map((p) => ({ type: 'VOTE', playerId: p.id, voteId, choiceId: voters.includes(p) ? choice.id : fallback(p) }));
       // Le joueur du choix réservé vote en premier, avant que le vote ne puisse se clore.
       actions.sort((a, b) => Number(b.choiceId === choice.id) - Number(a.choiceId === choice.id));
       return [actions];

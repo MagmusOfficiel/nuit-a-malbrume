@@ -109,6 +109,21 @@ export function assignMode(value) {
   return value;
 }
 
+/** Réglage du son de la télé : volume entier de 0 à 100 et/ou muet, au moins l'un des deux. */
+export function audioSettings(p) {
+  const settings = {};
+  if (p.volume !== undefined) {
+    if (!Number.isInteger(p.volume) || p.volume < 0 || p.volume > 100) throw bad('Volume invalide (entier de 0 à 100).');
+    settings.volume = p.volume;
+  }
+  if (p.muted !== undefined) {
+    if (typeof p.muted !== 'boolean') throw bad('Valeur « muted » invalide.');
+    settings.muted = p.muted;
+  }
+  if (Object.keys(settings).length === 0) throw bad('Indiquez « volume » ou « muted ».');
+  return settings;
+}
+
 export function answer(value) {
   if (typeof value !== 'string' || value.trim().length === 0 || value.length > 64) throw bad('Réponse invalide.');
   return value;

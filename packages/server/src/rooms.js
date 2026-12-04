@@ -5,7 +5,16 @@
 // Horloge, aléa, générateur de jetons et minuteurs sont injectables pour les tests.
 
 import { randomUUID } from 'node:crypto';
-import { createRoomState, applyAction, buildSync, roomStatePayload, ROOM, PRE_GAME_PHASES } from '@malbrume/engine';
+import {
+  createRoomState,
+  applyAction,
+  buildSync,
+  roomStatePayload,
+  currentSound,
+  getAdventure,
+  ROOM,
+  PRE_GAME_PHASES
+} from '@malbrume/engine';
 
 /** Noms des salons Socket.IO (docs/protocol.md §1). */
 export const channels = {
@@ -166,9 +175,28 @@ export class RoomManager {
       return { error: { code: 'INTERNAL', message: 'Erreur interne du serveur.' }, messages: [], ack: null, now };
     }
     if (result.error) return { error: result.error, messages: [], ack: null, now };
+    const messages = this.withMusicUpdate(room.state, result.state, result.messages);
     room.state = result.state;
     this.syncGameTimer(room);
-    return { error: null, messages: result.messages, ack: result.ack, now };
+    return { error: null, messages, ack: result.ack, now };
+  }
+
+  soundOf(state) {
+    return currentSound(getAdventure(this.catalog, state.adventureId), state);
+  }
+
+  /**
+   * Ajoute `sound:music` (télé seule) quand la musique ou le palier de Menace change sans
+   * qu'un `scene:state` ou un `ending:show` du même lot ne l'ait déjà annoncé.
+   */
+  withMusicUpdate(before, after, messages) {
+    const next = this.soundOf(after);
+    if (!next) return messages;
+    const announced = messages.findLast((m) => m.event === 'scene:state' || m.event === 'ending:show');
+    const known = announced ? announced.payload.sound : this.soundOf(before);
+    if (!known || (known.music === next.music && known.menaceTier === next.menaceTier)) return messages;
+    const payload = { music: next.music, menaceTier: next.menaceTier, menace: after.menace };
+    return [...messages, { to: 'tv', event: 'sound:music', payload }];
   }
 
   /** Envoie les messages du moteur sur les bons salons, enrichis de l'échéance absolue. */
