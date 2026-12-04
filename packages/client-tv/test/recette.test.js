@@ -82,6 +82,9 @@ async function startGame(characters) {
     tv,
     code,
     phones: [],
+    /** Scènes traversées et objets qui ont eu un détenteur pendant la partie. */
+    visited: new Set(),
+    found: new Set(),
     /** Tout ce que la télé a affiché : texte -> phase. */
     screens: [],
     get state() {
@@ -97,6 +100,10 @@ async function startGame(characters) {
     /** Rend la télé et tous les téléphones : aucun écran ne doit planter. */
     snapshot() {
       const text = game.tvText();
+      if (game.state.sceneId) game.visited.add(game.state.sceneId);
+      for (const [itemId, item] of Object.entries(game.state.items ?? {})) {
+        if (item.holder) game.found.add(itemId);
+      }
       game.screens.push({ phase: game.state.phase, text });
       for (const phone of game.phones) expect(game.phoneText(phone).length).toBeGreaterThan(0);
       return text;
@@ -195,6 +202,8 @@ const solved = (...ids) => Object.fromEntries(ids.map((id) => [id, 'solve']));
 const intro = { s02_soiree: 'aller_cabanon', s03b_veillee: 'legende' };
 const chaud = { s02_soiree: 'rester_au_chaud', s03b_veillee: 'musique' };
 
+// `visits` : scènes d'exploration que le chemin doit traverser.
+// `items` : objets qui doivent avoir été trouvés sur ce chemin.
 const ENDINGS = [
   {
     id: 'massacre',
@@ -203,15 +212,19 @@ const ENDINGS = [
       ...intro,
       s05_porte: 'barricader',
       s08_choix_piste: 'grenier',
+      s11_dehors: 'remise',
       s14_guet: 'tours_de_garde',
       s16_blessure: 'garrot',
       s17_plan: 'piege',
       s27_appat: 'casseroles',
       s29_cave: 'pelle',
       s28_corps_a_corps: 'etage',
+      s22b_heures: 'garder_lampe',
       s23_escalier: 'fenetre'
     },
-    puzzles: solved('s07_compteur', 's10_radio', 's26_trappe')
+    puzzles: solved('s07_compteur', 's10_radio', 's11b_barques', 's26_trappe'),
+    visits: ['s09_grenier', 's11_dehors', 's11a_remise'],
+    items: ['carnet_anselme', 'corde']
   },
   {
     id: 'dernier-temoin',
@@ -220,11 +233,15 @@ const ENDINGS = [
       ...intro,
       s05_porte: 'ouvrir',
       s08_choix_piste: 'garage',
-      s14_guet: 'dormir',
+      s11_dehors: 'lisiere',
+      s14_guet: 'tours_de_garde',
       s17_plan: 'foret',
+      s18c_sentier: 'balise',
       s19_ravin: 'sentier'
     },
-    puzzles: { s07_compteur: 'timeout', s13_cles: 'timeout' }
+    puzzles: { s07_compteur: 'timeout', s13_cles: 'timeout', s11d_cache: 'timeout' },
+    visits: ['s12_garage', 's11_dehors', 's11c_lisiere'],
+    items: ['carte_routiere']
   },
   {
     id: 'visage-sous-le-masque',
@@ -233,6 +250,7 @@ const ENDINGS = [
       ...intro,
       s05_porte: 'barricader',
       s08_choix_piste: 'grenier',
+      s11_dehors: 'lisiere',
       s14_guet: 'tours_de_garde',
       s16_blessure: 'recoudre',
       s17_plan: 'piege',
@@ -240,7 +258,9 @@ const ENDINGS = [
       s29_cave: 'refermer',
       s30_masque: 'parler'
     },
-    puzzles: solved('s07_compteur', 's10_radio', 's26_trappe')
+    puzzles: solved('s07_compteur', 's10_radio', 's11d_cache', 's26_trappe'),
+    visits: ['s09_grenier', 's11_dehors', 's11c_lisiere'],
+    items: ['carnet_anselme', 'pistolet_fusee']
   },
   {
     id: 'route-de-brume',
@@ -249,12 +269,16 @@ const ENDINGS = [
       ...chaud,
       s05_porte: 'se_taire',
       s08_choix_piste: 'garage',
+      s11_dehors: 'lisiere',
       s14_guet: 'dormir',
       s16_blessure: 'garrot',
       s17_plan: 'voiture',
-      s20_voiture: 'foncer'
+      s20_voiture: 'foncer',
+      s20d_barriere: 'defoncer'
     },
-    puzzles: solved('s07_compteur', 's13_cles')
+    puzzles: solved('s07_compteur', 's13_cles', 's11d_cache'),
+    visits: ['s12_garage', 's11_dehors', 's11c_lisiere'],
+    items: ['carte_routiere', 'pistolet_fusee']
   },
   {
     id: 'aube-ensemble',
@@ -263,12 +287,16 @@ const ENDINGS = [
       ...intro,
       s05_porte: 'barricader',
       s08_choix_piste: 'grenier',
+      s11_dehors: 'remise',
       s14_guet: 'tours_de_garde',
       s16_blessure: 'recoudre',
       s17_plan: 'tenir',
+      s22b_heures: 'eteindre',
       s23_escalier: 'retenir'
     },
-    puzzles: solved('s07_compteur', 's10_radio')
+    puzzles: solved('s07_compteur', 's10_radio', 's11b_barques'),
+    visits: ['s09_grenier', 's11_dehors', 's11a_remise'],
+    items: ['carnet_anselme', 'corde']
   },
   {
     id: 'veilleur-pris',
@@ -277,13 +305,16 @@ const ENDINGS = [
       ...chaud,
       s05_porte: 'ouvrir',
       s08_choix_piste: 'garage',
+      s11_dehors: 'remise',
       s14_guet: 'tours_de_garde',
       s17_plan: 'piege',
       s27_appat: 'appeler_oncle',
       s29_cave: 'refermer',
       s30_masque: 'garder'
     },
-    puzzles: solved('s07_compteur', 's13_cles', 's26_trappe')
+    puzzles: solved('s07_compteur', 's13_cles', 's11b_barques', 's26_trappe'),
+    visits: ['s12_garage', 's11_dehors', 's11a_remise'],
+    items: ['carte_routiere', 'corde']
   },
   {
     id: 'aube-grise',
@@ -292,16 +323,28 @@ const ENDINGS = [
       ...intro,
       s05_porte: 'se_taire',
       s08_choix_piste: 'grenier',
+      s11_dehors: 'remise',
       s14_guet: 'tours_de_garde',
       s16_blessure: 'recoudre',
       s17_plan: 'foret',
+      s18c_sentier: 'balise',
       s19_ravin: 'sentier'
     },
-    puzzles: { s07_compteur: 'solve', s10_radio: 'timeout' }
+    puzzles: { s07_compteur: 'solve', s10_radio: 'timeout', s11b_barques: 'solve' },
+    visits: ['s09_grenier', 's11_dehors', 's11a_remise'],
+    items: ['carnet_anselme', 'corde']
   }
 ];
 
 describe('recette : les 7 fins avec la télé et les téléphones', () => {
+  it('les plans couvrent les 7 fins et toutes les scènes d’exploration', () => {
+    expect(ENDINGS.map((p) => p.id).sort()).toEqual(ADVENTURE.endings.map((e) => e.id).sort());
+    const visits = new Set(ENDINGS.flatMap((p) => p.visits));
+    for (const id of ['s12_garage', 's09_grenier', 's11_dehors', 's11a_remise', 's11c_lisiere']) {
+      expect(visits, id).toContain(id);
+    }
+  });
+
   it.each(ENDINGS)(
     'atteint la fin « $id »',
     async (plan) => {
@@ -309,6 +352,8 @@ describe('recette : les 7 fins avec la télé et les téléphones', () => {
       const stats = await play(game, plan);
       const ending = ADVENTURE.endings.find((e) => e.id === plan.id);
       expect(game.state.endingId).toBe(plan.id);
+      for (const sceneId of plan.visits) expect(game.visited, sceneId).toContain(sceneId);
+      for (const itemId of plan.items) expect(game.found, itemId).toContain(itemId);
       const tvText = game.snapshot();
       expect(tvText).toContain(ending.title);
       expect(tvText).toContain('peut relancer');

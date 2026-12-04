@@ -22,12 +22,14 @@ const PLAN_SIX = {
     s03b_veillee: 'legende',
     s05_porte: 'barricader',
     s08_choix_piste: 'grenier',
+    s11_dehors: 'remise',
     s14_guet: 'tours_de_garde',
     s16_blessure: 'recoudre',
     s17_plan: 'tenir',
+    s22b_heures: 'eteindre',
     s23_escalier: 'retenir'
   },
-  scenes: ['s07_compteur', 's10_radio']
+  scenes: ['s07_compteur', 's10_radio', 's11b_barques']
 };
 
 // Fuite en 4x4 jusqu'à « La route de brume » (2 joueurs : Nora et Théo).
@@ -37,12 +39,14 @@ const PLAN_TWO = {
     s03b_veillee: 'musique',
     s05_porte: 'se_taire',
     s08_choix_piste: 'garage',
+    s11_dehors: 'lisiere',
     s14_guet: 'dormir',
     s16_blessure: 'garrot',
     s17_plan: 'voiture',
-    s20_voiture: 'foncer'
+    s20_voiture: 'foncer',
+    s20d_barriere: 'defoncer'
   },
-  scenes: ['s07_compteur', 's13_cles']
+  scenes: ['s07_compteur', 's13_cles', 's11d_cache']
 };
 
 let t;
@@ -202,6 +206,8 @@ function privateTexts(phone) {
 
 const sceneSecret = (sceneId, to) => ADVENTURE.scenes[sceneId].onEnter.find((e) => e.secret?.to === to).secret.text;
 const clue = (sceneId, characterId) => ADVENTURE.scenes[sceneId].puzzle.privateClues.find((c) => c.for === characterId).text;
+/** Indice lié à un objet : il va au joueur qui détient cet objet. */
+const heldClue = (sceneId, itemId) => ADVENTURE.scenes[sceneId].puzzle.privateClues.find((c) => c.holderOf === itemId).text;
 
 /** Aucune donnée interne de l'aventure ni jeton d'autrui ne doit sortir du serveur. */
 function auditClients(game) {
@@ -523,9 +529,12 @@ describe('Malbrume en réseau : parties complètes', () => {
       's07_compteur',
       's08_choix_piste',
       's10_radio',
+      's11_dehors',
+      's11b_barques',
       's14_guet',
       's16_blessure',
       's17_plan',
+      's22b_heures',
       's23_escalier'
     ]);
     for (const client of [game.tv, ...game.phones]) {
@@ -536,12 +545,12 @@ describe('Malbrume en réseau : parties complètes', () => {
 
     // Chaque secret ou indice est arrivé au téléphone de son personnage, et à lui seul.
     const expected = {
-      camille: [clue('s07_compteur', 'camille'), clue('s10_radio', 'camille')],
+      camille: [clue('s07_compteur', 'camille'), heldClue('s10_radio', 'carnet_anselme'), clue('s11b_barques', 'camille')],
       malo: [clue('s07_compteur', 'malo')],
       jade: [clue('s07_compteur', 'jade')],
       sacha: [sceneSecret('s01_arrivee', 'sacha')],
-      nora: [sceneSecret('s05_porte', 'nora'), clue('s10_radio', 'nora')],
-      theo: [sceneSecret('s01_arrivee', 'theo'), clue('s10_radio', 'theo')]
+      nora: [sceneSecret('s05_porte', 'nora'), clue('s10_radio', 'nora'), clue('s11b_barques', 'nora')],
+      theo: [sceneSecret('s01_arrivee', 'theo'), clue('s10_radio', 'theo'), clue('s11b_barques', 'theo')]
     };
     for (const [characterId, texts] of Object.entries(expected)) {
       expect(privateTexts(game.phoneOf(characterId)).sort(), characterId).toEqual([...texts].sort());
@@ -570,10 +579,13 @@ describe('Malbrume en réseau : parties complètes', () => {
       's07_compteur',
       's08_choix_piste',
       's13_cles',
+      's11_dehors',
+      's11d_cache',
       's14_guet',
       's16_blessure',
       's17_plan',
-      's20_voiture'
+      's20_voiture',
+      's20d_barriere'
     ]);
     for (const client of [game.tv, ...game.phones]) {
       expect(last(client, 'ending:show').endingId).toBe('route-de-brume');
@@ -583,20 +595,26 @@ describe('Malbrume en réseau : parties complètes', () => {
 
     // Personnages non joués : repli sur un seul joueur au hasard, ou secret perdu (« none »).
     const [nora, theo] = game.phones;
-    expect(privateTexts(theo)).toEqual([sceneSecret('s01_arrivee', 'theo')]);
+    expect(privateTexts(theo).sort()).toEqual(
+      [sceneSecret('s01_arrivee', 'theo'), clue('s11d_cache', 'theo')].sort()
+    );
     expect(privateTexts(nora).sort()).toEqual(
       [
         sceneSecret('s05_porte', 'nora'),
         clue('s07_compteur', 'malo'),
         clue('s07_compteur', 'jade'),
         clue('s13_cles', 'sacha'),
-        clue('s13_cles', 'malo')
+        heldClue('s13_cles', 'carte_routiere'),
+        clue('s11d_cache', 'nora'),
+        heldClue('s11d_cache', 'photo_anselme')
       ].sort()
     );
     for (const client of [game.tv, ...game.phones]) {
       expect(dump(client)).not.toContain(inJson(sceneSecret('s01_arrivee', 'sacha')));
-      expect(dump(client)).not.toContain(inJson(clue('s07_compteur', 'camille')));
     }
+    // Repli « tv » (Camille non jouée) : l'indice devient public, aucun téléphone ne le reçoit en privé.
+    expect(dump(game.tv)).toContain(inJson(clue('s07_compteur', 'camille')));
+    for (const phone of game.phones) expect(privateTexts(phone)).not.toContain(clue('s07_compteur', 'camille'));
     auditClients(game);
   });
 });
