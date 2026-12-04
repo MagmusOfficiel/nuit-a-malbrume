@@ -1,0 +1,146 @@
+// État de la télé : réducteur pur, alimenté par les événements du serveur (docs/protocol.md).
+// La télé n'a aucune commande de jeu : elle met en scène ce que le serveur a décidé.
+// Elle ne mémorise ni choix de vote avant la clôture, ni secret, ni indice privé.
+
+const PRE_GAME = ['lobby', 'adventureSelect', 'characterAssign'];
+
+export const isPreGame = (phase) => PRE_GAME.includes(phase);
+
+/** Données propres à une partie, remises à zéro au retour dans le salon. */
+const emptyGame = () => ({
+  scene: null,
+  line: null,
+  vote: null,
+  voteResult: null,
+  puzzle: null,
+  puzzleOutcome: null,
+  wrongAnswers: [],
+  death: null,
+  ending: null,
+  pause: null,
+  publicSecret: null,
+  menaceDelta: null
+});
+
+export const initialState = Object.freeze({
+  room: null,
+  adventureList: null,
+  adventure: null,
+  characters: null,
+  ...emptyGame()
+});
+
+/** Phase à représenter : en pause, la phase gelée reste à l'écran sous le calque. */
+export function shownPhase(state) {
+  if (!state.room) return null;
+  return state.room.phase === 'paused' ? state.room.resumePhase : state.room.phase;
+}
+
+function withDeadline(block, remainingMs, now) {
+  if (!block) return null;
+  return { ...block, remainingMs, localDeadline: now + remainingMs };
+}
+
+/** Instantané complet (session:sync) : on reconstruit l'écran courant. */
+function applySync(state, sync, now) {
+  let voteResult = null;
+  if (sync.voteResult) {
+    const left =
+      typeof sync.deadline === 'number' && typeof sync.serverTime === 'number'
+        ? Math.max(0, sync.deadline - sync.serverTime)
+        : sync.voteResult.durationMs;
+    voteResult = { ...sync.voteResult, receivedAt: now - Math.max(0, sync.voteResult.durationMs - left) };
+  }
+  return {
+    ...initialState,
+    room: sync.room,
+    adventureList: sync.adventureList?.adventures ?? null,
+    adventure: sync.adventure ?? null,
+    characters: sync.characters ?? null,
+    scene: sync.scene ?? null,
+    line: sync.line ?? null,
+    vote: withDeadline(sync.vote, sync.vote?.remainingMs, now),
+    voteResult,
+    puzzle: withDeadline(sync.puzzle, sync.puzzle?.remainingMs, now),
+    death: sync.death ?? null,
+    ending: sync.ending ?? null,
+    pause: sync.pause ?? null,
+    publicSecret: sync.publicSecrets?.at(-1) ?? null
+  };
+}
+
+function applyRoomState(state, room) {
+  let next = { ...state, room };
+  if (isPreGame(room.phase)) {
+    next = { ...next, ...emptyGame() };
+    if (room.phase !== 'characterAssign') next = { ...next, characters: null, adventure: null };
+  }
+  if (room.phase !== 'paused') next = { ...next, pause: null };
+  return next;
+}
+
+const sameVote = (s, p) => s.vote && s.vote.voteId === p.voteId;
+const samePuzzle = (s, p) => s.puzzle && s.puzzle.puzzleId === p.puzzleId;
+const patchPuzzle = (s, p, patch) => (samePuzzle(s, p) ? { ...s, puzzle: { ...s.puzzle, ...patch } } : s);
+
+/** Un gestionnaire par événement reçu du serveur : (state, payload, now) => state. */
+const SERVER_EVENTS = {
+  'session:sync': applySync,
+  'room:state': applyRoomState,
+  'adventure:list': (s, p) => ({ ...s, adventureList: p.adventures }),
+  'adventure:selected': (s, p) => ({ ...s, adventure: p.adventure }),
+  'character:state': (s, p) => ({ ...s, characters: p }),
+  'scene:state': (s, p) => ({
+    ...s,
+    scene: p,
+    line: null,
+    vote: null,
+    voteResult: null,
+    puzzle: null,
+    puzzleOutcome: null,
+    wrongAnswers: [],
+    death: null,
+    publicSecret: null
+  }),
+  // Une ligne après une révélation, une énigme ou une mort remplace l'écran précédent.
+  'narration:line': (s, p) => ({ ...s, line: p }),
+  'secret:public': (s, p) => ({ ...s, publicSecret: { secretId: p.secretId, text: p.text } }),
+  'menace:update': (s, p) => (s.room ? { ...s, room: { ...s.room, menace: p.menace }, menaceDelta: p.delta } : s),
+  'vote:open': (s, p, now) => ({ ...s, line: null, voteResult: null, vote: withDeadline(p, p.remainingMs, now) }),
+  'vote:progress': (s, p) =>
+    sameVote(s, p) ? { ...s, vote: { ...s.vote, voters: p.voters, votedPlayerIds: p.votedPlayerIds } } : s,
+  'vote:closed': (s, p) => (sameVote(s, p) ? { ...s, vote: { ...s.vote, closed: true } } : s),
+  'vote:result': (s, p, now) => ({ ...s, voteResult: { ...p, receivedAt: now } }),
+  'puzzle:open': (s, p, now) => ({
+    ...s,
+    line: null,
+    wrongAnswers: [],
+    puzzleOutcome: null,
+    puzzle: withDeadline(p, p.remainingMs, now)
+  }),
+  'puzzle:wrong': (s, p) =>
+    samePuzzle(s, p)
+      ? { ...s, puzzle: { ...s.puzzle, errors: p.errors }, wrongAnswers: [...s.wrongAnswers, p] }
+      : s,
+  'puzzle:hintAvailable': (s, p) => patchPuzzle(s, p, { hintAvailable: true, hintCost: p.menaceCost }),
+  'puzzle:hint': (s, p) => patchPuzzle(s, p, { hintAvailable: false, hint: p.text }),
+  'puzzle:closed': (s, p) => (samePuzzle(s, p) ? { ...s, puzzle: null, puzzleOutcome: p } : s),
+  'death:announce': (s, p) => ({ ...s, death: p }),
+  'ending:show': (s, p) => ({ ...s, ending: p }),
+  'game:paused': (s, p) => ({ ...s, pause: p }),
+  'game:resumed': (s, p, now) => {
+    const next = { ...s, pause: null };
+    if (p.phase === 'vote' && s.vote) next.vote = withDeadline(s.vote, p.remainingMs, now);
+    if (p.phase === 'puzzle' && s.puzzle) next.puzzle = withDeadline(s.puzzle, p.remainingMs, now);
+    if (p.phase === 'reveal' && s.voteResult) next.voteResult = { ...s.voteResult, receivedAt: now };
+    return next;
+  }
+};
+
+export const SERVER_EVENT_NAMES = Object.freeze(Object.keys(SERVER_EVENTS));
+
+export function reducer(state, action) {
+  if (action.type === 'reset') return initialState;
+  const handler = action.type === 'server' ? SERVER_EVENTS[action.event] : null;
+  return handler ? handler(state, action.payload, action.now) : state;
+}

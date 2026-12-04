@@ -2,7 +2,7 @@
 
 L'APK embarque le build de `packages/client-tv` (React + Vite) dans une WebView Capacitor 6. Tout est gratuit : aucun SDK payant, aucun service Google (ni Play Services, ni Firebase, ni Chromecast).
 
-> **État actuel :** l'APK contient la connexion au serveur (saisie de l'adresse, réveil, navigation à la télécommande). Les écrans de jeu de la télé (salle, QR, narration, votes…) ne sont **pas** encore dans le dépôt. Après la connexion, l'appli affiche « Serveur connecté ». Les écrans de jeu se branchent dans `packages/client-tv/src/GameRoot.jsx`.
+> **État actuel :** l'APK contient la connexion au serveur et les écrans de jeu (`packages/client-tv/src/game/`). Il n'a pas encore été essayé sur un appareil : voir [`recette.md`](recette.md).
 
 ## 1. Contenu
 

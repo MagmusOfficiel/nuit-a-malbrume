@@ -1,0 +1,134 @@
+/* Écrans de jeu TV, canevas 1920 × 1080. Jamais de texte sous 28 px. */
+
+.game { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; }
+.game.menace-high { background: radial-gradient(ellipse at center, transparent 40%, var(--mb-blood-900) 100%); }
+.screen.in-game { padding-top: 190px; }
+.muted { color: var(--mb-text-2); font-size: var(--mb-tv-text-s); }
+.small { font-size: var(--mb-tv-text-xs); margin-bottom: 12px; }
+.warning { color: var(--mb-ember-300); font-size: var(--mb-tv-text-xs); }
+.logo { font-size: var(--mb-tv-text-xxl); animation: mb-flicker 6s infinite; }
+h3 { margin: 0 0 12px; font-family: var(--mb-font-display); font-size: var(--mb-tv-text-m); }
+
+/* HUD et Menace */
+.hud {
+  position: absolute; top: var(--mb-tv-safe-y); left: var(--mb-tv-safe-x); right: var(--mb-tv-safe-x);
+  display: flex; justify-content: space-between; align-items: flex-start; z-index: var(--mb-z-hud);
+}
+.chapter { font-size: var(--mb-tv-text-xs); text-transform: uppercase; color: var(--mb-text-2); }
+.scene-title { font-family: var(--mb-font-display); font-size: var(--mb-tv-text-m); }
+.menace { display: flex; align-items: center; font-size: var(--mb-tv-text-xs); color: var(--mb-menace-calme); }
+.menace > span { margin-left: 20px; }
+.menace .track { position: relative; width: 420px; height: 24px; background: var(--mb-menace-track); border-radius: var(--mb-radius-pill); overflow: hidden; }
+.menace .fill { position: absolute; top: 0; bottom: 0; left: 0; background: currentColor; transition: width var(--mb-dur-slow); }
+.menace .mark { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--mb-night-900); }
+.menace .value { font-family: var(--mb-font-code); min-width: 64px; }
+.menace.is-tendu { color: var(--mb-menace-tendu); }
+.menace.is-proche, .menace.is-frappe { color: var(--mb-blood-300); }
+.menace.is-proche .value, .menace.is-frappe .value { animation: mb-heartbeat 1.2s infinite; }
+.menace .delta.up { color: var(--mb-blood-300); animation: mb-line-in 600ms; }
+.menace .delta.down { color: var(--mb-moss-300); animation: mb-line-in 600ms; }
+
+/* Salle */
+.join { display: flex; align-items: center; margin-bottom: 32px; }
+.join .qr { width: 360px; height: 360px; margin-right: 64px; background: #fff; border-radius: var(--mb-radius-m); overflow: hidden; }
+.join .qr img { width: 100%; height: 100%; }
+.address { margin: 0; color: var(--mb-text-2); }
+.code { margin: 0; font-family: var(--mb-font-display); font-size: var(--mb-tv-text-code); line-height: 1.1; color: var(--mb-ember-300); letter-spacing: var(--mb-tracking-display); }
+
+/* Pastilles */
+.pips { display: flex; justify-content: center; margin: 24px 0; }
+.pip { display: flex; flex-direction: column; align-items: center; width: 240px; font-size: var(--mb-tv-text-xs); }
+.pip .disc { display: flex; align-items: center; justify-content: center; width: 100px; height: 100px; border-radius: 50%; background: var(--c); color: var(--mb-night-900); font-weight: 700; font-size: var(--mb-tv-text-m); }
+.pip .status { color: var(--mb-text-2); }
+.pip.has-voted .disc { box-shadow: 0 0 0 8px var(--mb-moss-400); animation: mb-voted-pop 400ms; }
+.pip.has-voted .status { color: var(--mb-moss-300); }
+.pip.is-offline, .pip.is-dead { opacity: 0.45; }
+.pip.is-dead .who { text-decoration: line-through; }
+.pip.is-free .disc { background: none; border: 3px dashed var(--mb-border); }
+
+/* Cartes */
+.cards { display: flex; flex-wrap: wrap; justify-content: center; max-width: 1728px; }
+.card { width: 520px; margin: 12px; padding: 24px; background: var(--mb-card); border: 3px solid var(--mb-border); border-radius: var(--mb-radius-l); font-size: var(--mb-tv-text-xs); }
+.card p { margin-bottom: 8px; }
+.card.is-disabled { opacity: 0.4; }
+.card.character { width: 260px; border-style: dashed; border-color: var(--c); }
+.card.character h3 { color: var(--c); }
+.card.character.is-taken { border-style: solid; }
+.card.is-dead { opacity: 0.5; }
+.card.is-dead h3 { text-decoration: line-through; }
+
+/* Narration */
+.line { animation: mb-line-in 600ms both; }
+.speaker { margin: 0; color: var(--c); font-weight: 700; text-transform: uppercase; }
+.text, .question { font-family: var(--mb-font-narrative); font-size: var(--mb-tv-text-l); line-height: var(--mb-leading-narrative); max-width: 1500px; }
+.question { font-size: var(--mb-tv-text-xl); }
+.progress { color: var(--mb-text-3); font-size: var(--mb-tv-text-xs); }
+.hint-bar { position: absolute; right: var(--mb-tv-safe-x); bottom: var(--mb-tv-safe-y); margin: 0; font-size: var(--mb-tv-text-xs); color: var(--mb-text-2); }
+.mood-peur { background: rgba(0, 0, 0, 0.45); }
+.mood-cri .text { color: var(--mb-blood-300); font-weight: 600; animation: mb-shake 500ms; }
+.mood-colere .text { color: var(--mb-ember-400); font-weight: 600; }
+.mood-chuchote .text { font-size: 44px; color: var(--mb-text-2); letter-spacing: 0.04em; }
+
+/* Minuteur */
+.timer { font-family: var(--mb-font-code); font-size: var(--mb-tv-text-xl); color: var(--mb-frost-400); }
+.timer.is-urgent { color: var(--mb-blood-300); animation: mb-heartbeat 1.2s infinite; }
+.solo strong { color: var(--c); }
+
+/* Révélation */
+.tally { width: 1500px; margin: 0; padding: 0; list-style: none; }
+.tally li { display: flex; align-items: center; margin: 8px 0; padding: 10px 24px; border: 3px solid transparent; border-radius: var(--mb-radius-m); font-size: var(--mb-tv-text-xs); text-align: left; }
+.tally .label { width: 620px; }
+.tally .bar-track { width: 420px; height: 32px; margin: 0 24px; background: var(--mb-menace-track); }
+.tally .bar { display: block; height: 100%; width: var(--mb-bar-to); background: var(--mb-frost-400); animation: mb-bar-grow 1.2s var(--mb-ease-out); }
+.tally .count { width: 48px; font-family: var(--mb-font-code); }
+.tally .mini span { margin-right: 12px; color: var(--c); }
+.tally .is-winner { border-color: var(--mb-ember-400); color: var(--mb-ember-300); }
+.tally .is-winner .bar { background: var(--mb-ember-400); }
+.tally .is-loser { opacity: 0.55; }
+
+/* Tirage au sort */
+.tiebreak { display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.legend { list-style: none; max-width: 800px; text-align: left; font-size: var(--mb-tv-text-xs); }
+.coin { position: relative; width: 220px; height: 220px; transform-style: preserve-3d; transform: rotateY(var(--mb-coin-end)); }
+.coin.is-flipping { animation: mb-coin-flip 3s var(--mb-ease-out) both; }
+.coin .face { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--mb-ember-400); color: var(--mb-night-900); font-size: 110px; font-weight: 700; backface-visibility: hidden; }
+.coin .tails { background: var(--mb-fog-300); transform: rotateY(180deg); }
+.roulette { position: relative; text-align: center; }
+.roulette .needle { display: block; color: var(--mb-ember-400); font-size: var(--mb-tv-text-m); line-height: 1; }
+.wheel { position: relative; width: 280px; height: 280px; border: 6px solid var(--mb-ember-400); border-radius: 50%; transform: rotate(var(--mb-roulette-end)); }
+.wheel.is-spinning { animation: mb-roulette-spin 3.5s var(--mb-ease-out) both; }
+.wheel .sector { position: absolute; top: 0; right: 0; bottom: 0; left: 0; padding-top: 20px; font-size: var(--mb-tv-text-m); }
+
+/* Énigme : beaucoup de contenu, on resserre. */
+.puzzle h2 { margin-bottom: 8px; font-size: var(--mb-tv-text-m); }
+.puzzle p { margin-bottom: 10px; font-size: var(--mb-tv-text-s); }
+.puzzle .timer { font-size: var(--mb-tv-text-l); }
+.puzzle .small, .puzzle .warning { font-size: var(--mb-tv-text-xs); }
+.clues { display: flex; flex-wrap: wrap; justify-content: center; }
+.paper { max-width: 560px; margin: 8px; padding: 18px 24px; background: var(--mb-paper-100); color: var(--mb-ink-900); font-family: var(--mb-font-paper); font-size: var(--mb-tv-text-xs); border-radius: var(--mb-radius-s); box-shadow: var(--mb-shadow-card); animation: mb-card-flip-in 600ms; }
+.cells { display: flex; margin: 12px 0; }
+.cell { width: 80px; height: 96px; margin: 0 10px; border: 3px solid var(--mb-border); border-radius: var(--mb-radius-m); }
+.puzzle .wrong { color: var(--mb-blood-300); animation: mb-shake 500ms; }
+.discovery { position: absolute; left: var(--mb-tv-safe-x); bottom: var(--mb-tv-safe-y); text-align: left; }
+
+.paper img { display: block; max-width: 100%; max-height: 200px; }
+
+/* Mort */
+.death { background: var(--mb-blood-900); }
+.dead-name { margin: 0; font-family: var(--mb-font-display); font-size: var(--mb-tv-text-xxl); text-decoration: line-through; color: var(--mb-blood-300); }
+.blood-flash { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: var(--mb-blood-500); opacity: 0; pointer-events: none; animation: mb-blood-flash 1.2s; }
+
+/* Fin */
+.ending h1 { margin-bottom: 16px; font-size: var(--mb-tv-text-xl); }
+.ending p { margin-bottom: 10px; }
+.ending-lines { font-family: var(--mb-font-narrative); font-size: var(--mb-tv-text-s); max-width: 1500px; }
+.ending .badge { color: var(--mb-ember-300); font-size: var(--mb-tv-text-xs); text-transform: uppercase; }
+.tone-victoire { background: linear-gradient(#3b4f66, var(--mb-night-900)); }
+.tone-amere { background: linear-gradient(#2c3136, var(--mb-night-900)); }
+.tone-mystere { background: linear-gradient(#1a1024, #000); }
+.tone-tragique { background: radial-gradient(ellipse at center, #000 45%, var(--mb-blood-900)); }
+
+/* Pause et connexion */
+.pause { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--mb-overlay); font-size: var(--mb-tv-text-m); z-index: var(--mb-z-overlay); }
+.pause h1 { font-size: var(--mb-tv-text-xxl); }
+.toast { position: absolute; left: 50%; bottom: var(--mb-tv-safe-y); transform: translateX(-50%); padding: 16px 40px; background: var(--mb-ember-400); color: var(--mb-night-900); font-size: var(--mb-tv-text-s); border-radius: var(--mb-radius-pill); z-index: var(--mb-z-toast); white-space: nowrap; }

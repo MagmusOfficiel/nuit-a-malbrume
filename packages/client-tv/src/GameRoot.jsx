@@ -1,22 +1,105 @@
-// Point d'entrée des écrans de jeu (TV-01 puis TV-03 à TV-16 de docs/design.md).
-// Ils ne sont pas encore dans le dépôt : ce composant l'indique clairement au joueur.
-// `serverUrl` est l'origine à passer à Socket.IO ; le serveur est déjà réveillé ici.
+// Point d'entrée des écrans de jeu (docs/design.md §5) : accueil, puis salle et partie.
+// `serverUrl` est l'origine passée à Socket.IO ; le serveur est déjà réveillé ici.
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { io } from 'socket.io-client';
+import { createTvController } from './game/controller.js';
+import { GameScreen } from './game/GameScreen.jsx';
 
-export function GameRoot({ serverUrl, native, onChangeUrl, onQuit }) {
+function Help({ onBack }) {
   return (
     <main className="screen">
-      <h1>Nuit à Malbrume</h1>
-      <p role="status">Serveur connecté.</p>
-      <p>Les écrans de jeu de la télé ne sont pas encore inclus dans cette version.</p>
-      <p className="url">{serverUrl}</p>
-      {native && (
-        <div className="actions">
-          <button type="button" className="mb-focusable primary" data-autofocus onClick={onChangeUrl}>
-            Changer l'adresse
-          </button>
-          <button type="button" className="mb-focusable" onClick={onQuit}>Quitter</button>
-        </div>
-      )}
+      <h2>Comment jouer</h2>
+      <p>Votez sur votre téléphone : la majorité l'emporte.</p>
+      <p>Les énigmes se résolvent ensemble : lisez vos indices à voix haute.</p>
+      <p>La Menace monte à chaque erreur.</p>
+      <p>Tout le monde n'en reviendra pas.</p>
+      <div className="actions">
+        <button type="button" className="mb-focusable primary" data-autofocus autoFocus onClick={onBack}>
+          Retour
+        </button>
+      </div>
     </main>
   );
+}
+
+function Home({ notice, native, onCreate, onHelp, onChangeUrl, onQuit }) {
+  return (
+    <main className="screen">
+      <h1 className="logo">Nuit à Malbrume</h1>
+      <p>Une nuit au chalet. Quelqu'un attend dehors. 2 à 6 joueurs.</p>
+      {notice && (
+        <p className="error" role="alert">
+          {notice}
+        </p>
+      )}
+      <div className="actions">
+        <button type="button" className="mb-focusable primary" data-autofocus autoFocus onClick={onCreate}>
+          Créer une salle
+        </button>
+        <button type="button" className="mb-focusable" onClick={onHelp}>
+          Comment jouer
+        </button>
+        {native && (
+          <button type="button" className="mb-focusable" onClick={onChangeUrl}>
+            Changer l'adresse
+          </button>
+        )}
+        {native && (
+          <button type="button" className="mb-focusable" onClick={onQuit}>
+            Quitter
+          </button>
+        )}
+      </div>
+      <p role="status" className="url">
+        Serveur connecté.
+      </p>
+    </main>
+  );
+}
+
+function Game({ controller, ...props }) {
+  const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot);
+  const [help, setHelp] = useState(false);
+
+  if (snapshot.screen === 'home') {
+    if (help) return <Help onBack={() => setHelp(false)} />;
+    return <Home {...props} notice={snapshot.notice} onCreate={controller.createRoom} onHelp={() => setHelp(true)} />;
+  }
+  if (snapshot.screen === 'replaced') {
+    return (
+      <main className="screen">
+        <p>Cette salle est affichée sur un autre écran.</p>
+        <div className="actions">
+          <button type="button" className="mb-focusable primary" data-autofocus autoFocus onClick={controller.takeBack}>
+            Reprendre ici
+          </button>
+        </div>
+      </main>
+    );
+  }
+  return (
+    <>
+      <GameScreen game={snapshot.game} joinUrl={snapshot.joinUrl} onCloseRoom={controller.closeRoom} />
+      {snapshot.connection === 'offline' && (
+        <div className="toast" role="status">
+          Connexion perdue · reconnexion…
+        </div>
+      )}
+    </>
+  );
+}
+
+export function GameRoot({ serverUrl, native, onChangeUrl, onQuit }) {
+  const [controller, setController] = useState(null);
+
+  useEffect(() => {
+    const socket = io(serverUrl, { autoConnect: false, transports: ['websocket', 'polling'] });
+    const next = createTvController({ socket, storage: window.localStorage, serverUrl });
+    setController(next);
+    next.start();
+    return () => next.destroy();
+  }, [serverUrl]);
+
+  if (!controller) return null;
+  return <Game controller={controller} native={native} onChangeUrl={onChangeUrl} onQuit={onQuit} />;
 }
