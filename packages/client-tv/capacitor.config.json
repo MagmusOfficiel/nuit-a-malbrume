@@ -1,0 +1,9 @@
+{
+  "appId": "fr.malbrume.tv",
+  "appName": "Nuit à Malbrume",
+  "webDir": "dist",
+  "backgroundColor": "#07090c",
+  "server": {
+    "androidScheme": "https"
+  }
+}

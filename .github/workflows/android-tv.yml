@@ -1,0 +1,84 @@
+name: APK Android TV
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: "Adresse du serveur (https://...). Vide : variable SERVER_URL du dépôt."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VITE_SERVER_URL: ${{ inputs.server_url || vars.SERVER_URL }}
+      # Release signée seulement si les quatre secrets existent.
+      SIGNED: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Installer le JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lancer les tests
+        run: npm test
+
+      - name: Construire le client télé
+        run: npm run build -w @malbrume/client-tv
+
+      - name: Synchroniser Capacitor
+        run: npm exec -w @malbrume/client-tv -- cap sync android
+
+      - name: Rendre gradlew exécutable
+        run: chmod +x packages/client-tv/android/gradlew
+
+      - name: Construire l'APK de debug
+        if: env.SIGNED != 'true'
+        working-directory: packages/client-tv/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Écrire le magasin de clés
+        if: env.SIGNED == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+        run: node -e "require('fs').writeFileSync(process.env.KEYSTORE_FILE, Buffer.from(process.env.KEYSTORE_BASE64, 'base64'))"
+
+      - name: Construire l'APK release signé
+        if: env.SIGNED == 'true'
+        working-directory: packages/client-tv/android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Publier l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuit-a-malbrume-tv
+          path: packages/client-tv/android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error

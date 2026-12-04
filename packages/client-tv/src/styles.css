@@ -1,0 +1,135 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Canevas TV fixe, mis à l'échelle par App.jsx. */
+.stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1920px;
+  height: 1080px;
+}
+
+.screen,
+.overlay {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--mb-tv-safe-y) var(--mb-tv-safe-x);
+  text-align: center;
+  font-size: var(--mb-tv-text-m);
+  line-height: var(--mb-leading-normal);
+}
+
+.overlay {
+  background: var(--mb-night-900);
+  z-index: var(--mb-z-overlay);
+}
+
+h1,
+h2 {
+  margin: 0 0 32px;
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-tv-text-xl);
+}
+
+p {
+  max-width: 1500px;
+  margin: 0 0 24px;
+}
+
+.url {
+  color: var(--mb-text-2);
+  font-size: var(--mb-tv-text-xs);
+}
+
+.error {
+  color: var(--mb-danger-text);
+}
+
+input {
+  width: 1200px;
+  margin-bottom: 24px;
+  padding: 24px 32px;
+  font-family: var(--mb-font-ui);
+  font-size: var(--mb-tv-text-m);
+  color: var(--mb-text);
+  background: var(--mb-card);
+  border: 3px solid var(--mb-border);
+  border-radius: var(--mb-radius-m);
+}
+
+.actions {
+  display: flex;
+  margin-top: 32px;
+}
+
+button {
+  min-height: 104px;
+  margin: 0 16px;
+  padding: 0 48px;
+  font-family: var(--mb-font-ui);
+  font-size: var(--mb-tv-text-m);
+  font-weight: var(--mb-weight-semibold);
+  color: var(--mb-text);
+  background: var(--mb-card);
+  border: 3px solid var(--mb-border);
+  border-radius: var(--mb-radius-m);
+}
+
+button.primary {
+  color: var(--mb-on-primary);
+  background: var(--mb-primary);
+  border-color: var(--mb-primary);
+}
+
+/* :focus (et pas seulement :focus-visible) : à la télé, le focus doit toujours se voir. */
+button:focus,
+input:focus {
+  outline: var(--mb-focus-width) solid var(--mb-focus);
+  outline-offset: var(--mb-focus-offset);
+  box-shadow: var(--mb-shadow-glow-ember);
+}
+
+button:focus {
+  transform: scale(var(--mb-focus-scale));
+}
+
+.dots {
+  display: flex;
+  margin-bottom: 24px;
+}
+
+.dots span {
+  width: 24px;
+  height: 24px;
+  margin: 0 12px;
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-info);
+  animation: mb-breathe 1.4s ease-in-out infinite;
+}
+
+.dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}

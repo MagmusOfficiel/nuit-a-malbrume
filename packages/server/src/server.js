@@ -74,12 +74,17 @@ export function createGameServer(options = {}) {
   app.disable('x-powered-by');
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    // L'adresse du QR contient le code de salle : il ne doit pas fuir par le référent.
+    res.setHeader('Referrer-Policy', 'no-referrer');
     next();
   });
 
   const manager = new RoomManager({ catalog, logger, ...(options.manager || {}) });
 
   app.get('/health', (req, res) => {
+    // Lecture publique (compteurs seulement) : l'APK TV l'interroge depuis https://localhost.
+    res.setHeader('Access-Control-Allow-Origin', '*');
     res.json({
       status: 'ok',
       protocol: PROTOCOL_VERSION,
@@ -93,6 +98,17 @@ export function createGameServer(options = {}) {
   app.get(['/tv', '/tv/*'], tvFallback);
   const phoneFallback = serveClient(app, '/', options.phoneDist ?? DEFAULT_PHONE_DIST, 'Client téléphone');
   app.get('*', phoneFallback);
+
+  // Jamais de pile d'appels ni de chemin du serveur dans une réponse (gestionnaire par défaut d'Express).
+  app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    const status = err.status >= 400 && err.status < 500 ? err.status : 500;
+    if (status === 500) logger.error(`[http] ${err.stack || err.message}`);
+    return res
+      .status(status)
+      .type('text/plain; charset=utf-8')
+      .send(status === 500 ? 'Erreur interne du serveur.' : 'Requête invalide.');
+  });
 
   const httpServer = createHttpServer(app);
   const io = new Server(httpServer, {

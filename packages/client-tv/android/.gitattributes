@@ -1,0 +1,5 @@
+# Le script gradlew doit rester en fins de ligne Unix pour la CI.
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
