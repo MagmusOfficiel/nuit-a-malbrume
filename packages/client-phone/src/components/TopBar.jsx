@@ -4,7 +4,7 @@ import { playerBadge } from '../characters.js';
 const menaceState = (v) => (v < 40 ? 'calme' : v < 70 ? 'tendu' : v < 100 ? 'proche' : 'frappe');
 
 /** Barre du haut : code de salle · Menace · moi. */
-export default function TopBar({ game, inGame }) {
+export default function TopBar({ game, inGame, children }) {
   const me = findMe(game);
   const badge = me ? playerBadge(game, me) : null;
   const menace = game.room.menace;
@@ -33,6 +33,7 @@ export default function TopBar({ game, inGame }) {
           ) : null}
         </span>
       ) : null}
+      {children}
     </header>
   );
 }

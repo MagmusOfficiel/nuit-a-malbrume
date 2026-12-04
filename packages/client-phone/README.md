@@ -30,12 +30,21 @@ src/
     reducer.js          événements du serveur -> état (pur)
     controller.js       socket, reconnexion, commandes (sans React)
     storage.js          jeton dans localStorage (clé malbrume.session)
-  components/           ui.jsx, TopBar, HostBar, Secrets
-  screens/              Join, Lobby, Characters, Vote, Puzzle, Story (mort, pause, fin)
+  components/           ui.jsx, TopBar, HostBar, Secrets, Tabs, ActionResults, Audio
+  screens/              Join, Lobby, Characters, Vote, PersonalActions, Inventory, Puzzle, Story (mort, pause, fin)
 test/
   game-flow.test.js     contre le vrai serveur : partie complète, reconnexion, mort
   screens.test.jsx      composants (jsdom) avec un socket simulé
+  v2.test.jsx           contexte, actions personnelles, inventaire, son de l'hôte (jsdom)
+  v2-server.test.js     les commandes v2 contre le vrai serveur
 ```
+
+## Écrans v2
+
+- **Contexte** : la phrase `context` de `vote:open` s'affiche au-dessus des choix. Les libellés viennent du serveur, déjà adaptés au joueur.
+- **Actions personnelles** : panneau sous les choix, jouable avant ou après son vote (`action:perform`). Le résultat reste affiché jusqu'à ce que le joueur le referme (« J'en parle » ou « Je le garde »), puis se relit dans l'onglet Inventaire. Ce choix reste sur le téléphone.
+- **Inventaire** : onglet présent pendant la partie. Image attendue : `assets/images/<aventure>/items/<clé>.png`, remplacée par une icône si elle manque.
+- **Son de la télé** (hôte seul) : en partie dans le menu ⋯ ; dans le salon et à la fin, bouton 🔊 de la barre du haut.
 
 ## Comportements à connaître
 

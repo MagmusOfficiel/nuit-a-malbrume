@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { findMe, isPreGame } from './state/reducer.js';
 import { useWakeLock, vibrate } from './hooks.js';
 import { Dots, Footer, Screen, TvIcon } from './components/ui.jsx';
@@ -11,6 +11,10 @@ import { CharacterIntro, CharacterSelect } from './screens/Characters.jsx';
 import { Reveal, Vote, WatchTv } from './screens/Vote.jsx';
 import { Puzzle, PuzzleOutcome } from './screens/Puzzle.jsx';
 import { DeathScreen, Ending, Pause } from './screens/Story.jsx';
+import Inventory from './screens/Inventory.jsx';
+import Tabs from './components/Tabs.jsx';
+import ActionResults, { pendingResults } from './components/ActionResults.jsx';
+import { AudioButton } from './components/Audio.jsx';
 
 /** Écran correspondant à la phase de la salle (docs/design.md §6.2). */
 function PhaseScreen({ game, actions }) {
@@ -37,13 +41,38 @@ function PhaseScreen({ game, actions }) {
   }
 }
 
+/**
+ * Partie et inventaire. L'écran de la partie reste monté quand l'inventaire est ouvert,
+ * pour ne pas perdre une réponse en cours de saisie.
+ */
+function GamePanes({ game, actions, tab }) {
+  // Pendant le vote, les résultats sont dans le panneau des actions ; ailleurs, au-dessus de l'écran.
+  const showResults = game.room.phase !== 'vote' && pendingResults(game).length > 0;
+  return (
+    <>
+      <div className="ph-pane" role="tabpanel" id="pane-play" aria-labelledby="tab-play" hidden={tab !== 'play'}>
+        {showResults ? (
+          <div className="results-dock">
+            <ActionResults game={game} actions={actions} />
+          </div>
+        ) : null}
+        <PhaseScreen game={game} actions={actions} />
+      </div>
+      <div className="ph-pane" role="tabpanel" id="pane-inventory" aria-labelledby="tab-inventory" hidden={tab !== 'inventory'}>
+        {tab === 'inventory' ? <Inventory game={game} actions={actions} /> : null}
+      </div>
+    </>
+  );
+}
+
 /** Écran de la partie, avec les calques prioritaires (mort, secret, carte du personnage). */
-function RoomContent({ game, actions }) {
+function RoomContent({ game, actions, tab }) {
   const unread = game.secrets.filter((s) => game.unread.includes(s.secretId));
   if (game.myDeath) return <DeathScreen game={game} onContinue={actions.dismissDeath} />;
   if (game.intro) return <CharacterIntro game={game} onClose={actions.dismissIntro} />;
   if (unread.length > 0) return <SecretView secrets={unread} fresh onClose={actions.markSecretsRead} />;
-  return <PhaseScreen game={game} actions={actions} />;
+  if (tab === null) return <PhaseScreen game={game} actions={actions} />;
+  return <GamePanes game={game} actions={actions} tab={tab} />;
 }
 
 function Message({ title, text, action, onAction }) {
@@ -75,6 +104,13 @@ export default function App({ controller }) {
   const offline = connection === 'offline' && (screen === 'room' || screen === 'resuming');
   const hostBar = Boolean(inRoom && me?.isHost && !isPreGame(phase) && phase !== 'ending');
   const newSecrets = game.unread.length;
+  const [tab, setTab] = useState('play');
+  // Le salon et la fin n'ont pas d'onglets : la partie suivante repart sur « Partie ».
+  useEffect(() => {
+    if (!inGame) setTab('play');
+  }, [inGame]);
+  // Un calque prioritaire (mort, secret, personnage) cache aussi les onglets.
+  const layered = Boolean(game.myDeath || game.intro || newSecrets > 0);
 
   useWakeLock(inGame);
   useEffect(() => {
@@ -106,12 +142,18 @@ export default function App({ controller }) {
   } else if (!inRoom) {
     content = <Message title="On vous remet à votre place…" text="S’il dormait, le serveur peut mettre une minute à se réveiller." />;
   } else {
-    content = <RoomContent game={game} actions={controller} />;
+    content = <RoomContent game={game} actions={controller} tab={inGame ? tab : null} />;
   }
 
   return (
-    <main className={`ph${inGame && me && !me.alive && !game.myDeath ? ' spectator' : ''}${hostBar ? ' with-host' : ''}`}>
-      {inRoom ? <TopBar game={game} inGame={inGame} /> : null}
+    <main
+      className={`ph${inGame && me && !me.alive && !game.myDeath ? ' spectator' : ''}${hostBar ? ' with-host' : ''}${inGame ? ' with-tabs' : ''}`}
+    >
+      {inRoom ? (
+        <TopBar game={game} inGame={inGame}>
+          {me?.isHost && !hostBar ? <AudioButton audio={game.audio} actions={controller} /> : null}
+        </TopBar>
+      ) : null}
       <div aria-live="polite">
         {offline ? (
           <div className="banner warn">
@@ -129,7 +171,8 @@ export default function App({ controller }) {
           <PuzzleOutcome game={game} onClose={controller.dismissOutcome} />
         ) : null}
       </div>
-      {hostBar ? <HostBar phase={phase} actions={controller} /> : null}
+      {inGame && !layered ? <Tabs tab={tab} onChange={setTab} game={game} /> : null}
+      {hostBar ? <HostBar phase={phase} actions={controller} audio={game.audio} /> : null}
     </main>
   );
 }

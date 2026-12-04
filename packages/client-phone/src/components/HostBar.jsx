@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Sheet } from './ui.jsx';
+import { AudioControls } from './Audio.jsx';
 
 // Mêmes listes que SKIPPABLE_PHASES / PAUSABLE_PHASES du moteur (docs/design.md §6.3).
 export const SKIPPABLE = ['narration', 'reveal', 'death'];
 export const PAUSABLE = ['narration', 'vote', 'reveal', 'puzzle', 'death'];
 
 /** Barre de l'hôte : les boutons hors phase sont grisés, jamais cachés. */
-export default function HostBar({ phase, actions }) {
+export default function HostBar({ phase, actions, audio }) {
   const [open, setOpen] = useState(false);
   const paused = phase === 'paused';
   const canSkip = SKIPPABLE.includes(phase);
@@ -28,7 +29,7 @@ export default function HostBar({ phase, actions }) {
         <button type="button" className="btn" disabled={!canSkip} onClick={actions.skip}>
           ⏭ Passer
         </button>
-        <button type="button" className="btn more" aria-label="Plus de commandes" onClick={() => setOpen(true)}>
+        <button type="button" className="btn more" aria-label="Plus de commandes (dont le son)" onClick={() => setOpen(true)}>
           ⋯
         </button>
       </nav>
@@ -40,6 +41,7 @@ export default function HostBar({ phase, actions }) {
           <button type="button" className="btn" disabled={!canSkip} onClick={() => run(actions.skip)}>
             ⏭ Passer
           </button>
+          <AudioControls audio={audio} actions={actions} />
           <button type="button" className="btn ghost" onClick={() => setOpen(false)}>
             Fermer
           </button>

@@ -18,8 +18,19 @@ const emptyGame = () => ({
   skipStepId: null,
   secrets: [],
   unread: [],
-  intro: null
+  intro: null,
+  // v2 : inventaire et actions personnelles, privés à ce joueur.
+  inventory: [],
+  inventoryNotice: null,
+  newItemIds: [],
+  actionResults: [],
+  // resultId -> 'tell' (je vais en parler) ou 'done' (carte refermée).
+  resultChoices: {},
+  expiredVoteId: null
 });
+
+/** Réglage du son de la télé : propre à la salle, conservé d'une partie à l'autre. */
+const DEFAULT_AUDIO = Object.freeze({ volume: 80, muted: false });
 
 export const initialState = Object.freeze({
   playerId: null,
@@ -27,6 +38,7 @@ export const initialState = Object.freeze({
   adventureList: null,
   adventure: null,
   characters: null,
+  audio: DEFAULT_AUDIO,
   ...emptyGame()
 });
 
@@ -44,6 +56,17 @@ function withDeadline(block, remainingMs, now) {
   if (!block) return null;
   return { ...block, remainingMs, localDeadline: now + remainingMs };
 }
+
+/** Objets pas encore vus dans l'onglet Inventaire. */
+function addedItems(state, items) {
+  const fresh = items.filter((i) => !state.inventory.some((k) => k.id === i.id)).map((i) => i.id);
+  return [...state.newItemIds.filter((id) => items.some((i) => i.id === id)), ...fresh];
+}
+
+const patchItem = (state, itemId, patch) => ({
+  ...state,
+  inventory: state.inventory.map((i) => (i.id === itemId ? { ...i, ...patch } : i))
+});
 
 function addSecret(state, secret) {
   if (state.secrets.some((s) => s.secretId === secret.secretId)) return state;
@@ -73,8 +96,24 @@ function applySync(state, sync, now) {
     voteResult = { ...sync.voteResult, receivedAt: now - Math.max(0, sync.voteResult.durationMs - left) };
   }
 
+  // Résultats d'actions : seuls ceux arrivés pendant une coupure (ou encore ouverts) sont mis en avant.
+  const actionResults = sync.actionResults ?? [];
+  const resultChoices = {};
+  for (const r of actionResults) {
+    const known = sameSeat && state.actionResults.some((k) => k.resultId === r.resultId);
+    const choice = known ? state.resultChoices[r.resultId] : sameSeat || r.voteId === sync.vote?.voteId ? undefined : 'done';
+    if (choice) resultChoices[r.resultId] = choice;
+  }
+  const inventory = sync.inventory ?? [];
+
   return {
     ...initialState,
+    audio: sync.audio ?? state.audio,
+    inventory,
+    newItemIds: sameSeat ? addedItems(state, inventory) : [],
+    inventoryNotice: sameSeat ? state.inventoryNotice : null,
+    actionResults,
+    resultChoices,
     playerId: sync.you?.playerId ?? state.playerId,
     room: sync.room,
     adventureList: sync.adventureList?.adventures ?? null,
@@ -99,7 +138,9 @@ function applyRoomState(state, room) {
   const previous = state.room?.phase;
   let next = { ...state, room };
   if (isPreGame(room.phase)) {
-    next = { ...next, ...emptyGame() };
+    // Remise à zéro seulement en sortant d'une partie : au lancement, l'inventaire arrive
+    // avant le dernier room:state encore en « characterAssign ».
+    if (previous && !isPreGame(previous)) next = { ...next, ...emptyGame() };
     if (room.phase !== 'characterAssign') next = { ...next, characters: null, adventure: null };
   }
   // La partie vient d'être lancée : carte « Vous êtes … ».
@@ -142,8 +183,33 @@ const SERVER_EVENTS = {
     ...s,
     voteResult: null,
     puzzleOutcome: null,
-    vote: withDeadline({ yourChoiceId: null, choices: [], canVote: false, closed: false, ...p }, p.remainingMs, now)
+    expiredVoteId: null,
+    vote: withDeadline(
+      { yourChoiceId: null, choices: [], canVote: false, closed: false, context: null, personalActions: [], yourActionId: null, ...p },
+      p.remainingMs,
+      now
+    )
   }),
+  'action:result': (s, p) =>
+    s.actionResults.some((r) => r.resultId === p.resultId)
+      ? s
+      : {
+          ...s,
+          actionResults: [...s.actionResults, p],
+          vote: s.vote && s.vote.voteId === p.voteId ? { ...s.vote, yourActionId: p.actionId } : s.vote
+        },
+  'action:expired': (s, p) => ({
+    ...s,
+    expiredVoteId: p.voteId,
+    vote: sameVote(s, p) ? { ...s.vote, personalActions: [] } : s.vote
+  }),
+  'inventory:update': (s, p) => ({
+    ...s,
+    inventory: p.items,
+    newItemIds: addedItems(s, p.items),
+    inventoryNotice: p.message ?? s.inventoryNotice
+  }),
+  'audio:set': (s, p) => ({ ...s, audio: { volume: p.volume, muted: p.muted } }),
   'vote:progress': (s, p) =>
     sameVote(s, p) ? { ...s, vote: { ...s.vote, voters: p.voters, votedPlayerIds: p.votedPlayerIds } } : s,
   'vote:closed': (s, p) => (sameVote(s, p) ? { ...s, vote: { ...s.vote, closed: true, canVote: false } } : s),
@@ -167,7 +233,7 @@ const SERVER_EVENTS = {
     myDeath: p.playerId !== null && p.playerId === s.playerId ? p : s.myDeath,
     skipStepId: p.stepId
   }),
-  'ending:show': (s, p) => ({ ...s, ending: p, myDeath: null, unread: [], intro: null }),
+  'ending:show': (s, p) => ({ ...s, ending: p, myDeath: null, unread: [], intro: null, inventoryNotice: null }),
   'game:paused': (s, p) => ({ ...s, pause: p }),
   'game:resumed': (s, p, now) => {
     const next = { ...s, pause: null };
@@ -199,6 +265,20 @@ export function reducer(state, action) {
       return state.vote && state.vote.voteId === action.voteId
         ? { ...state, vote: { ...state.vote, yourChoiceId: action.choiceId } }
         : state;
+    case 'acted':
+      return state.vote && state.vote.voteId === action.voteId
+        ? { ...state, vote: { ...state.vote, yourActionId: action.actionId } }
+        : state;
+    case 'resultChoice':
+      return { ...state, resultChoices: { ...state.resultChoices, [action.resultId]: action.choice } };
+    case 'examined':
+      return patchItem(state, action.itemId, { examined: true, examineText: action.examineText });
+    case 'shown':
+      return patchItem(state, action.itemId, { shown: true });
+    case 'inventorySeen':
+      return state.newItemIds.length === 0 && state.inventoryNotice === null
+        ? state
+        : { ...state, newItemIds: [], inventoryNotice: null };
     case 'secretsRead':
       return { ...state, unread: [] };
     case 'dismissDeath':
