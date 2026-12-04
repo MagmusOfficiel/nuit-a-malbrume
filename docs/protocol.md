@@ -81,6 +81,9 @@ Refus :
 | `vote:cast` | C→S | téléphone | `vote` |
 | `puzzle:answer` | C→S | téléphone | `puzzle` |
 | `puzzle:requestHint` | C→S | téléphone | `puzzle` |
+| `audio:set` (§14) | C→S | hôte | toutes |
+| `audio:set` (§14) | S→C | Salle (appliqué par la TV) | toutes |
+| `sound:music` (§14) | S→C | TV | en jeu |
 | `session:sync` | S→C | TV ou joueur ciblé qui reprend | toutes |
 | `session:replaced` | S→C | ancien socket | toutes |
 | `room:state` | S→C | Salle | toutes |
@@ -96,7 +99,7 @@ Refus :
 | `vote:open` | S→C | TV (sans choix) et chaque joueur ciblé (ses choix) | `vote` |
 | `vote:progress` | S→C | Salle | `vote` |
 | `vote:closed` | S→C | Salle | `vote` |
-| `vote:result` | S→C | Salle | `reveal` |
+| `vote:result` | S→C | Salle, ou TV puis chaque joueur ciblé (§12) | `reveal` |
 | `puzzle:open` | S→C | Salle | `puzzle` |
 | `puzzle:private` | S→C | Joueur ciblé | `puzzle` |
 | `puzzle:wrong` | S→C | Salle | `puzzle` |
@@ -521,6 +524,67 @@ Suit immédiatement `vote:closed`.
 
 Le résultat est décidé avant l'animation : la télé ne fait que le mettre en scène. `tally` liste les choix ouverts, y compris à zéro voix ; un choix réservé n'y figure que s'il a reçu une voix ou gagné.
 
+### Actions personnelles (v2)
+
+Règles : [`architecture.md`](architecture.md) §14. Une action personnelle se joue **pendant** le vote du groupe ; elle ne compte pas comme un vote et ne retarde jamais sa clôture. Les offres partent dans le `vote:open` du seul joueur concerné ; la télé n'en reçoit ni la liste ni le nombre.
+
+Champs ajoutés au `vote:open` **d'un joueur** (jamais à celui de la télé) :
+
+```json
+{
+  "personalActions": [
+    { "id": "fouiller-buffet", "label": "Je fouille le buffet", "risk": "moyen", "riskHint": "Les tiroirs grincent : ça peut s'entendre dehors." }
+  ],
+  "yourActionId": null
+}
+```
+
+Un personnage sans joueur n'a aucune offre : son action n'est envoyée à personne et ne bloque rien.
+
+#### `action:perform` (C→S, téléphone)
+
+```json
+{ "voteId": "v3", "actionId": "fouiller-buffet" }
+```
+
+Accusé : `{ "ok": true, "resultId": "a1", "announce": "private" }`. Erreurs : `STALE` (vote clos ou autre `voteId`), `WRONG_PHASE` (pause), `NOT_ALLOWED` (action non proposée à ce joueur, ou joueur mort), `ALREADY_DONE` (une action par joueur et par vote), `BAD_REQUEST` (charge utile invalide).
+
+#### `action:result` (S→C, Joueur ciblé)
+
+Toujours envoyé à l'acteur seul, quel que soit le mode d'annonce. Conservé dans `session:sync.actionResults`.
+
+```json
+{ "resultId": "a1", "voteId": "v3", "actionId": "fouiller-buffet", "label": "Je fouille le buffet", "text": "Sous les torchons, tu trouves le carnet du gardien.", "announce": "private" }
+```
+
+#### `action:announce` (S→C, TV)
+
+Seulement si l'issue porte `announce: "tv"`. Conservé pendant le vote et la révélation dans `session:sync.actionAnnouncements` (télé).
+
+```json
+{ "voteId": "v3", "resultId": "a2", "characterId": "lea", "name": "Léa", "text": "Un visage apparaît derrière la vitre.", "sfx": "sfx_verre_brise" }
+```
+
+#### `action:expired` (S→C, Joueur ciblé)
+
+À la clôture du vote (tous ont voté, minuteur écoulé ou décision imposée), chaque joueur qui avait des offres sans en jouer aucune est prévenu. Une action envoyée ensuite reçoit `STALE`.
+
+```json
+{ "voteId": "v3", "actionIds": ["fouiller-buffet", "regarder-fenetre"] }
+```
+
+#### Conséquences
+
+| Effet de l'issue | Message | Destinataire |
+|---|---|---|
+| `giveItem`, `takeItem` | `inventory:update` `{ items: [{ id, name, description, image, examined, examineText, shown }], message? }` | Détenteur seul (ancien et nouveau) |
+| `secret` (indice) | `secret:reveal` | Joueur ciblé (`@actor` = l'acteur) |
+| `menace`, `setMenace` | `menace:update` avec `reason: "action"` | Salle (ADR-14) |
+| `wound`, `heal` | `room:state` (`players[].wounded`) et `player:state` (`wounded`) du blessé | Salle, puis joueur ciblé |
+| `kill` | Différée : `death:announce` juste après la révélation du vote, avant la narration du choix gagnant | Salle |
+
+À la mort d'un détenteur, ses objets passent à un personnage vivant joué tiré au hasard (`inventory:update` à l'ancien et au nouveau détenteur, ADR-11). `session:sync` d'un joueur porte aussi `inventory` ; celui de la télé porte `shownItems` (objets montrés seulement).
+
 ## 7. Énigme
 
 ### `puzzle:open` (S→C, Salle)
@@ -697,3 +761,78 @@ Les clients relancent leur compte à rebours avec `remainingMs`. Une narration r
 2. Après 15 s, le joueur n'est plus attendu au vote ; cela peut clore le vote.
 3. Après 60 s, si c'était l'hôte, le rôle est transmis (`room:state`, `player:state`).
 4. Retour : `player:resume` ou `tv:resume`, puis `session:sync`. Le joueur retrouve son personnage, son vote, ses indices et ses secrets.
+
+## 12. Contexte et variantes (v2)
+
+Ces champs s'ajoutent aux événements du §6. Ils figurent aussi dans le bloc `vote` de `session:sync`.
+
+| Destinataire | Champ de `vote:open` |
+|---|---|
+| TV | `context` : le contexte long (`context.tv` de la scène), ou `null` |
+| Téléphone | `context` : la phrase courte (`context.phone`), ou `null` |
+
+**Variantes.** La liste `choices` est construite joueur par joueur. Un choix qui vise son personnage porte le libellé à la 1re personne, ou est absent s'il est masqué. L'`id` du choix ne change pas : `vote:cast` et le dépouillement sont les mêmes pour tous. Voter un choix masqué : `NOT_ALLOWED`. Un joueur à qui tous les choix sont masqués reçoit `canVote: false` et n'est pas attendu.
+
+**Révélation.** Quand un libellé à la 1re personne concerne un joueur de la salle, `vote:result` n'est pas diffusé à la salle : la TV reçoit les libellés communs et chaque téléphone sa propre version. Le bloc `voteResult` de `session:sync` suit la même règle. Un choix masqué à un joueur vivant ne figure dans `tally` que s'il a reçu une voix ou gagné.
+
+## 13. Images (v2)
+
+`scene:state` et `ending:show` portent `imageKey` (identifiant d'image) et `image` (chemin relatif à `assets/`) :
+
+```json
+{ "sceneId": "veillee", "imageKey": "salon-veillee", "image": "images/veillee-test/scenes/salon-veillee.jpg" }
+```
+
+Sans `image` dans l'aventure, la clé vaut l'identifiant de la scène, ou `fin-<id>` pour une fin. Le bloc `scene` (ou `ending`) de `session:sync` porte les mêmes champs.
+
+## 14. Son de la télé (v2)
+
+### Repères
+
+`scene:state` et `ending:show` portent `sound` :
+
+```json
+{ "ambience": "amb_cheminee", "music": "mus_calme", "sfx": "sfx_porte_grince", "menaceTier": 0 }
+```
+
+`ambience` et `music` sont des boucles ; `sfx` se joue une fois (`null` s'il n'y en a pas). `menaceTier` est le rang du palier de Menace à partir de 0 (`-1` sous le premier palier). Les effets ponctuels sont aussi portés par `narration:line.sfx`, `death:announce.sfx` et `action:announce.sfx`.
+
+### `sound:music` (S→C, TV)
+
+Émis quand la musique ou le palier de Menace change en dehors d'un `scene:state` ou d'un `ending:show`.
+
+```json
+{ "music": "mus_tension", "menaceTier": 1, "menace": 45 }
+```
+
+### `audio:set` (C→S, hôte)
+
+`volume` (entier de 0 à 100) et/ou `muted` (booléen), au moins l'un des deux. Possible dans toutes les phases, pause comprise.
+
+```json
+{ "volume": 30 }
+```
+
+Accusé : `{ "ok": true, "volume": 30, "muted": false }`. Refus : `NOT_HOST` (joueur non hôte), `NOT_ALLOWED` (télé), `BAD_REQUEST` (valeur invalide).
+
+### `audio:set` (S→C, Salle)
+
+Réglage complet, que la TV applique.
+
+```json
+{ "volume": 30, "muted": false }
+```
+
+`session:sync` porte `audio` (même forme, défaut `80` et `false`) pour tous, et `sound` (`ambience`, `music`, `menaceTier`) pour la TV seulement ; `sound` vaut `null` hors partie et pour les téléphones. Le réglage est conservé d'une partie à l'autre dans la même salle.
+
+## 15. Liste des repères sonores (v2)
+
+Fichier attendu : `assets/sounds/<repère>.mp3`. La liste fermée fait foi dans `adventures/schema.json`.
+
+| Type | Repères |
+|---|---|
+| Ambiances | `amb_aucune`, `amb_foret_nuit`, `amb_vent`, `amb_pluie`, `amb_orage`, `amb_chalet`, `amb_cheminee`, `amb_cave`, `amb_lac`, `amb_voiture` |
+| Musiques | `mus_aucune`, `mus_accueil`, `mus_calme`, `mus_tension`, `mus_danger`, `mus_poursuite`, `mus_fin_victoire`, `mus_fin_amere`, `mus_fin_tragique`, `mus_fin_mystere` |
+| Effets d'histoire | `sfx_porte_grince`, `sfx_porte_claque`, `sfx_coups_porte`, `sfx_verre_brise`, `sfx_pas_neige`, `sfx_pas_plancher`, `sfx_branche_casse`, `sfx_cri`, `sfx_respiration`, `sfx_tonnerre`, `sfx_telephone`, `sfx_radio`, `sfx_moteur_refuse`, `sfx_moteur_demarre`, `sfx_cle_serrure`, `sfx_lame`, `sfx_chute`, `sfx_loup`, `sfx_coeur` |
+
+La table des effets système `sfx_sys_*`, déclenchés par la télé elle-même, reste à définir.

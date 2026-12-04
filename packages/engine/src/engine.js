@@ -21,9 +21,12 @@ import {
   voteTvView,
   votePlayerView,
   voteProgressPayload,
+  voteResultPlayerView,
   puzzlePublicView,
-  endingCharacters
+  endingCharacters,
+  inventoryPayload
 } from './views.js';
+import { sceneSound, endingSound, sceneImage, endingImage, AUDIO_DEFAULTS, NO_AMBIENCE } from './sound.js';
 
 /** Erreur métier : refus d'une action, renvoyé au client dans l'accusé. */
 class GameError extends Error {
@@ -49,7 +52,8 @@ const MESSAGES = {
   NOT_ALLOWED: "Vous ne pouvez pas faire cela.",
   STALE: 'Cette étape est terminée.',
   HINT_UNAVAILABLE: "L'indice n'est pas disponible.",
-  RATE_LIMITED: 'Attendez un peu avant de proposer une autre réponse.'
+  RATE_LIMITED: 'Attendez un peu avant de proposer une autre réponse.',
+  ALREADY_DONE: 'Vous avez déjà agi pendant ce vote.'
 };
 
 function fail(code, message) {
@@ -70,6 +74,7 @@ function emptyGame() {
     pendingThresholds: [],
     sceneId: null,
     scene: null,
+    ambience: NO_AMBIENCE,
     queue: [],
     narration: null,
     line: null,
@@ -80,6 +85,8 @@ function emptyGame() {
     deaths: [],
     secrets: {},
     publicSecrets: [],
+    actionResults: {},
+    items: {},
     endingId: null,
     ending: null,
     timer: null,
@@ -99,7 +106,9 @@ export function createRoomState({ code } = {}) {
     nextJoinOrder: 1,
     adventureId: null,
     assignMode: null,
-    seq: { vote: 0, puzzle: 0, secret: 0, timer: 0 },
+    // Réglage du son de la télé : propre à la salle, conservé d'une partie à l'autre.
+    audio: { ...AUDIO_DEFAULTS },
+    seq: { vote: 0, puzzle: 0, secret: 0, timer: 0, action: 0 },
     ...emptyGame()
   };
 }
@@ -281,10 +290,15 @@ function characterOfPlayer(state, playerId) {
   return p?.characterId ?? null;
 }
 
-function resolveKillTargets(ctx, target, item) {
+/** Personnages vivants visés par une cible d'effet (kill, wound, heal, giveItem). */
+function resolveCharacterTargets(ctx, target, item) {
   const s = ctx.state;
   const alive = Object.keys(s.characters).filter((id) => s.characters[id].alive);
   switch (target) {
+    case '@actor': {
+      const id = item?.actor ?? null;
+      return id && s.characters[id]?.alive ? [id] : [];
+    }
     case '@all':
       return alive;
     case '@random':
@@ -322,6 +336,10 @@ function resolveSecretPlayers(ctx, target, item) {
       const p = findPlayer(s, pid);
       return p && isPlayerAlive(s, p) && p.characterId ? { players: [p.id], missing: false } : { players: [], missing: true };
     }
+    case '@actor': {
+      const p = item?.actor ? playerOfCharacter(s, item.actor) : null;
+      return p && isPlayerAlive(s, p) ? { players: [p.id], missing: false } : { players: [], missing: true };
+    }
     default: {
       const p = playerOfCharacter(s, target);
       return p && isPlayerAlive(s, p) ? { players: [p.id], missing: false } : { players: [], missing: true };
@@ -354,25 +372,159 @@ function deliverSecret(ctx, secret, item) {
   }
 }
 
-/** Applique des effets dans l'ordre ; renvoie les étapes « death » à jouer. */
+// ---------------------------------------------------------------------------
+// Objets (v2) : l'inventaire part uniquement au joueur détenteur
+// ---------------------------------------------------------------------------
+
+function isPlayedAlive(s, characterId) {
+  const p = characterId ? playerOfCharacter(s, characterId) : null;
+  return Boolean(p) && isPlayerAlive(s, p);
+}
+
+function emitInventory(ctx, playerId, message = null) {
+  const payload = inventoryPayload(ctx.state, ctx.adv, playerId);
+  if (!payload) return;
+  if (message) payload.message = message;
+  emit(ctx, { playerId }, 'inventory:update', payload);
+}
+
+/** Change le détenteur d'un objet et prévient l'ancien et le nouveau détenteur (joueurs). */
+function setItemHolder(ctx, itemId, characterId, message = null) {
+  const s = ctx.state;
+  const entry = (s.items[itemId] ||= { holder: null, shown: false, examinedBy: [] });
+  const previous = entry.holder;
+  entry.holder = characterId;
+  const previousPlayer = previous && previous !== characterId ? playerOfCharacter(s, previous) : null;
+  if (previousPlayer) emitInventory(ctx, previousPlayer.id);
+  const nextPlayer = characterId ? playerOfCharacter(s, characterId) : null;
+  if (nextPlayer && isPlayerAlive(s, nextPlayer)) emitInventory(ctx, nextPlayer.id, message);
+}
+
+/** Un objet est montré à la salle (repli « tv » ou geste du joueur). */
+function markItemShown(ctx, itemId, byPlayerId) {
+  const s = ctx.state;
+  const def = ctx.adv?.items?.find((i) => i.id === itemId);
+  const entry = s.items[itemId];
+  if (!def || !entry) return;
+  entry.shown = true;
+  emit(ctx, 'room', 'item:shown', {
+    itemId,
+    name: def.name,
+    description: def.description,
+    image: def.image ?? def.id,
+    byPlayerId: byPlayerId ?? null
+  });
+}
+
+/** Effet giveItem : cible joueuse et vivante, sinon repli (randomPlayer, tv, none). */
+function giveItem(ctx, e, item) {
+  const s = ctx.state;
+  if (!ctx.adv?.items?.some((i) => i.id === e.giveItem)) return;
+  const targets = resolveCharacterTargets(ctx, e.to, item);
+  let target = targets.find((id) => isPlayedAlive(s, id)) ?? targets[0] ?? null;
+  if (!isPlayedAlive(s, target)) {
+    const fallback = e.fallback ?? 'randomPlayer';
+    if (fallback === 'randomPlayer') {
+      const living = alivePlayers(s);
+      target = living.length ? pick(ctx, living).characterId : null;
+    } else if (fallback === 'tv') {
+      setItemHolder(ctx, e.giveItem, null);
+      markItemShown(ctx, e.giveItem, null);
+      return;
+    }
+  }
+  setItemHolder(ctx, e.giveItem, target, e.text ?? null);
+}
+
+/** Lancement : chaque objet avec « holder » est remis à ce personnage, ou au repli. */
+function distributeItems(ctx) {
+  const s = ctx.state;
+  for (const def of ctx.adv.items || []) {
+    s.items[def.id] = { holder: null, shown: false, examinedBy: [] };
+    if (!def.holder) continue;
+    if (isPlayedAlive(s, def.holder)) {
+      s.items[def.id].holder = def.holder;
+      continue;
+    }
+    const fallback = def.fallback ?? 'randomPlayer';
+    if (fallback === 'none') s.items[def.id].holder = def.holder;
+    else if (fallback === 'tv') markItemShown(ctx, def.id, null);
+    else {
+      const living = alivePlayers(s);
+      if (living.length) s.items[def.id].holder = pick(ctx, living).characterId;
+    }
+  }
+  for (const p of s.players) {
+    if (Object.values(s.items).some((it) => it.holder && it.holder === p.characterId)) emitInventory(ctx, p.id);
+  }
+}
+
+/** Mort d'un détenteur : ses objets passent à un personnage vivant joué (ADR-11). */
+function inheritItems(ctx, deadCharacterId) {
+  const s = ctx.state;
+  const owned = Object.keys(s.items).filter((id) => s.items[id].holder === deadCharacterId);
+  if (owned.length === 0) return;
+  const living = alivePlayers(s);
+  const heir = living.length ? pick(ctx, living) : null;
+  for (const itemId of owned) {
+    const name = ctx.adv?.items?.find((i) => i.id === itemId)?.name ?? itemId;
+    const message = heir ? `Tu récupères « ${name} », qu'avait ${characterName(ctx, deadCharacterId)}.` : null;
+    setItemHolder(ctx, itemId, heir ? heir.characterId : null, message);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Blessures (v2) : publiques, comme une mort
+// ---------------------------------------------------------------------------
+
+function setWounded(ctx, target, item, wounded) {
+  const s = ctx.state;
+  let changed = false;
+  for (const characterId of resolveCharacterTargets(ctx, target, item)) {
+    if (Boolean(s.characters[characterId].wounded) === wounded) continue;
+    s.characters[characterId].wounded = wounded;
+    changed = true;
+    const p = playerOfCharacter(s, characterId);
+    if (p) emitPlayerState(ctx, p.id);
+  }
+  if (changed) emitRoomState(ctx);
+}
+
+/**
+ * Applique des effets dans l'ordre ; renvoie les étapes « death » à jouer.
+ * item.actor : personnage auteur d'une action personnelle (@actor).
+ * item.deferKills : les morts sont mises en attente dans vote.pendingKills (ADR-10).
+ * item.menaceReason : raison publiée avec menace:update (défaut « effect »).
+ */
 function applyEffects(ctx, effects, item) {
   const s = ctx.state;
   const deaths = [];
+  const reason = item?.menaceReason ?? 'effect';
   for (const e of effects || []) {
-    if (e.menace !== undefined) changeMenace(ctx, e.menace, 'effect');
-    else if (e.setMenace !== undefined) changeMenace(ctx, e.setMenace - s.menace, 'effect');
+    if (e.menace !== undefined) changeMenace(ctx, e.menace, reason);
+    else if (e.setMenace !== undefined) changeMenace(ctx, e.setMenace - s.menace, reason);
     else if (e.setFlag !== undefined) s.flags[e.setFlag] = true;
     else if (e.clearFlag !== undefined) s.flags[e.clearFlag] = false;
     else if (e.counter !== undefined) {
       if (e.set !== undefined) s.counters[e.counter] = e.set;
       else s.counters[e.counter] = (s.counters[e.counter] ?? 0) + (e.add ?? 0);
     } else if (e.kill !== undefined) {
-      for (const characterId of resolveKillTargets(ctx, e.kill, item)) {
+      if (item?.deferKills && s.vote) {
+        s.vote.pendingKills.push({ effect: { ...e }, actor: item.actor ?? null });
+        continue;
+      }
+      for (const characterId of resolveCharacterTargets(ctx, e.kill, item)) {
         s.characters[characterId].alive = false;
         const playerId = playerOfCharacter(s, characterId)?.id ?? null;
         s.deaths.push({ characterId, playerId, sceneId: s.sceneId });
-        deaths.push({ kind: 'death', characterId, text: e.text ?? null, media: e.media ?? null });
+        deaths.push({ kind: 'death', characterId, text: e.text ?? null, media: e.media ?? null, sfx: e.sfx ?? null });
+        inheritItems(ctx, characterId);
       }
+    } else if (e.wound !== undefined) setWounded(ctx, e.wound, item, true);
+    else if (e.heal !== undefined) setWounded(ctx, e.heal, item, false);
+    else if (e.giveItem !== undefined) giveItem(ctx, e, item);
+    else if (e.takeItem !== undefined) {
+      if (s.items[e.takeItem]) setItemHolder(ctx, e.takeItem, null);
     } else if (e.secret !== undefined) deliverSecret(ctx, e.secret, item);
   }
   return deaths;
@@ -402,7 +554,10 @@ function advance(ctx) {
     if (item.kind === 'lines') {
       const lines = item.lines.filter((l) => evalCondition(l.condition, s));
       if (lines.length === 0) continue;
-      s.narration = { lines: lines.map((l) => ({ speaker: l.speaker ?? null, text: l.text, mood: l.mood ?? null })), index: 0 };
+      s.narration = {
+        lines: lines.map((l) => ({ speaker: l.speaker ?? null, text: l.text, mood: l.mood ?? null, sfx: l.sfx ?? null })),
+        index: 0
+      };
       return showLine(ctx);
     }
     if (item.kind === 'effects') {
@@ -435,13 +590,17 @@ function enterScene(ctx, sceneId) {
   s.voteResult = null;
   s.puzzle = null;
   const stepId = nextStep(ctx);
+  // Sans repère d'ambiance, la scène garde celle de la précédente.
+  if (scene.sound?.ambience) s.ambience = scene.sound.ambience;
   s.scene = {
     stepId,
     sceneId,
     type: scene.type,
     chapter: scene.chapter ?? null,
     title: scene.title ?? null,
-    media: scene.media ? { background: null, music: null, ambience: null, sfx: null, ...scene.media } : null
+    media: scene.media ? { background: null, music: null, ambience: null, sfx: null, ...scene.media } : null,
+    ...sceneImage(adv, sceneId, scene),
+    sound: sceneSound(adv, s, scene)
   };
   emitRoomState(ctx);
   emit(ctx, 'room', 'scene:state', { ...s.scene });
@@ -474,7 +633,16 @@ function showLine(ctx) {
   const { lines, index } = s.narration;
   const line = lines[index];
   const durationMs = lineDurationMs(line.text);
-  s.line = { stepId: nextStep(ctx), index, total: lines.length, speaker: line.speaker, text: line.text, mood: line.mood, durationMs };
+  s.line = {
+    stepId: nextStep(ctx),
+    index,
+    total: lines.length,
+    speaker: line.speaker,
+    text: line.text,
+    mood: line.mood,
+    sfx: line.sfx,
+    durationMs
+  };
   setPhase(ctx, PHASES.NARRATION);
   emit(ctx, 'room', 'narration:line', { ...s.line });
   setTimer(ctx, durationMs);
@@ -490,6 +658,7 @@ function showDeath(ctx, item) {
     name: characterName(ctx, item.characterId),
     text: item.text,
     media: item.media,
+    sfx: item.sfx ?? null,
     survivors: countSurvivors(s),
     durationMs: PACING.DEATH_MS
   };
@@ -544,8 +713,23 @@ function openVote(ctx) {
     solo,
     forced,
     closed: false,
-    choices: choices.map((c) => ({ id: c.id, label: c.label, onlyFor: c.onlyFor ?? null })),
-    ballots: {}
+    context: scene.context ? { tv: scene.context.tv, phone: scene.context.phone } : null,
+    choices: choices.map((c) => ({
+      id: c.id,
+      label: c.label,
+      onlyFor: c.onlyFor ?? null,
+      variants: (c.variants || []).map((v) => ({ for: v.for, label: v.label ?? null, hidden: v.hidden === true })),
+      // Réservé, ou masqué à un joueur vivant : absent de la répartition sans voix ni victoire.
+      restricted:
+        Boolean(c.onlyFor) ||
+        (c.variants || []).some((v) => v.hidden === true && isPlayedAlive(s, v.for))
+    })),
+    ballots: {},
+    // Actions personnelles (v2) : offres par joueur, actions jouées, morts différées, annonces télé.
+    offers: forced ? {} : personalOffers(ctx, scene),
+    actions: {},
+    pendingKills: [],
+    announcements: []
   };
   setTimer(ctx, durationMs);
   setPhase(ctx, PHASES.VOTE, { force: true });
@@ -553,6 +737,45 @@ function openVote(ctx) {
   for (const p of s.players) emit(ctx, { playerId: p.id }, 'vote:open', votePlayerView(s, p.id, { now: ctx.now }));
 
   if (forced) return closeVote(ctx, 'story');
+}
+
+/**
+ * Actions personnelles proposées à chaque joueur vivant à l'ouverture du vote : « for » absent
+ * ou égal à son personnage, condition vraie, objet requis détenu. Un personnage sans joueur
+ * n'a pas d'offre : il ne peut rien bloquer.
+ */
+function personalOffers(ctx, scene) {
+  const s = ctx.state;
+  const offers = {};
+  const defs = scene.personalActions || [];
+  if (defs.length === 0) return offers;
+  for (const p of alivePlayers(s)) {
+    const list = defs
+      .filter((a) => (!a.for || a.for === p.characterId) && evalCondition(a.condition, s))
+      .filter((a) => !a.requiresItem || s.items[a.requiresItem]?.holder === p.characterId)
+      .map((a) => ({ id: a.id, label: a.label, risk: a.risk, riskHint: a.riskHint }));
+    if (list.length > 0) offers[p.id] = list;
+  }
+  return offers;
+}
+
+/** Issue d'une action : première dont « when » est vraie et dont le tirage « chance » réussit, sinon la dernière. */
+function pickOutcome(ctx, outcomes) {
+  for (const o of outcomes) {
+    if (!evalCondition(o.when, ctx.state)) continue;
+    if (o.chance === undefined) return o;
+    if (Number(ctx.random()) * 100 < o.chance) return o;
+  }
+  return outcomes[outcomes.length - 1];
+}
+
+/** Les offres non jouées expirent à la clôture du vote : chaque joueur concerné est prévenu en privé. */
+function expireActions(ctx) {
+  const v = ctx.state.vote;
+  for (const [pid, list] of Object.entries(v.offers || {})) {
+    if (v.actions[pid] !== undefined) continue;
+    emit(ctx, { playerId: pid }, 'action:expired', { voteId: v.voteId, actionIds: list.map((a) => a.id) });
+  }
 }
 
 /** Clôt le vote si tous les votants attendus ont voté (liste non vide). */
@@ -613,29 +836,37 @@ function closeVote(ctx, reason) {
   const v = s.vote;
   v.closed = true;
   clearTimer(ctx);
+  expireActions(ctx);
   const { winnerChoiceId, method, tiebreak } = decideVote(ctx, reason);
 
   const tally = v.choices
     .map((c) => {
       const playerIds = Object.keys(v.ballots).filter((pid) => v.ballots[pid] === c.id);
-      return { choiceId: c.id, label: c.label, count: playerIds.length, playerIds, reserved: Boolean(c.onlyFor) };
+      return { choiceId: c.id, label: c.label, count: playerIds.length, playerIds, restricted: c.restricted };
     })
-    .filter((t) => !t.reserved || t.count > 0 || t.choiceId === winnerChoiceId)
-    .map(({ reserved, ...rest }) => rest);
+    .filter((t) => !t.restricted || t.count > 0 || t.choiceId === winnerChoiceId)
+    .map(({ restricted, ...rest }) => rest);
 
   const durationMs = tiebreak ? PACING.REVEAL_TIEBREAK_MS : PACING.REVEAL_MS;
   emit(ctx, 'room', 'vote:closed', { voteId: v.voteId, reason });
   const stepId = nextStep(ctx);
   s.voteResult = { stepId, voteId: v.voteId, tally, winnerChoiceId, method, tiebreak, durationMs };
   setPhase(ctx, PHASES.REVEAL);
-  emit(ctx, 'room', 'vote:result', structuredClone(s.voteResult));
+  // Avec des libellés à la 1re personne, chacun reçoit sa version : jamais le libellé commun
+  // d'un choix qui le vise.
+  if (v.choices.some((c) => c.variants.some((x) => x.label && playerOfCharacter(s, x.for)))) {
+    emit(ctx, 'tv', 'vote:result', structuredClone(s.voteResult));
+    for (const p of s.players) emit(ctx, { playerId: p.id }, 'vote:result', voteResultPlayerView(s, p.id));
+  } else emit(ctx, 'room', 'vote:result', structuredClone(s.voteResult));
   setTimer(ctx, durationMs);
 
   // Suite du choix gagnant : lignes, effets, morts, puis « next » évalué après les effets.
   const choice = ctx.adv.scenes[v.sceneId].choices.find((c) => c.id === winnerChoiceId);
   let decider = v.solo?.playerId ?? null;
   if (method === 'reserved') decider = Object.keys(v.ballots).find((pid) => v.ballots[pid] === winnerChoiceId) ?? null;
-  s.queue = outcomeSteps(choice, { decider, solver: null });
+  // Morts causées par des actions personnelles : jouées juste après la révélation (ADR-10).
+  const pendingKills = (v.pendingKills || []).map((k) => ({ kind: 'effects', effects: [k.effect], actor: k.actor, decider: null, solver: null }));
+  s.queue = [...pendingKills, ...outcomeSteps(choice, { decider, solver: null })];
 }
 
 // ---------------------------------------------------------------------------
@@ -732,8 +963,10 @@ function endGame(ctx, endingId) {
     total: adv.endings.length,
     lines: ending.lines
       .filter((l) => evalCondition(l.condition, s))
-      .map((l) => ({ speaker: l.speaker ?? null, text: l.text, mood: l.mood ?? null })),
+      .map((l) => ({ speaker: l.speaker ?? null, text: l.text, mood: l.mood ?? null, sfx: l.sfx ?? null })),
     media: ending.media ?? null,
+    ...endingImage(adv, ending),
+    sound: endingSound(adv, s, ending),
     characters: endingCharacters(s, adv)
   };
   setPhase(ctx, PHASES.ENDING, { force: true });
@@ -790,6 +1023,7 @@ const HANDLERS = {
     if (!PRE_GAME_PHASES.includes(s.phase) && s.phase !== PHASES.ENDING) fail('WRONG_PHASE');
     s.players = s.players.filter((x) => x.id !== p.id);
     delete s.secrets[p.id];
+    delete s.actionResults[p.id];
     let newHost = null;
     if (p.isHost) {
       newHost = transferHost(ctx, p.id);
@@ -935,16 +1169,20 @@ const HANDLERS = {
 
     // Remise à zéro de la partie à partir des données de l'aventure.
     Object.assign(s, emptyGame());
-    s.characters = Object.fromEntries(adv.characters.map((c) => [c.id, { alive: true }]));
+    s.characters = Object.fromEntries(adv.characters.map((c) => [c.id, { alive: true, wounded: false }]));
     s.flags = Object.fromEntries(Object.entries(adv.flags || {}).map(([k, v]) => [k, v.default ?? false]));
     s.counters = Object.fromEntries(Object.entries(adv.counters || {}).map(([k, v]) => [k, v.default ?? 0]));
     s.menace = Math.min(RULES.MENACE_MAX, Math.max(RULES.MENACE_MIN, adv.menace?.initial ?? 0));
-    s.players.forEach((p) => (s.secrets[p.id] = []));
+    s.players.forEach((p) => {
+      s.secrets[p.id] = [];
+      s.actionResults[p.id] = [];
+    });
     markThresholds(ctx);
 
     emitCharacterState(ctx);
     for (const p of s.players) emitPlayerState(ctx, p.id);
     emitRoomState(ctx);
+    distributeItems(ctx);
     enterScene(ctx, adv.start);
   },
 
@@ -1011,6 +1249,19 @@ const HANDLERS = {
     for (const p of s.players) emitPlayerState(ctx, p.id);
   },
 
+  // Volume et coupure du son de la télé : hôte seul, dans toutes les phases (pause comprise).
+  SOUND_SETTINGS(ctx, action) {
+    const s = ctx.state;
+    requireHost(ctx, action);
+    const { volume, muted } = action;
+    if (volume === undefined && muted === undefined) fail('BAD_REQUEST');
+    if (volume !== undefined && !(Number.isInteger(volume) && volume >= 0 && volume <= 100)) fail('BAD_REQUEST', 'Volume invalide.');
+    if (muted !== undefined && typeof muted !== 'boolean') fail('BAD_REQUEST');
+    s.audio = { volume: volume ?? s.audio.volume, muted: muted ?? s.audio.muted };
+    ctx.ack = { ...s.audio };
+    emit(ctx, 'room', 'audio:set', { ...s.audio });
+  },
+
   VOTE(ctx, action) {
     const s = ctx.state;
     const p = requirePlayer(ctx, action);
@@ -1021,6 +1272,49 @@ const HANDLERS = {
     s.vote.ballots[p.id] = action.choiceId;
     emit(ctx, 'room', 'vote:progress', voteProgressPayload(s));
     maybeCloseVote(ctx);
+  },
+
+  /**
+   * Action personnelle (v2, docs/architecture.md §14) : jouée pendant le vote ouvert, sans
+   * compter comme un vote ni retarder la clôture. Résolue immédiatement ; seules les morts
+   * attendent la clôture du vote.
+   */
+  PERSONAL_ACTION(ctx, action) {
+    const s = ctx.state;
+    const p = requirePlayer(ctx, action);
+    const v = s.vote;
+    if (!v || action.voteId !== v.voteId || v.closed) fail('STALE');
+    requirePhase(ctx, PHASES.VOTE);
+    if (!isPlayerAlive(s, p)) fail('NOT_ALLOWED', 'Votre personnage est mort.');
+    const offer = (v.offers?.[p.id] || []).find((a) => a.id === action.actionId);
+    if (!offer) fail('NOT_ALLOWED');
+    if (v.actions[p.id] !== undefined) fail('ALREADY_DONE');
+    const def = (ctx.adv.scenes[v.sceneId].personalActions || []).find((a) => a.id === offer.id);
+    if (!def || !Array.isArray(def.outcomes) || def.outcomes.length === 0) fail('NOT_ALLOWED');
+
+    v.actions[p.id] = def.id;
+    const outcome = pickOutcome(ctx, def.outcomes);
+    const announce = outcome.announce === 'tv' ? 'tv' : 'private';
+
+    // Le texte d'abord, puis les conséquences (objet, indice, Menace, blessure, mort différée).
+    s.seq.action += 1;
+    const result = { resultId: `a${s.seq.action}`, voteId: v.voteId, actionId: def.id, label: def.label, text: outcome.text, announce };
+    (s.actionResults[p.id] ||= []).push(result);
+    emit(ctx, { playerId: p.id }, 'action:result', { ...result });
+    if (announce === 'tv') {
+      const announcement = {
+        voteId: v.voteId,
+        resultId: result.resultId,
+        characterId: p.characterId,
+        name: characterName(ctx, p.characterId),
+        text: outcome.text,
+        sfx: outcome.sfx ?? null
+      };
+      v.announcements.push(announcement);
+      emit(ctx, 'tv', 'action:announce', { ...announcement });
+    }
+    applyEffects(ctx, outcome.effects || [], { actor: p.characterId, deferKills: true, menaceReason: 'action', decider: null, solver: null });
+    ctx.ack = { resultId: result.resultId, announce };
   },
 
   ANSWER(ctx, action) {

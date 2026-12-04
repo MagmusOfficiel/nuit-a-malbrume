@@ -37,6 +37,12 @@ export function evalCondition(cond, state) {
   if (cond.alive !== undefined) return isAlive(state, cond.alive);
   if (cond.dead !== undefined) return Boolean(state.characters?.[cond.dead]) && !isAlive(state, cond.dead);
   if (cond.played !== undefined) return isPlayed(state, cond.played);
+  if (cond.wounded !== undefined) return isAlive(state, cond.wounded) && Boolean(state.characters[cond.wounded].wounded);
+  if (cond.hasItem !== undefined) {
+    const holder = state.items?.[cond.hasItem]?.holder ?? null;
+    return cond.by !== undefined ? holder === cond.by : holder !== null;
+  }
+  if (cond.itemShown !== undefined) return Boolean(state.items?.[cond.itemShown]?.shown);
   return false;
 }
 

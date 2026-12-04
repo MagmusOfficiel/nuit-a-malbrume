@@ -15,7 +15,8 @@ import {
   optionalIdentifier,
   stepId,
   assignMode,
-  answer
+  answer,
+  audioSettings
 } from './validation.js';
 
 /** Événements de jeu envoyés par un téléphone : charge utile -> action du moteur. */
@@ -30,7 +31,13 @@ const GAME_EVENTS = {
   'game:pause': () => ({ type: 'PAUSE' }),
   'game:resume': () => ({ type: 'RESUME' }),
   'game:restart': () => ({ type: 'RESTART' }),
+  'audio:set': (p) => ({ type: 'SOUND_SETTINGS', ...audioSettings(p) }),
   'vote:cast': (p) => ({ type: 'VOTE', voteId: identifier(p.voteId, 'Vote'), choiceId: identifier(p.choiceId, 'Choix') }),
+  'action:perform': (p) => ({
+    type: 'PERSONAL_ACTION',
+    voteId: identifier(p.voteId, 'Vote'),
+    actionId: identifier(p.actionId, 'Action')
+  }),
   'puzzle:answer': (p) => ({ type: 'ANSWER', puzzleId: identifier(p.puzzleId, 'Énigme'), answer: answer(p.answer) }),
   'puzzle:requestHint': (p) => ({ type: 'HINT', puzzleId: identifier(p.puzzleId, 'Énigme') })
 };

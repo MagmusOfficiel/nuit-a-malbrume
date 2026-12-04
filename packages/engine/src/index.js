@@ -10,9 +10,13 @@ export {
   votePlayerView,
   puzzlePublicView,
   puzzlePlayerView,
+  inventoryPayload,
+  shownItemsPayload,
   expectedVoters,
-  choicesForPlayer
+  choicesForPlayer,
+  voteResultPlayerView
 } from './views.js';
+export { currentSound, menaceTier, AUDIO_DEFAULTS } from './sound.js';
 export {
   loadAdventure,
   createCatalog,
