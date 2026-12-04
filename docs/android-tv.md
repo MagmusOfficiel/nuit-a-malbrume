@@ -38,15 +38,19 @@ GitHub Actions est gratuit pour un dépôt public ; un dépôt privé dispose d'
 
 ### Run de référence
 
-**Aucun pour le moment.** Au 4 décembre 2026, le dépôt local n'a pas de dépôt distant : le workflow n'a jamais été exécuté et aucun APK n'a été produit par GitHub Actions. Après la première exécution réussie, consigner ici :
+Le premier run du dépôt [MagmusOfficiel/nuit-a-malbrume](https://github.com/MagmusOfficiel/nuit-a-malbrume) a réussi : tests, build du client télé, APK de debug et publication de l'artefact.
 
 | Date | Lien du run | Commit | Artefact |
 | --- | --- | --- | --- |
-| – | – | – | – |
+| 4 décembre 2026 | [run n° 1](https://github.com/MagmusOfficiel/nuit-a-malbrume/actions/runs/47307591263) | `ac10377` | `nuit-a-malbrume-tv` (environ 4,5 Mo, APK de debug), disponible jusqu'au 4 mars 2027 |
+
+Pour télécharger l'APK : se connecter à GitHub, ouvrir le lien du run, puis cliquer sur **nuit-a-malbrume-tv** dans la section « Artifacts » en bas de page. Après expiration, relancer le workflow avec **Run workflow**. Les runs sont listés dans l'onglet [Actions](https://github.com/MagmusOfficiel/nuit-a-malbrume/actions).
+
+**Adresse du serveur dans cet APK :** la présence de la variable `SERVER_URL` au moment du run n'a pas été vérifiée. Si la télé demande l'adresse au démarrage, la saisir, ou définir la variable (§ 2) puis relancer le workflow. L'APK n'a pas encore été essayé sur un appareil.
 
 ### Première publication
 
-Lancer les commandes depuis la racine du projet, une par une.
+Déjà faite pour ce dépôt ; la procédure reste utile pour le publier ailleurs. Lancer les commandes depuis la racine du projet, une par une.
 
 **1. Tout commiter.** GitHub ne construit que ce qui est commité. Il faut notamment `package-lock.json`, tous les `package.json` modifiés (sinon `npm ci` échoue), le code modifié et le projet `packages/client-tv/android/` (`gradlew`, wrapper Gradle, `MainActivity.java`, ressources).
 
