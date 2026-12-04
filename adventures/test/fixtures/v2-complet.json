@@ -48,7 +48,7 @@
     "arrivee": {
       "type": "narration",
       "title": "Le refuge",
-      "estimatedSeconds": 90,
+      "estimatedSeconds": 300,
       "sound": { "ambience": "amb_vent", "sfx": "sfx_porte_grince" },
       "lines": [
         { "text": "La tempête vous pousse jusqu'au refuge. La porte n'est pas fermée." },
@@ -61,7 +61,7 @@
       "type": "choice",
       "title": "La salle commune",
       "image": "salle-commune",
-      "estimatedSeconds": 180,
+      "estimatedSeconds": 900,
       "danger": true,
       "sound": { "ambience": "amb_chalet" },
       "context": {
@@ -125,8 +125,9 @@
     "coffre": {
       "type": "puzzle",
       "title": "Le coffre de la cave",
-      "estimatedSeconds": 300,
+      "estimatedSeconds": 900,
       "sound": { "ambience": "amb_cave", "music": "mus_tension" },
+      "onEnter": [{ "giveItem": "carnet", "to": "tom", "text": "Le carnet du gardien traînait sur le coffre." }],
       "puzzle": {
         "title": "Le cadenas",
         "prompt": "Trouvez le code à 4 chiffres du coffre.",
@@ -150,14 +151,28 @@
         "hint": { "text": "Retournez l'année gravée sur la plaque.", "afterErrors": 3, "menaceCost": 10 },
         "onSuccess": {
           "lines": [{ "text": "Le coffre s'ouvre sur une radio de secours.", "sfx": "sfx_radio" }],
-          "next": { "autoEnding": true }
+          "next": "attente"
         },
         "onTimeout": {
           "lines": [{ "text": "La trappe claque au-dessus de vos têtes.", "sfx": "sfx_porte_claque" }],
           "effects": [{ "kill": "@random", "text": "Une ombre dans l'escalier.", "sfx": "sfx_cri" }, { "takeItem": "lampe" }],
-          "next": { "autoEnding": true }
+          "next": "attente"
         }
       }
+    },
+    "attente": {
+      "type": "choice",
+      "title": "Avant l'aube",
+      "estimatedSeconds": 900,
+      "context": {
+        "tv": "La radio de secours est entre vos mains. L'aube est encore loin.",
+        "phone": "L'aube est encore loin."
+      },
+      "prompt": "Comment l'attendre ?",
+      "choices": [
+        { "id": "veiller", "label": "Veiller ensemble", "next": { "autoEnding": true } },
+        { "id": "dormir", "label": "Dormir à tour de rôle", "next": { "autoEnding": true } }
+      ]
     }
   },
   "endings": [
@@ -166,8 +181,11 @@
       "title": "L'appel passe",
       "tone": "victoire",
       "music": "mus_fin_victoire",
-      "lines": [{ "text": "La radio grésille, puis une voix répond." }],
-      "condition": { "all": [{ "itemShown": "plaque" }, { "not": { "wounded": "ines" } }] },
+      "lines": [
+        { "text": "La radio grésille, puis une voix répond." },
+        { "text": "La plaque est encore sur la table.", "condition": { "itemShown": "plaque" } }
+      ],
+      "condition": { "all": [{ "hasItem": "plaque" }, { "not": { "wounded": "ines" } }] },
       "survivors": { "gte": 2 }
     },
     {

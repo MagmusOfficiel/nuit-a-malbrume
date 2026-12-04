@@ -1,8 +1,8 @@
 // Validation d'une aventure en deux temps :
 //  1. structure : JSON Schema (adventures/schema.json, draft 2020-12, via Ajv) ;
 //  2. cohérence : références croisées que JSON Schema ne sait pas exprimer
-//     (scènes, fins, personnages, choix, drapeaux et compteurs existants, bornes min <= max,
-//     absence d'impasses…).
+//     (scènes, fins, personnages, objets, choix, drapeaux et compteurs existants, bornes
+//     min <= max, absence d'impasses…), puis, en version 2, les règles de conception (rules.js).
 // Les erreurs bloquent le chargement de l'aventure ; les avertissements signalent
 // un défaut probable (scène inatteignable, règle de suite sans cas par défaut…).
 
@@ -10,6 +10,8 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { normalizeNext, liveRules } from './graph.js';
+import { checkDesignRules } from './rules.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const schemaPath = join(here, '..', 'schema.json');
@@ -42,13 +44,7 @@ function formatAjvError(err) {
   return { path, message };
 }
 
-/** Normalise le champ « next » en liste de règles { when?, scene? | ending? | autoEnding? }. */
-export function normalizeNext(next) {
-  if (next === undefined || next === null) return [];
-  if (typeof next === 'string') return [{ scene: next }];
-  if (Array.isArray(next)) return next;
-  return [next];
-}
+export { normalizeNext };
 
 /** Parcourt une condition et appelle visit(cond) pour chaque nœud. */
 function walkCondition(cond, visit) {
@@ -57,14 +53,6 @@ function walkCondition(cond, visit) {
   if (Array.isArray(cond.all)) cond.all.forEach((c) => walkCondition(c, visit));
   if (Array.isArray(cond.any)) cond.any.forEach((c) => walkCondition(c, visit));
   if (cond.not) walkCondition(cond.not, visit);
-}
-
-/** Suites que le moteur peut réellement suivre : rien après la première règle sans « when ». */
-function liveRules(next) {
-  const rules = normalizeNext(next);
-  const fallback = rules.findIndex((r) => !r.when);
-  // Aucune règle par défaut : le moteur retombe sur la sélection automatique d'une fin.
-  return fallback === -1 ? [...rules, { autoEnding: true }] : rules.slice(0, fallback + 1);
 }
 
 /** Suites d'une scène ; openOnly : seulement les choix ouverts à tous et sans condition. */
@@ -124,9 +112,21 @@ function checkReferences(adv) {
     err('/characters', `il faut au moins ${adv.players.max} personnages (un par joueur possible)`);
   }
 
+  const itemIds = new Set();
+  (adv.items || []).forEach((item, i) => {
+    if (itemIds.has(item.id)) err(`/items/${i}/id`, `objet en double « ${item.id} »`);
+    itemIds.add(item.id);
+  });
+
   const checkCharacter = (path, id) => {
     if (!characterIds.has(id)) err(path, `personnage inconnu « ${id} »`);
   };
+  const checkItem = (path, id) => {
+    if (!itemIds.has(id)) err(path, `objet inconnu « ${id} »`);
+  };
+  (adv.items || []).forEach((item, i) => {
+    if (item.holder !== undefined) checkCharacter(`/items/${i}/holder`, item.holder);
+  });
   const checkTarget = (path, target) => {
     if (!DYNAMIC_TARGETS.has(target)) checkCharacter(path, target);
   };
@@ -142,6 +142,10 @@ function checkReferences(adv) {
       if (c.alive !== undefined) checkCharacter(path, c.alive);
       if (c.dead !== undefined) checkCharacter(path, c.dead);
       if (c.played !== undefined) checkCharacter(path, c.played);
+      if (c.wounded !== undefined) checkCharacter(path, c.wounded);
+      if (c.hasItem !== undefined) checkItem(path, c.hasItem);
+      if (c.by !== undefined) checkCharacter(path, c.by);
+      if (c.itemShown !== undefined) checkItem(path, c.itemShown);
       if (c.menace) checkRange(path, c.menace);
       if (c.survivors) checkRange(path, c.survivors);
     });
@@ -160,6 +164,13 @@ function checkReferences(adv) {
       if (e.counter !== undefined && !counterIds.has(e.counter)) err(p, `compteur non déclaré « ${e.counter} »`);
       if (e.kill !== undefined) checkTarget(`${p}/kill`, e.kill);
       if (e.secret) checkTarget(`${p}/secret/to`, e.secret.to);
+      if (e.wound !== undefined) checkTarget(`${p}/wound`, e.wound);
+      if (e.heal !== undefined) checkTarget(`${p}/heal`, e.heal);
+      if (e.giveItem !== undefined) {
+        checkItem(`${p}/giveItem`, e.giveItem);
+        checkTarget(`${p}/to`, e.to);
+      }
+      if (e.takeItem !== undefined) checkItem(`${p}/takeItem`, e.takeItem);
     });
   };
 
@@ -214,6 +225,39 @@ function checkReferences(adv) {
         checkLines(`${p}/lines`, choice.lines);
         checkEffects(`${p}/effects`, choice.effects);
         checkNext(`${p}/next`, choice.next, sceneId);
+
+        const variantFor = new Set();
+        (choice.variants || []).forEach((v, j) => {
+          checkCharacter(`${p}/variants/${j}/for`, v.for);
+          if (variantFor.has(v.for)) err(`${p}/variants/${j}/for`, `deux variantes pour « ${v.for} »`);
+          variantFor.add(v.for);
+        });
+        const hiddenFor = new Set((choice.variants || []).filter((v) => v.hidden).map((v) => v.for));
+        if (adv.characters.every((c) => hiddenFor.has(c.id))) {
+          err(`${p}/variants`, 'choix masqué pour tous les personnages');
+        }
+      });
+
+      const actionIds = new Set();
+      (scene.personalActions || []).forEach((action, i) => {
+        const p = `${base}/personalActions/${i}`;
+        if (actionIds.has(action.id)) err(`${p}/id`, `action personnelle en double « ${action.id} »`);
+        actionIds.add(action.id);
+        if (action.for !== undefined) checkCharacter(`${p}/for`, action.for);
+        if (action.requiresItem !== undefined) checkItem(`${p}/requiresItem`, action.requiresItem);
+        if (action.condition) checkCondition(`${p}/condition`, action.condition);
+        action.outcomes.forEach((o, j) => {
+          const op = `${p}/outcomes/${j}`;
+          if (o.when) checkCondition(`${op}/when`, o.when);
+          checkEffects(`${op}/effects`, o.effects);
+          if (o.announce === 'private' && (o.effects || []).some((e) => e.kill !== undefined || e.wound !== undefined)) {
+            warn(`${op}/announce`, 'une blessure ou une mort est publique : annoncer cette issue à la télé');
+          }
+        });
+        const last = action.outcomes[action.outcomes.length - 1];
+        if (last.when !== undefined || last.chance !== undefined) {
+          warn(`${p}/outcomes`, 'la dernière issue ne devrait avoir ni « when » ni « chance »');
+        }
       });
       if (scene.decidedBy !== undefined) checkCharacter(`${base}/decidedBy`, scene.decidedBy);
       if (
@@ -236,6 +280,11 @@ function checkReferences(adv) {
       (pz.privateClues || []).forEach((c, i) => {
         // v2 : un indice privé peut viser le détenteur d'un objet (holderOf) au lieu d'un personnage.
         if (c.for !== undefined) checkCharacter(`${base}/puzzle/privateClues/${i}/for`, c.for);
+        if (c.holderOf !== undefined) checkItem(`${base}/puzzle/privateClues/${i}/holderOf`, c.holderOf);
+      });
+      (pz.tvClues || []).forEach((c, i) => {
+        if (c.item !== undefined) checkItem(`${base}/puzzle/tvClues/${i}/item`, c.item);
+        if (c.about !== undefined) checkCharacter(`${base}/puzzle/tvClues/${i}/about`, c.about);
       });
       for (const key of ['onSuccess', 'onTimeout']) {
         checkLines(`${base}/puzzle/${key}/lines`, pz[key].lines);
@@ -302,6 +351,14 @@ function checkReferences(adv) {
     else if (!alwaysCanEnd.has(id)) {
       warn(`/scenes/${id}`, 'impasse possible : la fin dépend d’un choix conditionnel ou réservé');
     }
+  }
+
+  // Règles de conception de la version 2 (rules.js) : seulement si les références sont saines.
+  if (adv.schemaVersion === 2 && errors.length === 0) {
+    checkDesignRules(adv, {
+      error: (rule, path, message) => errors.push({ path, message, rule }),
+      warn: (rule, path, message) => warnings.push({ path, message, rule })
+    });
   }
 
   return { errors, warnings };

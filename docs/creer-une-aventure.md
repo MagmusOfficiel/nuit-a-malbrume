@@ -274,6 +274,7 @@ Ouvrir [`mini-aventure.json`](../adventures/examples/mini-aventure.json) à côt
 
 - `npm run validate:adventures` valide le catalogue et les exemples. Pour un seul fichier : `node adventures/scripts/validate.js adventures/catalog/ma-cabane.json`.
 - La validation contrôle le format, les références croisées et les impasses.
+- En `schemaVersion: 2`, elle vérifie aussi les règles de conception (noms dans les votes, indices accessibles, codes sans fragment, risques, contextes, durées, fins) : voir [`architecture.md`](architecture.md) §19.
 - `npm test` ajoute les exigences du tableau « Exigences pour le catalogue ».
 - Jouer au moins une partie en vrai pour juger le rythme et la lisibilité des textes.
 

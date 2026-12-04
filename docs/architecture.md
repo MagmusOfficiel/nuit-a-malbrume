@@ -80,11 +80,11 @@ buildSync(state, viewer, env)          // -> charge utile de session:sync
 | `PERSONAL_ACTION` (v2) | `action:perform` | `playerId`, `voteId`, `actionId` |
 | `ITEM_EXAMINE` (v2) | `item:examine` | `playerId`, `itemId` |
 | `ITEM_SHOW` (v2) | `item:show` | `playerId`, `itemId` |
-| `SOUND_SETTINGS` (v2) | `host:sound` | `playerId`, `volume?`, `muted?` |
+| `SOUND_SETTINGS` (v2) | `audio:set` | `playerId`, `volume?`, `muted?` |
 
 ### 2.2 Contenu minimal de l'état
 
-`code`, `phase`, `resumePhase`, `stepId` (incrémenté à chaque nouvelle étape), `players[]` (`id`, `name`, `characterId`, `connected`, `away`, `isHost`, `joinOrder`), `adventureId`, `assignMode`, `characters{ id: { alive, wounded } }`, `flags`, `counters`, `menace`, `firedThresholds[]`, `sceneId`, `queue[]` (étapes restant à jouer : lignes, morts, suite), `vote` (dont `actions{ playerId: actionId }` et `pendingKills[]`, v2), `puzzle`, `secrets{ playerId: [] }`, `actionResults{ playerId: [] }` (v2), `items{ itemId: { holder, shown, examinedBy[] } }` (v2), `sound{ volume, muted, ambience, music }` (v2), `deaths[]`, `endingId`, `timer`.
+`code`, `phase`, `resumePhase`, `stepId` (incrémenté à chaque nouvelle étape), `players[]` (`id`, `name`, `characterId`, `connected`, `away`, `isHost`, `joinOrder`), `adventureId`, `assignMode`, `characters{ id: { alive, wounded } }`, `flags`, `counters`, `menace`, `firedThresholds[]`, `sceneId`, `queue[]` (étapes restant à jouer : lignes, morts, suite), `vote` (dont `actions{ playerId: actionId }` et `pendingKills[]`, v2), `puzzle`, `secrets{ playerId: [] }`, `actionResults{ playerId: [] }` (v2), `items{ itemId: { holder, shown, examinedBy[] } }` (v2), `audio{ volume, muted }` et `ambience` (v2), `deaths[]`, `endingId`, `timer`.
 
 ## 3. Flux entre télé, serveur et téléphones
 
@@ -389,7 +389,7 @@ Le protocole reste en version 1 : les ajouts sont des champs et des événements
 Règles :
 
 1. Les variantes sont résolues par le moteur au moment de construire le `vote:open` **de chaque joueur**. Elles ne partent jamais à la télé ni à un autre joueur.
-2. La télé et la révélation utilisent toujours le `label` commun.
+2. La télé utilise toujours le `label` commun. À la révélation, un joueur visé par une variante `label` reçoit sa version dans son `vote:result` (et dans `session:sync`), jamais le libellé commun ; les voix comptent pour le même `choiceId`.
 3. Un choix masqué pour au moins un joueur suit la règle des choix réservés à la révélation : il n'apparaît dans `tally` que s'il a reçu une voix ou gagné (ADR-15).
 4. Un personnage non joué ou mort n'a pas de variante à appliquer.
 5. Si un joueur n'a plus aucun choix visible, il reçoit `canVote: false` et n'est pas attendu au vote.
@@ -457,7 +457,7 @@ Seule la télé joue des sons ; les téléphones restent muets (ADR-13). Les ide
 
 Le serveur calcule l'ambiance et la musique et les envoie (`scene:state.sound`, `sound:music`) : la télé ne déduit rien de la Menace.
 
-**Volume et coupure.** Réservés à l'hôte (`host:sound`, sinon `NOT_HOST`), possibles dans toutes les phases, pause comprise. Le serveur garde `sound { volume, muted }` (défaut 80 et `false`) et le relaie à la salle (`sound:settings`). La télé l'applique ; le téléphone de l'hôte affiche le réglage courant.
+**Volume et coupure.** Réservés à l'hôte (`audio:set`, sinon `NOT_HOST`), possibles dans toutes les phases, pause comprise. Le serveur garde `audio { volume, muted }` (défaut 80 et `false`) et le relaie à la salle (`audio:set`). La télé l'applique ; le téléphone de l'hôte affiche le réglage courant.
 
 **Fichiers.** `assets/sounds/<repère>.mp3`, MP3 mono, 96 kbit/s ; boucles (`amb_*`, `mus_*`) de 30 s à 2 min, sans blanc aux extrémités. Licences libres seulement (CC0 ou CC-BY, crédits dans `assets/sounds/CREDITS.md`). Un fichier absent ou illisible donne un silence, sans erreur affichée.
 
@@ -493,7 +493,23 @@ Priorité pour un décor : `image` (v2), puis `media.background` (v1), puis la c
 
 `estimatedSeconds` est la durée vécue d'une scène : narration, vote ou énigme (temps moyen, pas le minuteur maximal) et narration de l'issue. Une scène est un **danger** si `danger: true`, ou si un de ses effets tue ou blesse (`onEnter`, choix, actions personnelles, issues d'énigme).
 
-Contrôles à ajouter à `validateAdventure()` pour une aventure `schemaVersion: 2` (le schéma vérifie déjà la présence des champs) :
+Contrôles appliqués par `validateAdventure()`. Les références inconnues, les doublons et les contrôles sur les actions personnelles valent pour toute aventure ; le reste seulement en `schemaVersion: 2` (`adventures/src/rules.js`), une fois le schéma et les références sains.
+
+**Règles de conception (v2).** Chaque message porte un champ `rule`.
+
+| `rule` | Contrôle | Niveau |
+|---|---|---|
+| `noms` | Un libellé de choix qui cite un personnage a une variante ou un masquage pour lui, et la variante ne cite plus son nom. Si `prompt` ou `context.phone` le cite, tous les choix qu'il peut voir ont une variante ou un masquage pour lui. Une action personnelle qui le cite est réservée à un autre (`for`). `context.tv` n'est pas concerné. Nom en mot entier, casse respectée | Erreur |
+| `indices` | Les objets de `tvClues[].item` et `privateClues[].holderOf` sont garantis sur **tous** les chemins avant l'énigme (détenteur initial, `giveItem`, condition `hasItem` ou `itemShown` ; jamais par une action personnelle, facultative ; ni avec `fallback: "none"`). Un indice privé n'a pas `fallback: "none"` | Erreur |
+| `code` | Énigme `code` : indices privés détenus par au moins 2 personnages différents, `reasoning` déclaré, aucun motif à trous (`20**`, `..04`) ni 2 chiffres consécutifs de la réponse dans les textes de l'énigme et de ses objets liés | Erreur |
+| `risque` | Une action risquée (`moyen`, `eleve`, ou dont une issue nuit) a un `riskHint` non vide, différent du libellé | Erreur |
+| `contexte` | `context.tv` et `context.phone` non vides sur chaque vote | Erreur |
+| `duree` | Voir le tableau suivant | |
+| `fins` | Aucune fin n'est impossible (non citée sans `autoEnding`, masquée par une fin sans condition, survivants impossibles, drapeau jamais posé). La preuve d'atteignabilité reste la simulation (`packages/engine/test/endings.test.js`) | Erreur |
+
+Pour un détenteur d'objet qui n'est pas connu d'avance (plusieurs `giveItem` possibles, `@actor`…), la règle `code` le compte comme un détenteur à part.
+
+**Durées et autres contrôles.**
 
 | Contrôle | Niveau |
 |---|---|
@@ -507,5 +523,6 @@ Contrôles à ajouter à `validateAdventure()` pour une aventure `schemaVersion:
 | Un objet en double dans `items` | Erreur |
 | Dernière issue d'une action personnelle avec `when` ou `chance` | Avertissement |
 | Issue `announce: "private"` dont un effet tue ou blesse | Avertissement |
-| Une énigme v2 sans aucun indice lié à un objet ou à un personnage (`item`, `about`, `holderOf` ou `for`), ou sans `reasoning` | Avertissement |
+| Une énigme v2 sans aucun indice lié à un objet ou à un personnage (`item`, `about`, `holderOf` ou `for`), ou, hors type `code` (erreur dans ce cas), sans `reasoning` | Avertissement |
+| Une fin peut être atteinte sans avoir rencontré aucun danger | Erreur |
 | Un choix masqué pour tous les personnages | Erreur |
