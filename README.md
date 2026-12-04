@@ -7,7 +7,7 @@ Jeu d'aventure narratif à choix, joué à plusieurs dans la même pièce. La t�
 Il faut une télé (Android TV, Google TV ou Fire TV Android) et de 2 à 6 téléphones avec un navigateur. **Rien n'est à installer sur les téléphones.**
 
 1. **Installer l'appli sur la télé** (une seule fois par télé). Télécharger l'APK depuis GitHub Actions et l'installer. Pas à pas : [`docs/deploiement.md`](docs/deploiement.md), partie 2.
-2. **Ouvrir l'appli sur la télé une minute avant de jouer.** Le serveur gratuit (Render) se met en veille quand personne ne s'en sert : le premier chargement prend environ 50 secondes. L'appli affiche « Réveil du serveur… » pendant l'attente.
+2. **Ouvrir l'appli sur la télé une minute avant de jouer.** Le serveur gratuit (Render) se met en veille quand personne ne s'en sert : le premier chargement prend environ 50 secondes (estimation, non mesurée). L'appli affiche « Réveil du serveur… » pendant l'attente.
 3. Sur la télé, choisir **Créer une salle**. Un code à 4 lettres et un QR code s'affichent.
 4. Chaque joueur **scanne le QR code**, ou ouvre **https://nuit-a-malbrume.onrender.com** dans son navigateur et tape le code à 4 lettres. Il tape ensuite son prénom.
 5. Le premier arrivé, l'hôte, choisit l'aventure et lance la partie. Chacun vote sur son téléphone. Le choix majoritaire l'emporte : la télé ne montre jamais les boutons de choix.

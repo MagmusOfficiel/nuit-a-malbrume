@@ -69,6 +69,8 @@ Le PC et les téléphones doivent être sur le même Wi-Fi.
    git push -u origin master
    ```
    Le push lance déjà le workflow « APK Android TV ».
+5. Vérifier que le dépôt est **privé** : sur la page du dépôt, **Settings → General**, zone **Danger Zone**. Si le bouton **Make public** apparaît, le dépôt est privé. Cocher :
+   - [ ] le dépôt est privé (non vérifié à la rédaction de ce document : à confirmer par l'utilisateur) ;
 
 ## Étape 3 : mettre le serveur sur Render
 
@@ -82,7 +84,7 @@ Détails et pannes fréquentes : [`deploiement.md`](deploiement.md).
 ## Étape 4 : construire l'APK
 
 1. Sur GitHub : **Settings → Secrets and variables → Actions → Variables → New repository variable**. Nom `SERVER_URL`, valeur `https://<nom>.onrender.com` (sans `/` à la fin).
-2. Onglet **Actions → APK Android TV → Run workflow**. Ce nouveau lancement est nécessaire : celui du push a été construit sans l'adresse.
+2. Onglet **Actions → APK Android TV → Run workflow**. Ce lancement est nécessaire si la variable `SERVER_URL` a été créée après le push : le run du push initial a été construit sans elle. Un lancement manuel réussi (run `05a3b6e`, avec la variable) contient déjà l'adresse ; relancer seulement si la variable a changé.
 3. Cocher :
    - [ ] l'exécution finit avec une coche verte (sinon, copier les dernières lignes de l'étape en rouge et les transmettre) ;
    - [ ] l'artefact **nuit-a-malbrume-tv** se télécharge et contient un fichier `.apk`.

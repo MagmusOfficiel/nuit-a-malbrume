@@ -24,6 +24,8 @@ Seule vérification relancée : `npm test`, 321 réussis, 1 ignoré. Les essais 
 
 Relance du 2026-12-04 (T-20) : `npm test`, 321 réussis, aucun ignoré. L'ancien test ignoré venait d'un fichier vide, supprimé (voir [`packages/engine/README.md`](../packages/engine/README.md#tests)).
 
+Relance du 2026-12-04 (T-24) : `npm test`, 25 fichiers, 324 tests réussis, aucun ignoré.
+
 ## 1. Bug bloquant trouvé et corrigé
 
 | | |

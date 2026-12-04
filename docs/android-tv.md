@@ -38,14 +38,14 @@ GitHub Actions est gratuit pour un dépôt public ; un dépôt privé dispose d'
 
 ### Run de référence
 
-Le premier run du dépôt [MagmusOfficiel/nuit-a-malbrume](https://github.com/MagmusOfficiel/nuit-a-malbrume) a réussi : tests, build du client télé, APK de debug et publication de l'artefact.
+Le premier run du dépôt `<compte>/<dépôt>` (remplacer par le compte GitHub et le nom du dépôt du projet) a réussi : tests, build du client télé, APK de debug et publication de l'artefact.
 
 | Date | Lien du run | Commit | Artefact |
 | --- | --- | --- | --- |
-| 4 décembre 2026 | [run n° 1](https://github.com/MagmusOfficiel/nuit-a-malbrume/actions/runs/47307591263) | `ac10377` | `nuit-a-malbrume-tv` (environ 4,5 Mo, APK de debug), disponible jusqu'au 4 mars 2027 |
-| 4 décembre 2026 | [run n° 47348293374](https://github.com/MagmusOfficiel/nuit-a-malbrume/actions/runs/47348293374) | `05a3b6e` | `nuit-a-malbrume-tv` (APK de debug), réussi, déclenché à la main |
+| 4 décembre 2026 | run n° 1 (`https://github.com/<compte>/<dépôt>/actions/runs/47307591263`) | `ac10377` | `nuit-a-malbrume-tv` (environ 4,5 Mo, APK de debug), disponible jusqu'au 4 mars 2027 |
+| 4 décembre 2026 | run n° 47348293374 (`https://github.com/<compte>/<dépôt>/actions/runs/47348293374`) | `05a3b6e` | `nuit-a-malbrume-tv` (APK de debug), réussi, déclenché à la main |
 
-Pour télécharger l'APK : se connecter à GitHub, ouvrir le lien du run, puis cliquer sur **nuit-a-malbrume-tv** dans la section « Artifacts » en bas de page. Après expiration, relancer le workflow avec **Run workflow**. Les runs sont listés dans l'onglet [Actions](https://github.com/MagmusOfficiel/nuit-a-malbrume/actions).
+Pour télécharger l'APK : se connecter à GitHub, ouvrir le lien du run, puis cliquer sur **nuit-a-malbrume-tv** dans la section « Artifacts » en bas de page. Après expiration, relancer le workflow avec **Run workflow**. Les runs sont listés dans l'onglet **Actions** du dépôt sur GitHub.
 
 **Adresse du serveur dans cet APK :** la variable `SERVER_URL` était définie à `https://nuit-a-malbrume.onrender.com` au moment du run `05a3b6e` (contrôle de la valeur par comparaison, T-22). Si la télé demande quand même l'adresse au démarrage, la saisir, puis vérifier la variable (§ 2) et relancer le workflow. L'APK n'a pas encore été installé ni essayé sur un appareil.
 
