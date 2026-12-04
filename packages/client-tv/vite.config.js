@@ -8,6 +8,9 @@ export default defineConfig({
   plugins: [react()],
   // Chemins relatifs : le même build est servi sur /tv/ par le serveur et embarqué dans l'APK.
   base: './',
+  // Images et sons partagés (docs/architecture.md §17 et §18) : copiés dans dist, donc servis sur /tv/
+  // et embarqués dans l'APK.
+  publicDir: '../../assets',
   server: {
     host: true,
     port: 5174,

@@ -35,9 +35,10 @@ flowchart LR
 |---|---|---|---|
 | **engine** | `packages/engine` | Machine à états, joueurs et personnages, votes, tirages, conditions, effets, Menace, énigmes, morts, fins. Produit les messages à envoyer. | Aucune entrée/sortie, aucun `setTimeout`, aucun socket, aucun `Date.now()` ni `Math.random()` direct. **Aucune logique d'histoire** : pas un identifiant de scène, de personnage ou de fin dans le code. |
 | **server** | `packages/server` | HTTP Express (fichiers statiques des deux clients, santé), Socket.IO, codes de salle, jetons, connexions et reconnexions, minuteurs réels, routage des messages, chargement du catalogue. | Aucune règle de jeu : il traduit les événements en actions du moteur. |
-| **client-tv** | `packages/client-tv` | Salle (code + QR), narration, décors, sons, pastilles de vote, révélation, pièce ou roulette, énigme, Menace, minuteurs, mort, fin, pause. | **Jamais de boutons de choix.** Aucun indice privé ni secret (sauf repli `tv`). Aucune règle. |
-| **client-phone** | `packages/client-phone` | Rejoindre, choisir un personnage, voter, saisir les réponses, demander l'indice, lire ses informations secrètes, commandes de l'hôte. | Ne reçoit ni les réponses d'énigme ni les scènes futures. Aucune règle. |
+| **client-tv** | `packages/client-tv` | Salle (code + QR), narration, contexte du vote, décors, sons (ambiance, effets, musique de Menace), pastilles de vote, révélation, pièce ou roulette, énigme, objets montrés, annonces d'actions personnelles, Menace, minuteurs, mort, fin, pause. | **Jamais de boutons de choix.** Aucun indice privé, secret, variante, action personnelle ni inventaire (sauf repli `tv` et objets montrés). Aucune règle. |
+| **client-phone** | `packages/client-phone` | Rejoindre, choisir un personnage, voter (avec ses variantes), actions personnelles, inventaire (examiner, montrer), saisir les réponses, demander l'indice, lire ses informations secrètes, commandes de l'hôte (dont volume et coupure du son de la télé). | Ne reçoit ni les réponses d'énigme ni les scènes futures. Ne joue aucun son. Aucune règle. |
 | **adventures** | `adventures` | Aventures JSON, JSON Schema, validation, chargement (`loadCatalog`, `summarizeAdventure`). | Aucun code propre à une aventure. |
+| **assets** | `assets` | Images et sons, au même endroit pour la télé, l'APK et le téléphone (§17, §18). | Aucun code. |
 
 Dépendances autorisées : `server` → `engine`, `adventures`. Les clients peuvent importer uniquement `constants.js` et `phases.js` du moteur (code sans dépendance Node). `engine` ne dépend d'aucun autre paquet.
 
@@ -76,10 +77,14 @@ buildSync(state, viewer, env)          // -> charge utile de session:sync
 | `ANSWER` | `puzzle:answer` | `playerId`, `puzzleId`, `answer` |
 | `HINT` | `puzzle:requestHint` | `playerId`, `puzzleId` |
 | `TIMEOUT` | minuteur du serveur | `timerId` |
+| `PERSONAL_ACTION` (v2) | `action:perform` | `playerId`, `voteId`, `actionId` |
+| `ITEM_EXAMINE` (v2) | `item:examine` | `playerId`, `itemId` |
+| `ITEM_SHOW` (v2) | `item:show` | `playerId`, `itemId` |
+| `SOUND_SETTINGS` (v2) | `host:sound` | `playerId`, `volume?`, `muted?` |
 
 ### 2.2 Contenu minimal de l'état
 
-`code`, `phase`, `resumePhase`, `stepId` (incrémenté à chaque nouvelle étape), `players[]` (`id`, `name`, `characterId`, `connected`, `away`, `isHost`, `joinOrder`), `adventureId`, `assignMode`, `characters{ id: { alive } }`, `flags`, `counters`, `menace`, `firedThresholds[]`, `sceneId`, `queue[]` (étapes restant à jouer : lignes, morts, suite), `vote`, `puzzle`, `secrets{ playerId: [] }`, `deaths[]`, `endingId`, `timer`.
+`code`, `phase`, `resumePhase`, `stepId` (incrémenté à chaque nouvelle étape), `players[]` (`id`, `name`, `characterId`, `connected`, `away`, `isHost`, `joinOrder`), `adventureId`, `assignMode`, `characters{ id: { alive, wounded } }`, `flags`, `counters`, `menace`, `firedThresholds[]`, `sceneId`, `queue[]` (étapes restant à jouer : lignes, morts, suite), `vote` (dont `actions{ playerId: actionId }` et `pendingKills[]`, v2), `puzzle`, `secrets{ playerId: [] }`, `actionResults{ playerId: [] }` (v2), `items{ itemId: { holder, shown, examinedBy[] } }` (v2), `sound{ volume, muted, ambience, music }` (v2), `deaths[]`, `endingId`, `timer`.
 
 ## 3. Flux entre télé, serveur et téléphones
 
@@ -131,7 +136,7 @@ Les noms sont les valeurs de `PHASES`.
 | Choix de l'aventure | `adventureSelect` | Liste des aventures | L'hôte choisit |
 | Attribution des personnages | `characterAssign` | Personnages et joueurs | Choix du personnage ; l'hôte lance |
 | Narration | `narration` | Décor, texte, dialogues | « Regardez la télé » ; secrets ; commandes hôte |
-| Vote | `vote` | Question, minuteur, pastilles | Boutons de choix |
+| Vote | `vote` | Question, contexte (v2), minuteur, pastilles, annonces d'actions personnelles (v2) | Contexte court, boutons de choix (avec variantes), actions personnelles (v2) |
 | Révélation | `reveal` | Répartition, pièce ou roulette | Résultat |
 | Énigme | `puzzle` | Énoncé, indices communs, minuteur, Menace | Indices privés, saisie, indice payant |
 | Mort | `death` | Annonce de la mort | Annonce ; le joueur mort devient spectateur |
@@ -271,7 +276,7 @@ Une phase vide est sautée. S'il ne reste aucun joueur vivant, la partie va à l
 
 ## 8. Format des aventures
 
-La référence est [`adventures/schema.json`](../adventures/schema.json) (`schemaVersion` 1). L'exemple complet est `adventures/examples/mini-aventure.json`.
+La référence est [`adventures/schema.json`](../adventures/schema.json) (`schemaVersion` 1 ou 2, voir §12). L'exemple complet en version 1 est `adventures/examples/mini-aventure.json` ; l'exemple de référence de la version 2 est `adventures/test/fixtures/v2-complet.json`.
 
 | Élément | Contenu |
 |---|---|
@@ -322,6 +327,9 @@ Tout est gratuit : aucun service ni SDK payant, pas de Chromecast, pas de base d
 | Messages en retard après un changement d'étape | Vote compté sur la mauvaise question | `voteId`, `puzzleId`, `stepId` obligatoires, sinon `STALE` |
 | Aventure incohérente (vote sans aucun choix) | Partie bloquée | Garder au moins un choix sans `condition` ni `onlyFor` (avertissement du validateur, à traiter comme une erreur) |
 | Fuite d'informations privées | Énigmes gâchées | Envoi ciblé et tests du moteur sur le champ `to` |
+| Fuite par les données v2 (variante masquée, action privée, inventaire, `examineText`) | La télé ou un autre joueur apprend ce qu'il ne devait pas savoir | Règles de §13 à §15 : envoi au seul salon `player:<CODE>:<playerId>` ; la télé ne reçoit un objet qu'à `item:show`. Tests anti-triche à étendre dans `packages/server/test/security.test.js` |
+| Image ou son absent | Écran vide ou erreur | Repli sur l'illustration actuelle, silence pour un son (§17, §18) ; le serveur répond 404 sous `/images/` et `/sounds/` |
+| APK trop lourd à cause des médias | Installation lente sur la télé | Formats et tailles imposés en §17 (sons) et §18 (images) |
 
 ## 11. Décisions (ADR)
 
@@ -335,3 +343,169 @@ Tout est gratuit : aucun service ni SDK payant, pas de Chromecast, pas de base d
 | ADR-6 | Plus aucun joueur vivant : la partie se termine, même s'il reste des personnages non joués | Personne ne peut plus agir | À valider (vérifier que les 7 fins restent atteignables) |
 | ADR-7 | La coupure de la télé ne met pas en pause | L'hôte garde la main ; la télé se resynchronise | À valider |
 | ADR-8 | L'APK embarque `client-tv` au lieu d'ouvrir l'URL distante | Écran d'attente affichable même quand le serveur dort ; il faut reconstruire l'APK si l'adresse change | À valider |
+| ADR-9 | Format v2 additif : `schemaVersion` 1 ou 2 ; tous les champs v2 sont facultatifs en v1, et la v2 rend obligatoires `context`, `estimatedSeconds` et une durée de 45 à 60 min | Les aventures existantes restent valides sans retouche ; une aventure réécrite ne peut pas oublier les champs qui comptent | Adoptée |
+| ADR-10 | Une action personnelle est résolue dès sa réception ; seules les morts qu'elle provoque attendent la clôture du vote | Retour immédiat au joueur, sans changer la liste des votants pendant le vote | À valider |
+| ADR-11 | Les objets d'un personnage qui meurt passent à un personnage vivant joué, tiré au hasard | Une énigme ne devient pas insoluble parce que le porteur de l'objet est mort | À valider |
+| ADR-12 | Un seul dossier `assets/`, copié par Vite (`publicDir`) dans les deux builds | Une seule source pour la télé, l'APK et le téléphone ; l'APK fonctionne même si le serveur dort | Adoptée |
+| ADR-13 | Seule la télé joue des sons ; seul l'hôte règle leur volume ou les coupe | Pas d'écho entre six téléphones ; un réglage unique pour la pièce | Adoptée |
+| ADR-14 | La Menace reste publique, même quand elle monte à cause d'une action privée | La jauge est la tension partagée du groupe ; le texte de l'action, lui, reste privé | À valider |
+| ADR-15 | Un choix masqué pour au moins un joueur n'apparaît dans la répartition que s'il a reçu une voix ou gagné | Le joueur visé ne découvre pas l'option « trahison » si personne ne l'a choisie | À valider |
+
+## 12. Format d'aventure v2
+
+La version 2 du format ajoute sept éléments. Tous sont **facultatifs** dans une aventure `schemaVersion: 1` : les aventures actuelles (`adventures/catalog`, `adventures/examples`) valident sans retouche, ce que vérifie `adventures/test/schema-v2.test.js`.
+
+| Élément | Où dans le JSON | Section |
+|---|---|---|
+| Contexte d'un vote | `scenes.<id>.context { tv, phone }` (scène `choice`) | §13 |
+| Variantes par personnage | `choices[].variants[] { for, label \| hidden }` | §13 |
+| Actions personnelles | `scenes.<id>.personalActions[]` (scène `choice`) | §14 |
+| Objets et inventaire | `items[]`, effets `giveItem` et `takeItem`, conditions `hasItem` et `itemShown` | §15 |
+| Blessures | effets `wound` et `heal`, condition `wounded` | §14 |
+| Énigmes liées aux objets et aux personnages | `tvClues[].item`, `tvClues[].about`, `privateClues[].holderOf`, `puzzle.reasoning[]` | §16 |
+| Repères sonores | `sound.menaceMusic`, `scenes.<id>.sound`, `lines[].sfx`, `kill.sfx`, `endings[].music` | §17 |
+| Images | `scenes.<id>.image`, `items[].image`, `endings[].image`, convention de chemins | §18 |
+| Durées | `scenes.<id>.estimatedSeconds`, `scenes.<id>.danger` | §19 |
+
+**Exigences propres à `schemaVersion: 2`** (contrôlées par le schéma) :
+
+- chaque scène porte `estimatedSeconds` ;
+- chaque scène `choice` porte `context` ;
+- `durationMinutes.min` ≥ 45 et `durationMinutes.max` ≤ 60.
+
+Nouvelle cible dynamique d'effet : `@actor`, le personnage qui a fait l'action personnelle. Hors d'une action personnelle, `@actor` ne désigne personne et l'effet est sans effet.
+
+Le protocole reste en version 1 : les ajouts sont des champs et des événements nouveaux, qu'un client plus ancien ignore.
+
+## 13. Contexte et variantes
+
+**Contexte.** `context.tv` (1 à 3 phrases, 360 caractères au plus) est affiché sur la télé pendant tout le vote, sous la question. `context.phone` (une phrase, 100 caractères au plus) est affiché au-dessus des choix sur chaque téléphone. Ni l'un ni l'autre n'est secret.
+
+**Variantes.** Une variante vise le joueur qui incarne `for` :
+
+- `label` : ce joueur voit ce libellé, à la 1re personne (« Je soigne la cheville de Tom »), au lieu du libellé commun ;
+- `hidden: true` : le choix est retiré de la liste de ce joueur. Il ne peut pas le voter (`NOT_ALLOWED`).
+
+Règles :
+
+1. Les variantes sont résolues par le moteur au moment de construire le `vote:open` **de chaque joueur**. Elles ne partent jamais à la télé ni à un autre joueur.
+2. La télé et la révélation utilisent toujours le `label` commun.
+3. Un choix masqué pour au moins un joueur suit la règle des choix réservés à la révélation : il n'apparaît dans `tally` que s'il a reçu une voix ou gagné (ADR-15).
+4. Un personnage non joué ou mort n'a pas de variante à appliquer.
+5. Si un joueur n'a plus aucun choix visible, il reçoit `canVote: false` et n'est pas attendu au vote.
+
+## 14. Actions personnelles
+
+Une action personnelle est un bouton proposé sur le téléphone **en même temps que le vote du groupe**. Elle ne compte pas comme un vote et ne retarde pas la clôture.
+
+**Qui la voit.** À l'ouverture du vote, le moteur calcule pour chaque joueur vivant les actions dont `for` est absent ou désigne son personnage, dont `condition` est vraie et, si `requiresItem` est présent, dont il détient l'objet. Ces actions partent dans le `vote:open` du seul joueur concerné (`id`, `label`, `risk`, `riskHint`). La télé n'en connaît ni la liste ni le nombre.
+
+**Indice de risque.** `risk` (`faible`, `moyen`, `eleve`) et `riskHint` (une phrase) sont obligatoires : le téléphone affiche toujours l'indice sous le libellé, avant que le joueur appuie.
+
+**Déroulement.**
+
+1. Le joueur envoie `action:perform` pendant le vote ouvert, hors pause. Une seule action par joueur et par vote (`ALREADY_DONE` ensuite).
+2. Le moteur choisit l'issue : la première de `outcomes` dont `when` est vraie et dont le tirage `chance` réussit (`random() * 100 < chance`). Si aucune ne convient, la dernière est retenue.
+3. Les effets s'appliquent immédiatement, dans l'ordre, avec `@actor` = le personnage du joueur. Exceptions : une mort (`kill`) est mise en attente dans `vote.pendingKills` et jouée juste après la révélation du vote, avant la narration du choix gagnant (ADR-10). Le joueur tué garde donc son vote.
+4. Le texte de l'issue part toujours au téléphone de l'acteur (`action:result`) et y reste (comme les secrets).
+5. `announce: "tv"` : l'issue est dramatique ; la télé reçoit aussi `action:announce` (personnage, texte, `sfx`). `announce: "private"` : l'issue est utile au groupe ; seul l'acteur la voit et décide de la partager à voix haute. Un `sfx` d'une issue privée n'est jamais joué.
+6. Une hausse de Menace est publique (`menace:update`, raison `action`), même pour une issue privée (ADR-14). Un palier franchi joue au changement de scène suivant, comme d'habitude.
+7. Un objet gagné part au seul acteur (`inventory:update`).
+
+Avec un `soloFallback` `random` ou imposé, le vote est traversé instantanément : aucune action personnelle n'est possible.
+
+**Blessures.** `wound` rend un personnage vivant « blessé » (`characters.<id>.wounded`, condition `wounded`), `heal` le soigne. Une blessure ne tue pas d'elle-même : c'est l'aventure qui en tire les conséquences par ses conditions. Une blessure est publique, comme une mort : `room:state` porte `wounded` pour chaque joueur et le joueur blessé reçoit `player:state`. Une issue qui blesse ou tue doit donc être annoncée à la télé (`announce: "tv"`), sinon le validateur avertit (§19).
+
+## 15. Objets et inventaire
+
+Un objet (`items[]`) a un `id`, un `name`, une `description`, une `image` (clé, défaut : son id), un `examineText` facultatif et un détenteur (`holder`, un personnage, ou personne).
+
+| Événement | Effet |
+|---|---|
+| Lancement de la partie | Chaque objet avec `holder` est donné à ce personnage. S'il n'est pas joué : `fallback` (`randomPlayer` par défaut, `tv` = montré d'office, `none` = reste au personnage non joué) |
+| Effet `giveItem` | Le détenteur change ; l'ancien perd l'objet. `text` est un message privé au nouveau détenteur |
+| Effet `takeItem` | L'objet n'est plus à personne |
+| Mort du détenteur | Ses objets passent à un personnage vivant joué tiré au hasard, avec un message privé (ADR-11) |
+| `item:examine` | Le détenteur, seul, reçoit `examineText` dans l'accusé ; l'objet est marqué examiné et le texte reste dans son inventaire |
+| `item:show` | L'objet est montré : la salle reçoit `item:shown` (nom, description, image, qui le montre) ; `items.<id>.shown` passe à vrai (condition `itemShown`). Si une énigme est ouverte, ses indices télé liés à cet objet apparaissent (`puzzle:clue`) |
+
+Règles anti-triche :
+
+- l'inventaire (`inventory:update`, bloc `inventory` de `session:sync`) part **uniquement** au salon `player:<CODE>:<playerId>` du détenteur ;
+- la télé **ne reçoit un objet que lorsqu'il est montré** (`item:shown`), et jamais son `examineText` ;
+- un objet montré figure ensuite dans le bloc `shownItems` du `session:sync` de la télé ;
+- examiner ou montrer un objet qu'on ne détient pas : `NOT_ALLOWED`. Les deux actions sont possibles dans toutes les phases de jeu, hors pause.
+
+## 16. Énigmes v2
+
+- **Indice lié à un objet** (`tvClues[].item`) : absent de `puzzle:open` tant que l'objet n'a pas été montré ; il apparaît par `puzzle:clue` dès qu'il l'est. S'il l'a déjà été avant l'ouverture, il figure directement dans `tvClues`.
+- **Indice lié à un personnage** (`tvClues[].about`) : la télé l'affiche avec le portrait du personnage.
+- **Indice privé du détenteur** (`privateClues[].holderOf`) : envoyé au joueur qui détient l'objet à l'ouverture, puis au nouveau détenteur si l'objet change de main pendant l'énigme. Sans détenteur joué : `fallback`.
+- **Raisonnement** (`puzzle.reasoning[]`) : les étapes de déduction, de l'observation à la réponse. Il n'est **jamais** envoyé aux clients ; il sert à l'auteur et au validateur (§19).
+- **Indice payant** : inchangé. Proposé après `hint.afterErrors` erreurs (3 par défaut), contre une hausse de Menace.
+
+## 17. Son
+
+Seule la télé joue des sons ; les téléphones restent muets (ADR-13). Les identifiants de repères forment une **liste fermée**, donnée dans [`protocol.md`](protocol.md) §15 et reprise par les énumérations `ambienceCue`, `musicCue` et `sfxCue` du schéma.
+
+| Couche | Source | Règle |
+|---|---|---|
+| Ambiance (boucle) | `scenes.<id>.sound.ambience` | Absente : on garde l'ambiance précédente. `amb_aucune` la coupe |
+| Musique (boucle) | `scenes.<id>.sound.music`, sinon `sound.menaceMusic` | Palier retenu : le plus grand `from` ≤ Menace. Défaut : 0 `mus_calme`, 40 `mus_tension`, 70 `mus_danger`, 90 `mus_poursuite`. À la fin : `endings[].music`, sinon selon `tone` |
+| Effet d'histoire (une fois) | `scenes.<id>.sound.sfx`, `lines[].sfx`, `kill.sfx`, issue d'action annoncée à la télé | Joué avec l'événement qui le porte |
+| Effet système (une fois) | Événements du protocole | Déclenché par la télé elle-même (`sfx_sys_*`, table en `protocol.md` §15) |
+
+Le serveur calcule l'ambiance et la musique et les envoie (`scene:state.sound`, `sound:music`) : la télé ne déduit rien de la Menace.
+
+**Volume et coupure.** Réservés à l'hôte (`host:sound`, sinon `NOT_HOST`), possibles dans toutes les phases, pause comprise. Le serveur garde `sound { volume, muted }` (défaut 80 et `false`) et le relaie à la salle (`sound:settings`). La télé l'applique ; le téléphone de l'hôte affiche le réglage courant.
+
+**Fichiers.** `assets/sounds/<repère>.mp3`, MP3 mono, 96 kbit/s ; boucles (`amb_*`, `mus_*`) de 30 s à 2 min, sans blanc aux extrémités. Licences libres seulement (CC0 ou CC-BY, crédits dans `assets/sounds/CREDITS.md`). Un fichier absent ou illisible donne un silence, sans erreur affichée.
+
+## 18. Images
+
+**Emplacement unique.** Toutes les images et tous les sons vivent dans `assets/` à la racine du dépôt. Les deux `vite.config.js` le déclarent comme `publicDir` : Vite le copie dans chaque `dist`, donc :
+
+| Client | Adresse d'un fichier `assets/images/x.jpg` |
+|---|---|
+| Télé servie par Render | `/tv/images/x.jpg` |
+| Télé dans l'APK (`client-tv/dist` embarqué) | `./images/x.jpg` (aucun appel réseau) |
+| Téléphone | `/images/x.jpg` |
+
+Les clients construisent l'adresse avec `import.meta.env.BASE_URL` + le chemin relatif reçu. Le serveur envoie toujours un chemin **relatif** (ex. `images/nuit-a-malbrume/scenes/salon.jpg`), jamais une URL absolue.
+
+**Conventions de chemins** (sous `assets/`) :
+
+| Image | Chemin | Format |
+|---|---|---|
+| Décor de scène | `images/<aventure>/scenes/<clé>.jpg`, clé = `scenes.<id>.image`, sinon l'id de la scène | JPEG 16:9, 1920 × 1080, 400 Ko au plus |
+| Décor de fin | `images/<aventure>/scenes/<clé>.jpg`, clé = `endings[].image`, sinon `fin-<id de la fin>` | idem |
+| Couverture | `images/<aventure>/cover.jpg` | JPEG 16:9, 1280 × 720 |
+| Portrait | `images/<aventure>/portraits/<id du personnage>.jpg` (ou `characters[].portrait` s'il est donné) | JPEG 1:1, 512 × 512, visage centré (affiché en cercle) |
+| Objet | `images/<aventure>/items/<clé>.png`, clé = `items[].image`, sinon l'id de l'objet | PNG 1:1, 512 × 512, fond transparent |
+
+Priorité pour un décor : `image` (v2), puis `media.background` (v1), puis la convention par id.
+
+**Repli si le fichier manque.** Le client écoute l'erreur de chargement et garde l'illustration actuelle : fond dégradé de la télé (tons de `game.css`), pastille de couleur et initiale pour un portrait, icône générique pour un objet. Le serveur doit répondre **404** sous `/images/`, `/sounds/`, `/tv/images/` et `/tv/sounds/` au lieu de renvoyer `index.html` (aujourd'hui, le repli SPA de `serveClient` renvoie la page avec un code 200).
+
+**Qui reçoit quoi.** Télé : décors, portraits, couverture, objets **montrés**. Téléphone : portraits et images des objets **qu'il détient**.
+
+## 19. Durées et règles du validateur
+
+`estimatedSeconds` est la durée vécue d'une scène : narration, vote ou énigme (temps moyen, pas le minuteur maximal) et narration de l'issue. Une scène est un **danger** si `danger: true`, ou si un de ses effets tue ou blesse (`onEnter`, choix, actions personnelles, issues d'énigme).
+
+Contrôles à ajouter à `validateAdventure()` pour une aventure `schemaVersion: 2` (le schéma vérifie déjà la présence des champs) :
+
+| Contrôle | Niveau |
+|---|---|
+| Sur tout chemin depuis `start`, le cumul des `estimatedSeconds` des scènes **avant** le premier danger est ≤ 360 s (premier danger avant 6 min) | Erreur |
+| Le chemin le plus long de `start` à une fin dure de 2 700 à 3 600 s (45 à 60 min) | Erreur |
+| Un chemin vers une fin dont `tone` n'est pas `tragique` dure moins de 2 700 s | Avertissement |
+| Dans un cycle, chaque scène n'est comptée qu'une fois | Règle de calcul |
+| `context.tv` compte plus de 3 phrases, ou `context.phone` plus d'une (phrases terminées par `.`, `!`, `?` ou `…`) | Avertissement |
+| Références inconnues : `items[].holder`, `variants[].for`, `personalActions[].for`, `requiresItem`, `giveItem`, `takeItem`, `hasItem`, `itemShown`, `holderOf`, `tvClues[].item`, `tvClues[].about`, `wound`, `heal` | Erreur |
+| Deux variantes pour le même personnage dans un choix, ou deux actions personnelles de même `id` dans une scène | Erreur |
+| Un objet en double dans `items` | Erreur |
+| Dernière issue d'une action personnelle avec `when` ou `chance` | Avertissement |
+| Issue `announce: "private"` dont un effet tue ou blesse | Avertissement |
+| Une énigme v2 sans aucun indice lié à un objet ou à un personnage (`item`, `about`, `holderOf` ou `for`), ou sans `reasoning` | Avertissement |
+| Un choix masqué pour tous les personnages | Erreur |

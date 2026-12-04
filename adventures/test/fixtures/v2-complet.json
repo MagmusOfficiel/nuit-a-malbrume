@@ -1,0 +1,181 @@
+{
+  "$schema": "../../schema.json",
+  "schemaVersion": 2,
+  "id": "v2-complet",
+  "title": "Le Refuge du col",
+  "summary": "Exemple de référence du format v2 : contexte, variantes, actions personnelles, objets, sons, images et durées. Fixture de test, pas une aventure du catalogue.",
+  "durationMinutes": { "min": 45, "max": 60 },
+  "players": { "min": 2, "max": 3 },
+  "menace": { "initial": 10, "wrongAnswer": 10, "hintCost": 10 },
+  "sound": {
+    "menaceMusic": [
+      { "from": 0, "cue": "mus_calme" },
+      { "from": 40, "cue": "mus_tension" },
+      { "from": 70, "cue": "mus_danger" },
+      { "from": 90, "cue": "mus_poursuite" }
+    ]
+  },
+  "characters": [
+    { "id": "ines", "name": "Inès", "description": "Infirmière, calme et méthodique.", "color": "#4FC3F7" },
+    { "id": "tom", "name": "Tom", "description": "Guide de montagne, un peu trop sûr de lui.", "color": "#FFB74D" },
+    { "id": "lea", "name": "Léa", "description": "Photographe, remarque tout.", "color": "#BA68C8" }
+  ],
+  "items": [
+    {
+      "id": "lampe",
+      "name": "Lampe frontale",
+      "description": "Une lampe frontale aux piles faiblardes.",
+      "holder": "tom"
+    },
+    {
+      "id": "carnet",
+      "name": "Carnet du gardien",
+      "description": "Un carnet à spirale, couverture humide.",
+      "examineText": "Dernière page : « Le code, c'est l'année du refuge, à l'envers. »"
+    },
+    {
+      "id": "plaque",
+      "name": "Plaque en laiton",
+      "description": "Une plaque gravée : « Refuge du col, 1987 ».",
+      "image": "plaque-laiton"
+    }
+  ],
+  "flags": {
+    "carnet_trouve": { "description": "Le carnet du gardien a été trouvé." }
+  },
+  "start": "arrivee",
+  "scenes": {
+    "arrivee": {
+      "type": "narration",
+      "title": "Le refuge",
+      "estimatedSeconds": 90,
+      "sound": { "ambience": "amb_vent", "sfx": "sfx_porte_grince" },
+      "lines": [
+        { "text": "La tempête vous pousse jusqu'au refuge. La porte n'est pas fermée." },
+        { "speaker": "tom", "text": "Quelqu'un est passé avant nous.", "mood": "tendu", "sfx": "sfx_pas_plancher" }
+      ],
+      "onEnter": [{ "giveItem": "plaque", "to": "lea", "text": "Tu décroches une plaque de la porte d'entrée." }],
+      "next": "salle"
+    },
+    "salle": {
+      "type": "choice",
+      "title": "La salle commune",
+      "image": "salle-commune",
+      "estimatedSeconds": 180,
+      "danger": true,
+      "sound": { "ambience": "amb_chalet" },
+      "context": {
+        "tv": "Le poêle est froid. Des traces de bottes mouillées mènent à la trappe de la cave. Dehors, quelque chose racle le bardage.",
+        "phone": "Des traces mènent à la cave ; quelque chose racle dehors."
+      },
+      "prompt": "Que faites-vous ?",
+      "choices": [
+        {
+          "id": "cave",
+          "label": "Descendre à la cave",
+          "variants": [{ "for": "tom", "label": "Je passe devant avec ma lampe" }],
+          "next": "coffre"
+        },
+        {
+          "id": "abandonner",
+          "label": "Laisser Inès garder la porte seule",
+          "variants": [{ "for": "ines", "hidden": true }],
+          "effects": [{ "wound": "ines", "text": "Une lame passe par la fente de la porte." }],
+          "next": "coffre"
+        }
+      ],
+      "personalActions": [
+        {
+          "id": "fouiller-buffet",
+          "label": "Je fouille le buffet",
+          "risk": "moyen",
+          "riskHint": "Les tiroirs grincent : ça peut s'entendre dehors.",
+          "outcomes": [
+            {
+              "chance": 60,
+              "announce": "private",
+              "text": "Sous les torchons, tu trouves le carnet du gardien.",
+              "effects": [{ "giveItem": "carnet", "to": "@actor" }, { "setFlag": "carnet_trouve" }]
+            },
+            {
+              "announce": "tv",
+              "text": "Un tiroir tombe avec fracas. Dehors, le raclement s'arrête net.",
+              "sfx": "sfx_chute",
+              "effects": [{ "menace": 15 }]
+            }
+          ]
+        },
+        {
+          "id": "regarder-fenetre",
+          "label": "Je colle mon visage à la fenêtre",
+          "risk": "eleve",
+          "riskHint": "Si quelqu'un regarde aussi de l'autre côté…",
+          "for": "lea",
+          "outcomes": [
+            {
+              "announce": "tv",
+              "text": "Un visage apparaît derrière la vitre. Léa recule en hurlant, la main en sang.",
+              "sfx": "sfx_verre_brise",
+              "effects": [{ "wound": "@actor" }]
+            }
+          ]
+        }
+      ]
+    },
+    "coffre": {
+      "type": "puzzle",
+      "title": "Le coffre de la cave",
+      "estimatedSeconds": 300,
+      "sound": { "ambience": "amb_cave", "music": "mus_tension" },
+      "puzzle": {
+        "title": "Le cadenas",
+        "prompt": "Trouvez le code à 4 chiffres du coffre.",
+        "answerType": "code",
+        "answerLength": 4,
+        "answers": ["7891"],
+        "tvClues": [
+          { "text": "Une plaque manque au-dessus de la porte d'entrée." },
+          { "text": "La plaque indique l'année de construction.", "item": "plaque" },
+          { "text": "Tom se souvient que le gardien écrivait tout à l'envers.", "about": "tom" }
+        ],
+        "privateClues": [
+          { "holderOf": "carnet", "text": "Le carnet parle d'un code, examine-le." },
+          { "for": "ines", "text": "Le cadenas a quatre molettes, de 0 à 9." }
+        ],
+        "reasoning": [
+          "La plaque montrée à la télé donne l'année 1987.",
+          "Le carnet dit de lire l'année à l'envers : 7891."
+        ],
+        "timeLimitSeconds": 240,
+        "hint": { "text": "Retournez l'année gravée sur la plaque.", "afterErrors": 3, "menaceCost": 10 },
+        "onSuccess": {
+          "lines": [{ "text": "Le coffre s'ouvre sur une radio de secours.", "sfx": "sfx_radio" }],
+          "next": { "autoEnding": true }
+        },
+        "onTimeout": {
+          "lines": [{ "text": "La trappe claque au-dessus de vos têtes.", "sfx": "sfx_porte_claque" }],
+          "effects": [{ "kill": "@random", "text": "Une ombre dans l'escalier.", "sfx": "sfx_cri" }, { "takeItem": "lampe" }],
+          "next": { "autoEnding": true }
+        }
+      }
+    }
+  },
+  "endings": [
+    {
+      "id": "radio",
+      "title": "L'appel passe",
+      "tone": "victoire",
+      "music": "mus_fin_victoire",
+      "lines": [{ "text": "La radio grésille, puis une voix répond." }],
+      "condition": { "all": [{ "itemShown": "plaque" }, { "not": { "wounded": "ines" } }] },
+      "survivors": { "gte": 2 }
+    },
+    {
+      "id": "nuit",
+      "title": "La nuit est longue",
+      "tone": "amere",
+      "image": "fin-nuit",
+      "lines": [{ "text": "Vous attendez l'aube, serrés autour d'une lampe.", "condition": { "hasItem": "lampe", "by": "tom" } }]
+    }
+  ]
+}

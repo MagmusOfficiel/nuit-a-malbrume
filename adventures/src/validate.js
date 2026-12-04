@@ -15,7 +15,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 export const schemaPath = join(here, '..', 'schema.json');
 export const schema = JSON.parse(readFileSync(schemaPath, 'utf8'));
 
-const DYNAMIC_TARGETS = new Set(['@random', '@randomPlayed', '@decider', '@solver', '@all']);
+const DYNAMIC_TARGETS = new Set(['@random', '@randomPlayed', '@decider', '@solver', '@actor', '@all']);
 
 let compiled = null;
 function getSchemaValidator() {
@@ -233,7 +233,10 @@ function checkReferences(adv) {
       }
     } else if (scene.type === 'puzzle') {
       const pz = scene.puzzle;
-      (pz.privateClues || []).forEach((c, i) => checkCharacter(`${base}/puzzle/privateClues/${i}/for`, c.for));
+      (pz.privateClues || []).forEach((c, i) => {
+        // v2 : un indice privé peut viser le détenteur d'un objet (holderOf) au lieu d'un personnage.
+        if (c.for !== undefined) checkCharacter(`${base}/puzzle/privateClues/${i}/for`, c.for);
+      });
       for (const key of ['onSuccess', 'onTimeout']) {
         checkLines(`${base}/puzzle/${key}/lines`, pz[key].lines);
         checkEffects(`${base}/puzzle/${key}/effects`, pz[key].effects);

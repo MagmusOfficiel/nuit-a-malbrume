@@ -20,8 +20,8 @@
   "properties": {
     "$schema": { "type": "string" },
     "schemaVersion": {
-      "description": "Version du format. Incrémentée à chaque changement incompatible.",
-      "const": 1
+      "description": "Version du format. 1 = format d'origine (toujours accepté). 2 = ajoute contexte, variantes, actions personnelles, objets, sons, images et durées ; en version 2, « context » (scènes de choix), « estimatedSeconds » (toutes les scènes) et une durée de 45 à 60 min deviennent obligatoires.",
+      "enum": [1, 2]
     },
     "id": { "$ref": "#/$defs/id" },
     "title": { "$ref": "#/$defs/text" },
@@ -64,6 +64,12 @@
       "minItems": 2,
       "items": { "$ref": "#/$defs/character" }
     },
+    "items": {
+      "description": "Objets de l'aventure (v2). Un objet a au plus un détenteur ; il n'apparaît que sur le téléphone de ce détenteur, et sur la télé seulement quand il est montré.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/item" }
+    },
+    "sound": { "$ref": "#/$defs/adventureSound" },
     "flags": {
       "description": "Drapeaux booléens déclarés (ex. « porte_barricadee »). Tout drapeau utilisé doit être déclaré ici.",
       "type": "object",
@@ -108,6 +114,28 @@
       "items": { "$ref": "#/$defs/ending" }
     }
   },
+  "allOf": [
+    {
+      "description": "Exigences propres à la version 2 du format.",
+      "if": {
+        "required": ["schemaVersion"],
+        "properties": { "schemaVersion": { "const": 2 } }
+      },
+      "then": {
+        "properties": {
+          "durationMinutes": {
+            "properties": {
+              "min": { "minimum": 45 },
+              "max": { "maximum": 60 }
+            }
+          },
+          "scenes": {
+            "additionalProperties": { "$ref": "#/$defs/sceneV2Requirements" }
+          }
+        }
+      }
+    }
+  ],
   "$defs": {
     "id": {
       "type": "string",
@@ -120,15 +148,268 @@
       "type": "string",
       "minLength": 1
     },
+    "imageKey": {
+      "description": "Nom de fichier sans extension, résolu par convention (docs/architecture.md §18) : images/<aventure>/scenes/<clé>.jpg, images/<aventure>/items/<clé>.png. Si le fichier manque, le client garde l'illustration par défaut.",
+      "$ref": "#/$defs/id"
+    },
+    "itemRef": {
+      "description": "Identifiant d'un objet déclaré dans « items ».",
+      "$ref": "#/$defs/id"
+    },
+    "ambienceCue": {
+      "description": "Liste fermée des ambiances (boucles). amb_aucune coupe l'ambiance. Fichier : sounds/<repère>.mp3.",
+      "type": "string",
+      "enum": [
+        "amb_aucune",
+        "amb_foret_nuit",
+        "amb_vent",
+        "amb_pluie",
+        "amb_orage",
+        "amb_chalet",
+        "amb_cheminee",
+        "amb_cave",
+        "amb_lac",
+        "amb_voiture"
+      ]
+    },
+    "musicCue": {
+      "description": "Liste fermée des musiques (boucles). mus_aucune coupe la musique. Fichier : sounds/<repère>.mp3.",
+      "type": "string",
+      "enum": [
+        "mus_aucune",
+        "mus_accueil",
+        "mus_calme",
+        "mus_tension",
+        "mus_danger",
+        "mus_poursuite",
+        "mus_fin_victoire",
+        "mus_fin_amere",
+        "mus_fin_tragique",
+        "mus_fin_mystere"
+      ]
+    },
+    "sfxCue": {
+      "description": "Liste fermée des effets sonores d'histoire, joués une fois sur la télé. Les effets système (sfx_sys_*) sont déclenchés par la télé elle-même et ne s'écrivent pas dans une aventure. Fichier : sounds/<repère>.mp3.",
+      "type": "string",
+      "enum": [
+        "sfx_porte_grince",
+        "sfx_porte_claque",
+        "sfx_coups_porte",
+        "sfx_verre_brise",
+        "sfx_pas_neige",
+        "sfx_pas_plancher",
+        "sfx_branche_casse",
+        "sfx_cri",
+        "sfx_respiration",
+        "sfx_tonnerre",
+        "sfx_telephone",
+        "sfx_radio",
+        "sfx_moteur_refuse",
+        "sfx_moteur_demarre",
+        "sfx_cle_serrure",
+        "sfx_lame",
+        "sfx_chute",
+        "sfx_loup",
+        "sfx_coeur"
+      ]
+    },
+    "sceneSound": {
+      "description": "Repères sonores d'une scène (v2). Propriété absente = on garde l'ambiance précédente et la musique suit la Menace.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ambience": { "$ref": "#/$defs/ambienceCue" },
+        "music": {
+          "description": "Musique imposée pendant la scène, à la place de la musique de Menace.",
+          "$ref": "#/$defs/musicCue"
+        },
+        "sfx": {
+          "description": "Effet joué à l'entrée dans la scène.",
+          "$ref": "#/$defs/sfxCue"
+        }
+      }
+    },
+    "adventureSound": {
+      "description": "Réglages sonores de l'aventure (v2).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "menaceMusic": {
+          "description": "Musique selon la Menace : le palier retenu est celui de plus grand « from » inférieur ou égal à la Menace. Défaut : 0 mus_calme, 40 mus_tension, 70 mus_danger, 90 mus_poursuite.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "cue"],
+            "properties": {
+              "from": { "type": "integer", "minimum": 0, "maximum": 100 },
+              "cue": { "$ref": "#/$defs/musicCue" }
+            }
+          }
+        }
+      }
+    },
+    "item": {
+      "description": "Objet (v2). Le téléphone du détenteur le voit dans son inventaire ; la télé ne le reçoit que lorsqu'il est montré.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "description"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "description": {
+          "description": "Ce que le détenteur voit dans son inventaire, et ce que la télé affiche quand l'objet est montré.",
+          "$ref": "#/$defs/text"
+        },
+        "examineText": {
+          "description": "Détail révélé au seul détenteur quand il examine l'objet (ex. une inscription). Il doit le lire à voix haute.",
+          "$ref": "#/$defs/text"
+        },
+        "image": {
+          "description": "Clé d'image ; défaut : l'id de l'objet (images/<aventure>/items/<id>.png).",
+          "$ref": "#/$defs/imageKey"
+        },
+        "holder": {
+          "description": "Détenteur au lancement de la partie. Absent : l'objet n'est à personne tant qu'un effet giveItem ne le donne pas.",
+          "$ref": "#/$defs/characterRef"
+        },
+        "fallback": {
+          "description": "Si le détenteur n'est pas joué : randomPlayer (défaut), tv (objet montré d'office) ou none (l'objet reste au personnage non joué).",
+          "$ref": "#/$defs/privateFallback"
+        }
+      }
+    },
+    "sceneContext": {
+      "description": "Contexte d'un nœud de vote (v2) : rappel de la situation avant de choisir.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tv", "phone"],
+      "properties": {
+        "tv": {
+          "description": "1 à 3 phrases, affichées sur la télé pendant le vote.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 360
+        },
+        "phone": {
+          "description": "Une phrase courte, affichée au-dessus des choix sur les téléphones.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      }
+    },
+    "choiceVariant": {
+      "description": "Variante d'un choix pour le joueur qui incarne « for » (v2) : libellé à la 1re personne, ou choix masqué. Envoyée uniquement à ce joueur.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["for"],
+      "properties": {
+        "for": { "$ref": "#/$defs/characterRef" },
+        "label": {
+          "description": "Libellé vu par ce joueur, à la 1re personne (ex. « Je soigne la cheville de Tom »).",
+          "$ref": "#/$defs/text"
+        },
+        "hidden": {
+          "description": "Le choix n'apparaît pas sur le téléphone de ce joueur, qui ne peut pas le voter (ex. « Abandonner Léa » caché à Léa).",
+          "const": true
+        }
+      },
+      "oneOf": [
+        { "required": ["label"], "not": { "required": ["hidden"] } },
+        { "required": ["hidden"], "not": { "required": ["label"] } }
+      ]
+    },
+    "personalAction": {
+      "description": "Action personnelle (v2) : proposée sur le téléphone pendant le vote du groupe, sans le bloquer. Un joueur fait au plus une action personnelle par vote.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "risk", "riskHint", "outcomes"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": {
+          "description": "Libellé du bouton, à la 1re personne (ex. « Je fouille le tiroir du buffet »).",
+          "$ref": "#/$defs/text"
+        },
+        "risk": {
+          "description": "Niveau de risque, affiché par une icône sur le téléphone.",
+          "type": "string",
+          "enum": ["faible", "moyen", "eleve"]
+        },
+        "riskHint": {
+          "description": "Indice de risque obligatoire, affiché sous le libellé (ex. « Le tiroir grince : ça peut s'entendre dehors. »).",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "for": {
+          "description": "Réservée au joueur qui incarne ce personnage. Absent : proposée à chaque joueur vivant.",
+          "$ref": "#/$defs/characterRef"
+        },
+        "condition": {
+          "description": "Proposée seulement si la condition est vraie à l'ouverture du vote.",
+          "$ref": "#/$defs/condition"
+        },
+        "requiresItem": {
+          "description": "Proposée seulement au joueur qui détient cet objet.",
+          "$ref": "#/$defs/itemRef"
+        },
+        "outcomes": {
+          "description": "Issues possibles : la première dont « when » est vraie et dont le tirage « chance » réussit l'emporte. La dernière devrait être sans « when » ni « chance ».",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/personalOutcome" }
+        }
+      }
+    },
+    "personalOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["announce", "text"],
+      "properties": {
+        "when": { "$ref": "#/$defs/condition" },
+        "chance": {
+          "description": "Probabilité en pourcentage que cette issue se produise (tirage par le moteur).",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "announce": {
+          "description": "tv = résultat dramatique, affiché sur la télé (et sur le téléphone de l'acteur) ; private = résultat utile, affiché au seul acteur, qui choisit de le partager.",
+          "type": "string",
+          "enum": ["tv", "private"]
+        },
+        "text": { "$ref": "#/$defs/text" },
+        "sfx": {
+          "description": "Effet sonore joué sur la télé, uniquement si announce vaut tv.",
+          "$ref": "#/$defs/sfxCue"
+        },
+        "effects": {
+          "description": "Effets. @actor désigne le personnage de l'acteur. Une mort est différée à la clôture du vote.",
+          "$ref": "#/$defs/effects"
+        }
+      }
+    },
+    "sceneV2Requirements": {
+      "description": "Champs exigés pour chaque scène d'une aventure en version 2.",
+      "type": "object",
+      "required": ["estimatedSeconds"],
+      "if": {
+        "required": ["type"],
+        "properties": { "type": { "const": "choice" } }
+      },
+      "then": { "required": ["context"] }
+    },
     "characterRef": {
       "description": "Identifiant d'un personnage de l'aventure.",
       "$ref": "#/$defs/id"
     },
     "characterTarget": {
-      "description": "Cible d'un effet : un personnage précis, ou une cible dynamique. @random = un personnage vivant au hasard ; @randomPlayed = un personnage vivant joué par un joueur ; @decider = le joueur qui a décidé seul (scène decidedBy) ; @solver = le joueur qui a résolu l'énigme ; @all = tous les personnages vivants.",
+      "description": "Cible d'un effet : un personnage précis, ou une cible dynamique. @random = un personnage vivant au hasard ; @randomPlayed = un personnage vivant joué par un joueur ; @decider = le joueur qui a décidé seul (scène decidedBy) ; @solver = le joueur qui a résolu l'énigme ; @actor = l'auteur d'une action personnelle (v2) ; @all = tous les personnages vivants.",
       "anyOf": [
         { "$ref": "#/$defs/id" },
-        { "type": "string", "enum": ["@random", "@randomPlayed", "@decider", "@solver", "@all"] }
+        { "type": "string", "enum": ["@random", "@randomPlayed", "@decider", "@solver", "@actor", "@all"] }
       ]
     },
     "settings": {
@@ -202,7 +483,10 @@
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$"
         },
-        "portrait": { "$ref": "#/$defs/asset" }
+        "portrait": {
+          "description": "Chemin du portrait. Absent : convention images/<aventure>/portraits/<id>.jpg, puis pastille de couleur si le fichier manque.",
+          "$ref": "#/$defs/asset"
+        }
       }
     },
     "media": {
@@ -225,7 +509,11 @@
         "speaker": { "$ref": "#/$defs/characterRef" },
         "text": { "$ref": "#/$defs/text" },
         "mood": { "type": "string", "enum": ["calme", "tendu", "peur", "colere", "chuchote", "cri"] },
-        "condition": { "$ref": "#/$defs/condition" }
+        "condition": { "$ref": "#/$defs/condition" },
+        "sfx": {
+          "description": "Effet sonore joué sur la télé avec cette ligne (v2).",
+          "$ref": "#/$defs/sfxCue"
+        }
       }
     },
     "lines": {
@@ -306,6 +594,30 @@
           "additionalProperties": false,
           "required": ["played"],
           "properties": { "played": { "$ref": "#/$defs/characterRef" } }
+        },
+        {
+          "description": "Vrai si un personnage blessé est encore en vie (v2).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["wounded"],
+          "properties": { "wounded": { "$ref": "#/$defs/characterRef" } }
+        },
+        {
+          "description": "Vrai si l'objet a un détenteur (by absent) ou si « by » le détient (v2).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["hasItem"],
+          "properties": {
+            "hasItem": { "$ref": "#/$defs/itemRef" },
+            "by": { "$ref": "#/$defs/characterRef" }
+          }
+        },
+        {
+          "description": "Vrai si l'objet a déjà été montré à la télé pendant la partie (v2).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["itemShown"],
+          "properties": { "itemShown": { "$ref": "#/$defs/itemRef" } }
         },
         {
           "type": "object",
@@ -393,8 +705,48 @@
           "properties": {
             "kill": { "$ref": "#/$defs/characterTarget" },
             "text": { "$ref": "#/$defs/text" },
-            "media": { "$ref": "#/$defs/media" }
+            "media": { "$ref": "#/$defs/media" },
+            "sfx": { "$ref": "#/$defs/sfxCue" }
           }
+        },
+        {
+          "description": "Blessure (v2) : le personnage reste en vie mais devient « blessé » (condition wounded). Sans effet sur un mort ou un blessé.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["wound"],
+          "properties": {
+            "wound": { "$ref": "#/$defs/characterTarget" },
+            "text": { "$ref": "#/$defs/text" }
+          }
+        },
+        {
+          "description": "Soin (v2) : retire l'état « blessé ».",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["heal"],
+          "properties": { "heal": { "$ref": "#/$defs/characterTarget" } }
+        },
+        {
+          "description": "Donne un objet (v2). L'ancien détenteur le perd. Avec une cible multiple (@all), le premier personnage vivant joué est retenu.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["giveItem", "to"],
+          "properties": {
+            "giveItem": { "$ref": "#/$defs/itemRef" },
+            "to": { "$ref": "#/$defs/characterTarget" },
+            "text": {
+              "description": "Message privé au nouveau détenteur (ex. « Tu glisses la clé dans ta poche. »).",
+              "$ref": "#/$defs/text"
+            },
+            "fallback": { "$ref": "#/$defs/privateFallback" }
+          }
+        },
+        {
+          "description": "Retire un objet à son détenteur (perdu, consommé) (v2).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["takeItem"],
+          "properties": { "takeItem": { "$ref": "#/$defs/itemRef" } }
         },
         {
           "description": "Information secrète envoyée sur un téléphone.",
@@ -480,6 +832,11 @@
           "description": "Le choix n'est proposé que si la condition est vraie à l'ouverture du vote.",
           "$ref": "#/$defs/condition"
         },
+        "variants": {
+          "description": "Variantes par personnage (v2) : libellé à la 1re personne ou choix masqué. Au plus une variante par personnage. La révélation sur la télé utilise toujours « label ».",
+          "type": "array",
+          "items": { "$ref": "#/$defs/choiceVariant" }
+        },
         "lines": {
           "description": "Narration jouée après la révélation si ce choix l'emporte.",
           "$ref": "#/$defs/lines"
@@ -494,19 +851,33 @@
       "required": ["text"],
       "properties": {
         "text": { "$ref": "#/$defs/text" },
-        "image": { "$ref": "#/$defs/asset" }
+        "image": { "$ref": "#/$defs/asset" },
+        "item": {
+          "description": "Indice lié à un objet (v2) : il n'apparaît sur la télé qu'une fois cet objet montré.",
+          "$ref": "#/$defs/itemRef"
+        },
+        "about": {
+          "description": "Indice lié à un personnage (v2) : affiché avec son portrait.",
+          "$ref": "#/$defs/characterRef"
+        }
       }
     },
     "privateClue": {
+      "description": "Indice privé : envoyé au joueur qui incarne « for », ou (v2) au détenteur de l'objet « holderOf » au moment de l'ouverture de l'énigme ou dès qu'il le reçoit.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["for", "text"],
+      "required": ["text"],
       "properties": {
         "for": { "$ref": "#/$defs/characterRef" },
+        "holderOf": { "$ref": "#/$defs/itemRef" },
         "text": { "$ref": "#/$defs/text" },
         "image": { "$ref": "#/$defs/asset" },
         "fallback": { "$ref": "#/$defs/privateFallback" }
-      }
+      },
+      "oneOf": [
+        { "required": ["for"], "not": { "required": ["holderOf"] } },
+        { "required": ["holderOf"], "not": { "required": ["for"] } }
+      ]
     },
     "outcome": {
       "type": "object",
@@ -567,6 +938,12 @@
           "minimum": 0,
           "maximum": 100
         },
+        "reasoning": {
+          "description": "Étapes de raisonnement attendues (v2), de l'observation à la réponse (ex. « La clé montre l'année 1987 » puis « Le carnet dit de lire l'année à l'envers »). Jamais envoyées aux clients : elles servent à l'auteur et au validateur.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/text" }
+        },
         "hint": {
           "description": "Indice payant proposé après « afterErrors » mauvaises réponses (règle : 3).",
           "type": "object",
@@ -600,6 +977,21 @@
         "onEnter": {
           "description": "Effets appliqués à l'entrée de la scène, avant la narration.",
           "$ref": "#/$defs/effects"
+        },
+        "image": {
+          "description": "Décor 16:9 (v2). Défaut : l'id de la scène (images/<aventure>/scenes/<id>.jpg).",
+          "$ref": "#/$defs/imageKey"
+        },
+        "sound": { "$ref": "#/$defs/sceneSound" },
+        "estimatedSeconds": {
+          "description": "Durée vécue estimée de la scène, en secondes (v2, obligatoire en v2) : narration + vote ou énigme + issue.",
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 900
+        },
+        "danger": {
+          "description": "La scène met un personnage en danger (v2). Une scène dont un effet tue ou blesse est un danger même sans ce marqueur.",
+          "type": "boolean"
         }
       }
     },
@@ -648,10 +1040,16 @@
           ],
           "default": "group"
         },
+        "context": { "$ref": "#/$defs/sceneContext" },
         "choices": {
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/choice" }
+        },
+        "personalActions": {
+          "description": "Actions personnelles proposées pendant ce vote (v2), en parallèle et sans le bloquer.",
+          "type": "array",
+          "items": { "$ref": "#/$defs/personalAction" }
         }
       },
       "unevaluatedProperties": false
@@ -678,6 +1076,14 @@
           "enum": ["victoire", "amere", "tragique", "mystere"]
         },
         "media": { "$ref": "#/$defs/media" },
+        "image": {
+          "description": "Décor 16:9 de la fin (v2). Défaut : images/<aventure>/scenes/fin-<id>.jpg.",
+          "$ref": "#/$defs/imageKey"
+        },
+        "music": {
+          "description": "Musique de la fin (v2). Défaut selon tone : mus_fin_victoire, mus_fin_amere, mus_fin_tragique, mus_fin_mystere.",
+          "$ref": "#/$defs/musicCue"
+        },
         "lines": { "$ref": "#/$defs/lines" },
         "condition": {
           "description": "Condition d'obtention (sélection automatique).",
