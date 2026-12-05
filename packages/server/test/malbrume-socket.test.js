@@ -21,11 +21,13 @@ const PLAN_SIX = {
     s02_soiree: 'aller_cabanon',
     s03b_veillee: 'legende',
     s05_porte: 'barricader',
+    s06_noir: 'serrer_les_rangs',
     s08_choix_piste: 'grenier',
     s11_dehors: 'remise',
     s14_guet: 'tours_de_garde',
     s16_blessure: 'recoudre',
     s17_plan: 'tenir',
+    s22_siege: 'souvenirs',
     s22b_heures: 'eteindre',
     s23_escalier: 'retenir'
   },
@@ -38,12 +40,14 @@ const PLAN_TWO = {
     s02_soiree: 'rester_au_chaud',
     s03b_veillee: 'musique',
     s05_porte: 'se_taire',
+    s06_noir: 'serrer_les_rangs',
     s08_choix_piste: 'garage',
     s11_dehors: 'lisiere',
     s14_guet: 'dormir',
     s16_blessure: 'garrot',
     s17_plan: 'voiture',
     s20_voiture: 'foncer',
+    s20b_route: 'tout_raconter',
     s20d_barriere: 'defoncer'
   },
   scenes: ['s07_compteur', 's13_cles', 's11d_cache']
@@ -243,6 +247,12 @@ function auditClients(game) {
     for (const choice of (scene.choices || []).filter((c) => c.onlyFor)) {
       for (const client of clients.filter((c) => c !== game.phoneOf(choice.onlyFor))) {
         expect(dump(client), `choix réservé « ${choice.id} » visible`).not.toContain(inJson(choice.label));
+      }
+    }
+    // Une action personnelle réservée n'est proposée qu'au téléphone de son personnage.
+    for (const action of (scene.personalActions || []).filter((a) => a.for)) {
+      for (const client of clients.filter((c) => c !== game.phoneOf(action.for))) {
+        expect(dump(client), `action réservée « ${action.id} » visible`).not.toContain(inJson(action.label));
       }
     }
   }
@@ -526,6 +536,7 @@ describe('Malbrume en réseau : parties complètes', () => {
       's02_soiree',
       's03b_veillee',
       's05_porte',
+      's06_noir',
       's07_compteur',
       's08_choix_piste',
       's10_radio',
@@ -534,6 +545,7 @@ describe('Malbrume en réseau : parties complètes', () => {
       's14_guet',
       's16_blessure',
       's17_plan',
+      's22_siege',
       's22b_heures',
       's23_escalier'
     ]);
@@ -576,6 +588,7 @@ describe('Malbrume en réseau : parties complètes', () => {
       's02_soiree',
       's03b_veillee',
       's05_porte',
+      's06_noir',
       's07_compteur',
       's08_choix_piste',
       's13_cles',
@@ -585,6 +598,7 @@ describe('Malbrume en réseau : parties complètes', () => {
       's16_blessure',
       's17_plan',
       's20_voiture',
+      's20b_route',
       's20d_barriere'
     ]);
     for (const client of [game.tv, ...game.phones]) {
