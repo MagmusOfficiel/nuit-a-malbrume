@@ -90,12 +90,49 @@ describe('Nuit à Malbrume : structure', () => {
     expect(new Set(timers).size).toBeGreaterThanOrEqual(3);
   });
 
-  it('réserve des choix à au moins 5 personnages différents, et a une décision solitaire', () => {
+  it('a converti les choix réservés en actions personnelles (au moins 5 personnages), et a une décision solitaire', () => {
+    // Aucun choix de vote réservé : ce qui ne concerne qu'un personnage est une action personnelle.
+    const onlyFor = scenes.flatMap(([id, s]) => (s.type === 'choice' ? s.choices.filter((c) => c.onlyFor).map((c) => `${id}/${c.id}`) : []));
+    expect(onlyFor).toEqual([]);
+    // Action réservée par « for », ou par l'objet requis (son détenteur au départ).
+    const holderOf = (itemId) => adv.items.find((i) => i.id === itemId)?.holder;
     const reserved = new Set(
-      scenes.flatMap(([, s]) => (s.type === 'choice' ? s.choices.map((c) => c.onlyFor).filter(Boolean) : []))
+      scenes.flatMap(([, s]) => (s.personalActions || []).map((a) => a.for ?? holderOf(a.requiresItem)).filter(Boolean))
     );
     expect(reserved.size).toBeGreaterThanOrEqual(5);
     expect(scenes.some(([, s]) => s.decidedBy)).toBe(true);
+  });
+
+  it('a des conversations dont les réponses sont relues plus tard', () => {
+    // Variables posées par un choix de conversation, puis lues par une condition dans une autre scène ou une fin.
+    const conversations = { s06_noir: ['confiance', 'sacha_soupconne'], s22_siege: ['confiance', 'oncle_evoque'], s20b_route: ['temoignage', 'pacte_silence'] };
+    const read = (node, name, out = []) => {
+      if (Array.isArray(node)) node.forEach((n) => read(n, name, out));
+      else if (node && typeof node === 'object') {
+        if ((node.flag === name || node.counter === name) && (node.add === undefined && node.set === undefined)) out.push(node);
+        Object.values(node).forEach((v) => read(v, name, out));
+      }
+      return out;
+    };
+    for (const [sceneId, names] of Object.entries(conversations)) {
+      expect(adv.scenes[sceneId].type, sceneId).toBe('choice');
+      for (const name of names) {
+        const others = [...scenes.filter(([id]) => id !== sceneId).map(([, s]) => s), ...adv.endings];
+        expect(read(others, name).length, `${sceneId} : ${name} jamais relu`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('pose une image et une ambiance sur chaque scène, un portrait par personnage, une image et une musique par fin', () => {
+    for (const [id, scene] of scenes) {
+      expect(scene.image, id).toMatch(/^[a-z0-9][a-z0-9_-]*$/);
+      expect(scene.sound?.ambience, id).toBeDefined();
+    }
+    for (const c of adv.characters) expect(c.portrait).toBe(`images/nuit-a-malbrume/portraits/${c.id}.jpg`);
+    for (const e of adv.endings) {
+      expect(e.image, e.id).toBe(`fin-${e.id}`);
+      expect(e.music, e.id).toBeDefined();
+    }
   });
 
   it('contient au moins 3 énigmes avec indices privés, indice payant et conséquence au temps écoulé', () => {

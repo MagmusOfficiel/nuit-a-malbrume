@@ -78,11 +78,13 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s02_soiree: 'aller_cabanon',
         s03b_veillee: 'legende',
         s05_porte: 'barricader',
+        s06_noir: 'serrer_les_rangs',
         s08_choix_piste: 'grenier',
         s11_dehors: 'remise',
         s14_guet: 'tours_de_garde',
         s16_blessure: 'recoudre',
         s17_plan: 'tenir',
+        s22_siege: 'souvenirs',
         s22b_heures: 'eteindre',
         s23_escalier: 'retenir'
       },
@@ -101,6 +103,7 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s02_soiree: 'aller_cabanon',
         s03b_veillee: 'legende',
         s05_porte: 'barricader',
+        s06_noir: 'serrer_les_rangs',
         s08_choix_piste: 'grenier',
         s11_dehors: 'lisiere',
         s14_guet: 'tours_de_garde',
@@ -116,18 +119,19 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
     expect(path).toContain('s11c_lisiere');
   });
 
-  it('« Le Veilleur pris au piège » (4 joueurs, deux morts, choix réservé de Sacha)', () => {
+  it('« Le Veilleur pris au piège » (4 joueurs, deux morts, la cave éclairée)', () => {
     const g = setup(['jade', 'sacha', 'nora', 'theo'], scriptedRandom());
     playScripted(g, {
       votes: {
         s02_soiree: 'rester_au_chaud',
         s03b_veillee: 'musique',
         s05_porte: 'ouvrir',
+        s06_noir: 'serrer_les_rangs',
         s08_choix_piste: 'garage',
         s11_dehors: 'remise',
         s14_guet: 'tours_de_garde',
         s17_plan: 'piege',
-        s27_appat: 'appeler_oncle',
+        s27_appat: 'lumiere',
         s29_cave: 'refermer',
         s30_masque: 'garder'
       },
@@ -144,12 +148,14 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s02_soiree: 'rester_au_chaud',
         s03b_veillee: 'musique',
         s05_porte: 'se_taire',
+        s06_noir: 'serrer_les_rangs',
         s08_choix_piste: 'garage',
         s11_dehors: 'lisiere',
         s14_guet: 'dormir',
         s16_blessure: 'garrot',
         s17_plan: 'voiture',
         s20_voiture: 'foncer',
+        s20b_route: 'tout_raconter',
         s20d_barriere: 'defoncer'
       },
       puzzles: { s07_compteur: 'solve', s13_cles: 'solve', s11d_cache: 'solve' }
@@ -165,6 +171,7 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s02_soiree: 'aller_cabanon',
         s03b_veillee: 'legende',
         s05_porte: 'se_taire',
+        s06_noir: 'serrer_les_rangs',
         s08_choix_piste: 'grenier',
         s11_dehors: 'remise',
         s14_guet: 'tours_de_garde',
@@ -185,6 +192,7 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s02_soiree: 'aller_cabanon',
         s03b_veillee: 'legende',
         s05_porte: 'ouvrir',
+        s06_noir: 'serrer_les_rangs',
         s08_choix_piste: 'garage',
         s11_dehors: 'lisiere',
         s14_guet: 'tours_de_garde',
@@ -205,6 +213,7 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s02_soiree: 'aller_cabanon',
         s03b_veillee: 'legende',
         s05_porte: 'barricader',
+        s06_noir: 'serrer_les_rangs',
         s08_choix_piste: 'grenier',
         s11_dehors: 'remise',
         s14_guet: 'tours_de_garde',
@@ -213,6 +222,7 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s27_appat: 'casseroles',
         s29_cave: 'pelle',
         s28_corps_a_corps: 'etage',
+        s22_siege: 'souvenirs',
         s22b_heures: 'garder_lampe',
         s23_escalier: 'fenetre'
       },

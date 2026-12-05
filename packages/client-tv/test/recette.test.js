@@ -199,8 +199,9 @@ async function play(game, plan) {
 }
 
 const solved = (...ids) => Object.fromEntries(ids.map((id) => [id, 'solve']));
-const intro = { s02_soiree: 'aller_cabanon', s03b_veillee: 'legende' };
-const chaud = { s02_soiree: 'rester_au_chaud', s03b_veillee: 'musique' };
+// La conversation dans le noir (s06_noir) est sur tous les chemins : le groupe se serre les coudes.
+const intro = { s02_soiree: 'aller_cabanon', s03b_veillee: 'legende', s06_noir: 'serrer_les_rangs' };
+const chaud = { s02_soiree: 'rester_au_chaud', s03b_veillee: 'musique', s06_noir: 'serrer_les_rangs' };
 
 // `visits` : scènes d'exploration que le chemin doit traverser.
 // `items` : objets qui doivent avoir été trouvés sur ce chemin.
@@ -219,6 +220,7 @@ const ENDINGS = [
       s27_appat: 'casseroles',
       s29_cave: 'pelle',
       s28_corps_a_corps: 'etage',
+      s22_siege: 'souvenirs',
       s22b_heures: 'garder_lampe',
       s23_escalier: 'fenetre'
     },
@@ -274,6 +276,7 @@ const ENDINGS = [
       s16_blessure: 'garrot',
       s17_plan: 'voiture',
       s20_voiture: 'foncer',
+      s20b_route: 'tout_raconter',
       s20d_barriere: 'defoncer'
     },
     puzzles: solved('s07_compteur', 's13_cles', 's11d_cache'),
@@ -291,6 +294,7 @@ const ENDINGS = [
       s14_guet: 'tours_de_garde',
       s16_blessure: 'recoudre',
       s17_plan: 'tenir',
+      s22_siege: 'souvenirs',
       s22b_heures: 'eteindre',
       s23_escalier: 'retenir'
     },
@@ -308,7 +312,7 @@ const ENDINGS = [
       s11_dehors: 'remise',
       s14_guet: 'tours_de_garde',
       s17_plan: 'piege',
-      s27_appat: 'appeler_oncle',
+      s27_appat: 'lumiere',
       s29_cave: 'refermer',
       s30_masque: 'garder'
     },
