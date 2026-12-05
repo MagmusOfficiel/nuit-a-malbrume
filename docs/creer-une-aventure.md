@@ -294,7 +294,7 @@ Ouvrir [`mini-aventure.json`](../adventures/examples/mini-aventure.json) à côt
 
 ## Limites actuelles
 
-- Les images et sons (`media`, `portrait`, `cover`, `image`) sont des **chemins** vers des fichiers à fournir avec le client télé. La télé affiche les décors, les portraits, les objets montrés et les images d'indice, avec un repli si le fichier manque ; elle ne joue pas encore les sons. Après l'ajout d'une image, reconstruire le client télé.
+- Les images et sons (`media`, `portrait`, `cover`, `image`) sont des **chemins** vers des fichiers à fournir avec le client télé. La télé affiche les décors, les portraits, les objets montrés et les images d'indice, avec un repli si le fichier manque . Elle joue les sons désignés par les repères (`sound`, `sfx`, `music`, voir `protocol.md` §15), pas les chemins de `media`. Après l'ajout d'une image, reconstruire le client télé.
 - Le catalogue est lu au démarrage du serveur : **redémarrer** `npm start` après une modification.
 
 Voir aussi : [`README.md`](../README.md), [`regles.md`](regles.md) pour les règles vues par les joueurs, et `adventures/catalog/README.md`.

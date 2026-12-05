@@ -2,7 +2,7 @@
 
 L'APK embarque le build de `packages/client-tv` (React + Vite) dans une WebView Capacitor 6. Tout est gratuit : aucun SDK payant, aucun service Google (ni Play Services, ni Firebase, ni Chromecast).
 
-> **État actuel :** les écrans TV existent. L'APK contient la connexion au serveur, l'accueil, la salle (code et QR), le choix de l'aventure et des personnages, la narration, le vote et sa révélation, les énigmes, la mort, la pause et la fin. Les décors, portraits et images d'objets s'affichent quand leur fichier existe dans `assets/images/` au moment du build. La télé ne joue pas encore les sons. Rien n'a encore été essayé sur un appareil : voir [`recette.md`](recette.md). Organisation du code : [`packages/client-tv/README.md`](../packages/client-tv/README.md).
+> **État actuel :** les écrans TV existent. L'APK contient la connexion au serveur, l'accueil, la salle (code et QR), le choix de l'aventure et des personnages, la narration, le vote et sa révélation, les énigmes, la mort, la pause et la fin. Les décors, portraits et images d'objets s'affichent quand leur fichier existe dans `assets/images/` au moment du build. La télé joue les sons embarqués depuis `assets/sounds/` ; la WebView de Capacitor autorise leur lecture sans appui préalable (aucun réglage à ajouter). Rien n'a encore été essayé sur un appareil : voir [`recette.md`](recette.md). Organisation du code : [`packages/client-tv/README.md`](../packages/client-tv/README.md).
 
 ## 1. Contenu
 

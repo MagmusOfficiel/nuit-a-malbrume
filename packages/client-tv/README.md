@@ -44,6 +44,21 @@ Construction et installation de l'APK : [`docs/android-tv.md`](../../docs/androi
 
 Le build (`vite.config.js`) relève les images présentes dans `assets/`. La télé ne demande que celles-là : une image absente ne produit ni erreur 404 dans la console, ni image cassée. **Après l'ajout d'une image, reconstruire** (ou relancer `npm run dev`). Une image illisible est aussi retirée (`onError`). Replis : fond dégradé pour un décor, pastille et initiale pour un portrait, icône pour un objet.
 
+## Son
+
+| Fichier | Rôle |
+| --- | --- |
+| `src/audio/audioManager.js` | Moteur Web Audio : boucles d'ambiance et de musique, fondus, effets, volume, déblocage. |
+| `src/audio/gameSound.js` | Associe les événements du serveur aux commandes du moteur. |
+| `src/audio/SoundBadge.jsx` | Indicateur « Son bloqué ». |
+
+- **Boucles :** entre `debutBoucle` et `finBoucle` de `assets/sounds/sounds.json`. Une boucle identique d'une scène à l'autre continue ; sinon fondu enchaîné de 1,2 s.
+- **Menace :** le serveur choisit la musique et le palier. Quand le palier monte, la transition dure 4 s. Les musiques `mus_calme`, `mus_tension`, `mus_danger` et `mus_poursuite` jouent à 70, 80, 90 puis 100 % de leur volume conseillé (paliers 0 à 3).
+- **Volume :** réglage de l'hôte (`audio:set`) multiplié par le volume conseillé du manifeste.
+- **Lecture automatique :** dans l'APK, Capacitor l'autorise. Dans un navigateur, la première touche ou le premier clic débloque le son ; en attendant, « Son bloqué : appuyez sur une flèche » s'affiche (pas « OK », qui activerait le bouton focusé). Les effets demandés pendant le blocage sont perdus.
+- **Arrière-plan :** le son se suspend quand l'appli ou l'onglet est masqué. Pendant la pause du jeu, il continue.
+- **Fichier absent ou illisible :** silence, la partie continue. Tout est lu depuis `sounds/`, à côté de la page.
+
 ## Règles à respecter
 
 - **Anti-triche :** pendant un vote, aucun choix à l'écran ; jamais de réponse d'énigme. Un secret ou un indice privé n'arrive à la télé que si son destinataire manque et que l'aventure prévoit le repli `tv` (voir `docs/protocol.md`).
@@ -62,7 +77,8 @@ Le build (`vite.config.js`) relève les images présentes dans `assets/`. La té
 | `android.test.js` | Manifeste, bannière, configuration Capacitor, workflow de l'APK. |
 | `jeu-v2.test.jsx` | Repli des images, contexte de vote, objets montrés, annonces, indices v2. |
 | `jeu-v2-serveur.test.js` | Les mêmes éléments avec le vrai serveur et l'aventure v2 de référence. |
+| `audio.test.js` | Moteur audio avec un Web Audio simulé : ambiances, paliers, coupure, fichier absent, son bloqué, repères du serveur. |
 
 ## Limites connues
 
-La télé ne joue pas encore les sons. Aucune image n'est encore fournie dans `assets/images/`. Les autres écarts avec `docs/design.md` sont listés dans [`docs/recette.md`](../../docs/recette.md), section 7.
+Les sons n'ont été vérifiés qu'avec un audio simulé : rien n'a été écouté. `mus_accueil` n'est jouée que si le serveur la demande (pas de musique au salon). Aucune image n'est encore fournie dans `assets/images/`. Les autres écarts avec `docs/design.md` sont listés dans [`docs/recette.md`](../../docs/recette.md), section 7.

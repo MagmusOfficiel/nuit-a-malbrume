@@ -55,6 +55,28 @@ p {
   margin: 0 0 24px;
 }
 
+/* Son bloqué par le navigateur : discret, dans le coin, hors du chemin du focus. */
+.sound-blocked {
+  position: absolute;
+  right: var(--mb-tv-safe-x);
+  bottom: var(--mb-tv-safe-y);
+  display: flex;
+  align-items: center;
+  padding: 8px 24px;
+  color: var(--mb-text-2);
+  background: var(--mb-card);
+  border: 3px solid var(--mb-border);
+  border-radius: var(--mb-radius-pill);
+  font-size: var(--mb-tv-text-xs);
+  z-index: var(--mb-z-toast);
+}
+
+.sound-blocked svg {
+  width: 36px;
+  height: 36px;
+  margin-right: 16px;
+}
+
 .url {
   color: var(--mb-text-2);
   font-size: var(--mb-tv-text-xs);

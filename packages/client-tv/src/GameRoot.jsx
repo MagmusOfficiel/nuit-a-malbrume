@@ -4,6 +4,9 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { io } from 'socket.io-client';
 import { createTvController } from './game/controller.js';
 import { GameScreen } from './game/GameScreen.jsx';
+import { createAudioManager } from './audio/audioManager.js';
+import { connectGameSound } from './audio/gameSound.js';
+import { SoundBadge } from './audio/SoundBadge.jsx';
 
 function Help({ onBack }) {
   return (
@@ -90,16 +93,33 @@ function Game({ controller, ...props }) {
 }
 
 export function GameRoot({ serverUrl, native, onChangeUrl, onQuit }) {
-  const [controller, setController] = useState(null);
+  const [session, setSession] = useState(null);
 
   useEffect(() => {
     const socket = io(serverUrl, { autoConnect: false, transports: ['websocket', 'polling'] });
-    const next = createTvController({ socket, storage: window.localStorage, serverUrl });
-    setController(next);
-    next.start();
-    return () => next.destroy();
+    const controller = createTvController({ socket, storage: window.localStorage, serverUrl });
+    // Créé dès l'accueil : le premier appui sur la télécommande débloque le son.
+    const audio = createAudioManager();
+    const disconnectSound = connectGameSound({ socket, controller, audio });
+    setSession({ controller, audio });
+    controller.start();
+    return () => {
+      disconnectSound();
+      audio.destroy();
+      controller.destroy();
+    };
   }, [serverUrl]);
 
-  if (!controller) return null;
-  return <Game controller={controller} native={native} onChangeUrl={onChangeUrl} onQuit={onQuit} />;
+  if (!session) return null;
+  return (
+    <>
+      <Game
+        controller={session.controller}
+        native={native}
+        onChangeUrl={onChangeUrl}
+        onQuit={onQuit}
+      />
+      <SoundBadge audio={session.audio} />
+    </>
+  );
 }

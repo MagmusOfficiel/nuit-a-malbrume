@@ -128,8 +128,8 @@ Seul l'utilisateur a le matériel et les comptes nécessaires. Suivre le pas à 
 
 Les décors, les portraits et les images d'objets sont affichés quand le fichier existe dans `assets/images/` (aucun pour l'instant : le fond dégradé, les pastilles et une icône les remplacent). Non vérifié à l'écran.
 
-Non réalisés : sons, carton titre de 2 s entre les scènes, grand œil des paliers (TV-12b, remplacé par un fond rouge dès 70), flash rouge à 100, secousses du décor des humeurs `tendu`, option « Animations réduites », panneaux illustrés de « Comment jouer ».
+Non réalisés : tintement de pièce, cliquetis de roulette, battement de cœur à Menace proche, grésillement de mauvaise réponse, carton titre de 2 s entre les scènes, grand œil des paliers (TV-12b, remplacé par un fond rouge dès 70), flash rouge à 100, secousses du décor des humeurs `tendu`, option « Animations réduites », panneaux illustrés de « Comment jouer ».
 
-La télé ne joue pas encore les sons : les fichiers sont dans `assets/sounds/`, mais leur lecture n'est pas dans le code.
+La télé joue les ambiances, les musiques et les effets de `assets/sounds/`. C'est vérifié par des tests avec un audio simulé seulement : **rien n'a été écouté** sur un navigateur ni sur une télé.
 
 « Fermer la salle » déconnecte seulement la télé (le protocole n'a pas d'événement de fermeture) : les téléphones ne sont pas prévenus.
