@@ -6,7 +6,7 @@ Date : 4 décembre 2026.
 
 Aucune fuite de réponse d'énigme, d'indice privé, de secret ou de choix réservé vers la télé ou vers un autre téléphone n'a été trouvée dans le moteur, le serveur et le client téléphone. Cinq défauts de robustesse ont été corrigés.
 
-**Le client télé n'a pas pu être audité : son code est absent du dépôt** (voir §5, A-01). La recette de bout en bout ne peut pas être validée en l'état.
+En T-12, le client télé n'avait pas pu être audité (code absent, A-01, corrigé en T-14). Les nouveautés v2 ont été revues le 5 décembre 2026 (T-37) : aucune fuite trouvée, mais **des défauts de livraison restent ouverts** (§5).
 
 ## 2. Périmètre et méthode
 
@@ -69,6 +69,40 @@ Durcissement ajouté : `.env` et `.env.*` dans `.gitignore`. `docs/protocol.md` 
 
 ## 5. Problèmes ouverts
 
+### Recette des nouveautés v2 (T-37, 5 décembre 2026)
+
+Les sorties brutes des commandes sont dans [`recette-v2.md`](recette-v2.md).
+
+**Anti-triche des nouveaux événements : conforme.**
+
+| Événement | Constat | Preuve |
+|---|---|---|
+| `action:perform`, `action:result`, `action:expired` | Offres et résultats au seul acteur ; une action par vote ; l'identité vient du socket ; la télé est refusée ; la clôture du vote n'est pas retardée. | `security.test.js`, `recette-v2.test.js` |
+| `action:announce` | Télé seule, et seulement pour les issues `announce: "tv"`. | `personal-actions-socket.test.js` |
+| `inventory:update`, `item:examine` | Détenteur seul ; le texte d'examen n'est jamais diffusé, même après que l'objet a été montré. | `recette-v2.test.js`, `items-socket.test.js` |
+| `item:show`, `item:shown`, `puzzle:clue` | Seul le détenteur montre ; objet d'autrui et objet inconnu reçoivent la même réponse ; l'indice lié n'apparaît qu'une fois l'objet montré. | `security.test.js`, `recette-v2.test.js` |
+| `audio:set` | Hôte seul. | `security.test.js` |
+| `vote:open`, `vote:result` (contexte, variantes) | La télé ne reçoit aucun choix ; aucun libellé de choix ou d'action reçu par un joueur ne contient son prénom sur le chemin joué. | `recette-v2.test.js` |
+
+Information (voulu, ADR-14) : `menace:update` avec `reason: "action"` indique à toute la salle qu'une action vient de faire bouger la Menace, sans dire qui.
+
+**Défauts ouverts.**
+
+| Réf. | Criticité | Constat | Remédiation |
+|---|---|---|---|
+| R-01 | **Haute** | Au moment de la recette, `packages/client-phone/src/screens/Vote.jsx`, `state/controller.js` et `messages.js` sont modifiés mais **non commités**. Le `Vote.jsx` du dernier commit n'affiche ni le contexte ni les actions personnelles. | Commiter ces fichiers avant tout déploiement. |
+| R-02 | **Haute** | Les 40 MP3 de `assets/sounds/`, `CREDITS.md` et l'ajout de 3 dépendances de développement (`package.json`, `package-lock.json`) sont **non commités**. Un clone du dépôt (Render, GitHub Actions) n'aurait aucun son, et `npm test` y échouerait. | Commiter ces fichiers, puis vérifier le workflow APK. |
+| R-03 | Moyenne | Aucune des 61 images de `images/LISTE-IMAGES.md` n'est dans `assets/images/`. La télé et le téléphone affichent leurs replis. | Produire et déposer les images, puis reconstruire les clients. |
+| R-04 | Moyenne | Durée : la règle `duree` (somme des `estimatedSeconds`) donne 46 min 50 s à 59 min 40 s, mais l'estimation tirée des parties simulées va de 29 à 56 min ; les 7 fins ont une borne basse sous 45 min. Aucune partie réelle n'a été chronométrée. | Chronométrer une vraie partie, puis rallonger ou annoncer une durée plus large. Le cahier des charges parle encore de 30 à 45 min : à trancher. |
+| R-05 | Basse | Quatre actions personnelles renvoient à leur auteur un texte à la 3e personne, partagé avec l'annonce télé : `reveler_secret` (« Sacha avoue tout »), `ronde_fenetres` (issue annoncée), `servir_appat` (« Nora crie… »), `appeler_oncle` (« Sacha crie… »). Les libellés de choix et d'actions sont corrects. | Ajouter au schéma un texte d'acteur distinct du texte d'annonce. |
+| R-06 | Basse | L'attribution CC BY 4.0 des musiques n'est visible que dans `CREDITS.md`, pas dans le jeu ni dans l'APK. | Ajouter un écran ou une ligne « Crédits » sur la télé. |
+| R-07 | Corrigé (T-37) | `docs/regles.md` annonçait 30 à 45 min. | Aligné sur l'aventure (45 à 60 min). |
+| R-08 | Information | `publicDir` copie aussi les sons dans le build du téléphone, qui ne les joue pas. | Facultatif : les exclure de ce build. |
+
+Non vérifié : rendu visuel sur navigateur, télé ou téléphone réel, et écoute des sons.
+
+### Points issus de l'audit initial
+
 | Réf. | Criticité | Constat | Remédiation proposée |
 |---|---|---|---|
 | A-01 | Corrigé (T-14) | Les écrans de jeu de la télé manquaient. Ils sont dans `packages/client-tv/src/game/` ; le workflow APK existe (T-10). `test/recette.test.js` vérifie qu'aucun choix n'est affiché pendant un vote, ni aucun secret reçu par un téléphone ou réponse d'énigme. | Reste à vérifier sur GitHub et sur un appareil : voir `recette.md`. |
@@ -86,7 +120,8 @@ Durcissement ajouté : `.env` et `.env.*` dans `.gitignore`. `docs/protocol.md` 
 
 ```
 npm test
-npx vitest run packages/server/test/security.test.js
+npm test -- security recette-v2
+npm run validate:adventures
 ```
 
-Résultat au moment de l'audit : 21 fichiers réussis et 1 ignoré, 292 tests réussis et 1 ignoré. Les 7 fins sont couvertes par `packages/engine/test/endings.test.js`.
+Résultat le 5 décembre 2026 (T-37) : 40 fichiers et 553 tests réussis, aucun ignoré. Les 7 fins sont couvertes par `packages/engine/test/endings.test.js` (moteur) et `packages/client-tv/test/recette.test.js` (télé et téléphones).

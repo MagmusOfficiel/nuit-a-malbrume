@@ -1,6 +1,7 @@
 // Tests de sécurité (docs/audit.md) : vrai serveur, clients hostiles, anti-triche.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ROOM } from '@malbrume/engine';
+import { loadServerCatalog } from '../src/catalog.js';
 import { startTestServer, send, settle, waitFor, events, setupRoom, startedRoom, expectOk } from './helpers.js';
 
 let t;
@@ -125,6 +126,75 @@ describe('usurpation et jetons', () => {
     // La réponse attendue n'a été envoyée à personne.
     expect(JSON.stringify([tv.log, ines.log, tom.log, again.log])).not.toContain('1987');
     expect(events(tv, 'puzzle:private')).toHaveLength(0);
+  });
+});
+
+describe('actions personnelles, objets et son (v2) face à un client hostile', () => {
+  const catalog = loadServerCatalog({ logger: { info() {}, warn() {}, error() {} } });
+
+  beforeEach(async () => {
+    await t.close();
+    t = await startTestServer({ catalog, manager: { random: () => 0 } });
+  });
+
+  /** « Nuit à Malbrume » arrêtée au premier vote : Camille (hôte), Sacha (a la photo) et Théo. */
+  async function firstVote() {
+    const room = await setupRoom(t, ['Alix', 'Billie', 'Charlie']);
+    const [camille] = room.players;
+    expectOk(await send(camille, 'host:openAdventures', {}));
+    expectOk(await send(camille, 'adventure:select', { adventureId: 'nuit-a-malbrume' }));
+    for (const [i, characterId] of ['camille', 'sacha', 'theo'].entries()) {
+      expectOk(await send(room.players[i], 'character:choose', { characterId }));
+    }
+    expectOk(await send(camille, 'game:start', {}));
+    t.time.runUntil(() => t.room(room.code).state.phase === 'vote');
+    const { voteId } = await waitFor(room.tv, 'vote:open');
+    return { ...room, voteId };
+  }
+
+  it('la télé ne peut ni agir, ni manipuler un objet, ni régler le son ; un joueur non hôte non plus', async () => {
+    const { tv, code, players, voteId } = await firstVote();
+    for (const [event, payload] of [
+      ['action:perform', { voteId, actionId: 'fouiller_buffet' }],
+      ['item:examine', { itemId: 'photo_anselme' }],
+      ['item:show', { itemId: 'photo_anselme' }],
+      ['audio:set', { volume: 10 }]
+    ]) {
+      expect((await send(tv, event, payload)).error.code, event).toBe('NOT_ALLOWED');
+    }
+    expect((await send(players[1], 'audio:set', { muted: true })).error.code).toBe('NOT_HOST');
+    expect(t.room(code).state.audio).toEqual({ volume: 80, muted: false });
+  });
+
+  it('l’objet d’un autre et un objet inconnu reçoivent la même réponse, et rien n’est montré', async () => {
+    const { tv, players, voteId } = await firstVote();
+    const [camille, sacha] = players;
+    const theirs = await send(camille, 'item:examine', { itemId: 'photo_anselme' });
+    expect(theirs.error.code).toBe('NOT_ALLOWED');
+    expect(await send(camille, 'item:examine', { itemId: 'objet_inconnu' })).toEqual(theirs);
+    expect((await send(camille, 'item:show', { itemId: 'photo_anselme', playerId: 'p2' })).error.code).toBe('NOT_ALLOWED');
+    for (const payload of [{}, { itemId: 7 }, { itemId: 'x'.repeat(500) }, { itemId: ['photo_anselme'] }]) {
+      expect((await send(sacha, 'item:show', payload)).error.code).toBe('BAD_REQUEST');
+    }
+    expect((await send(sacha, 'action:perform', { voteId, actionId: 7 })).error.code).toBe('BAD_REQUEST');
+    await settle();
+    expect(events(tv, 'item:shown')).toHaveLength(0);
+  });
+
+  it('une action ne se joue qu’une fois, au nom du socket, et jamais avec l’objet d’un autre', async () => {
+    const { tv, players, voteId } = await firstVote();
+    const [camille, sacha] = players;
+    // photographier_lisiere exige l'appareil photo, que Sacha n'a pas.
+    for (const actionId of ['photographier_lisiere', 'inventee']) {
+      expect((await send(sacha, 'action:perform', { voteId, actionId })).error.code).toBe('NOT_ALLOWED');
+    }
+    expect((await send(sacha, 'action:perform', { voteId: 'v999', actionId: 'fouiller_buffet' })).error.code).toBe('STALE');
+    expectOk(await send(sacha, 'action:perform', { voteId, actionId: 'fouiller_buffet', playerId: 'p1' }));
+    expect((await send(sacha, 'action:perform', { voteId, actionId: 'fouiller_buffet' })).error.code).toBe('ALREADY_DONE');
+    await settle();
+    expect(events(sacha, 'action:result')).toHaveLength(1);
+    expect(events(camille, 'action:result')).toHaveLength(0);
+    expect(events(tv, 'action:result')).toHaveLength(0);
   });
 });
 

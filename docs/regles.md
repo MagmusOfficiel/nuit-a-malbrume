@@ -89,7 +89,7 @@ Une aventure a **plusieurs fins**. La fin obtenue dépend des décisions prises,
 - **Lire à voix haute** les indices privés : c'est le cœur du jeu. Le téléphone ne les lit pas à votre place.
 - Ne pas montrer son téléphone aux autres quand on reçoit un indice privé.
 - Garder la télé à portée de vue : la narration et le minuteur s'y affichent.
-- Pour la première partie, choisir une aventure et compter **30 à 45 minutes**.
+- « Nuit à Malbrume » annonce **45 à 60 minutes** (un groupe qui vote vite peut finir plus tôt).
 - Une aventure peut contenir de la peur et de la violence : l'avertissement est affiché avant le lancement.
 
 ## Problèmes fréquents
@@ -123,6 +123,6 @@ Le cahier des charges « cahier-des-charges-jeu-aventure.md » n'est **pas dans 
 | Prénom de 16 caractères au plus, prénom unique | `docs/protocol.md` §1 (`NAME_INVALID`, `NAME_TAKEN`) |
 | Messages d'erreur du tableau de dépannage | `packages/client-phone/src/messages.js` (copiés à l'identique) |
 | Mode hors ligne sans file d'attente | `packages/client-phone/README.md` |
-| Durée 30 à 45 minutes, 2 à 6 joueurs | `adventures/catalog/nuit-a-malbrume.json` (`durationMinutes`, `players`) |
+| Durée 45 à 60 minutes, 2 à 6 joueurs | `adventures/catalog/nuit-a-malbrume.json` (`durationMinutes`, `players`) |
 
 Cette liste ne couvre pas tout : les autres règles (quitter la salle avant la partie, fin de partie quand tout le monde est mort, conseils) se déduisent de `docs/protocol.md` et de `docs/malbrume-fins.md`. Ce dernier est réservé à l'équipe : il contient les révélations de l'histoire.
