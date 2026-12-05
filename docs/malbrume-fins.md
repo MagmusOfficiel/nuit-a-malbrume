@@ -104,11 +104,19 @@ Ce qui se passe quand un personnage n'est pas joué ou est mort :
 - Ses choix réservés ne sont pas proposés.
 - Ses décisions solitaires passent au vote du groupe (`soloFallback: group`).
 - Ses indices indispensables partent chez un autre joueur vivant (`randomPlayer`). Tous ces textes commencent par « À lire à voix haute » et sont écrits à la troisième personne, pour que n'importe quel joueur puisse les lire.
-- Les indices de simple ambiance sont perdus (`none`).
+- Aucun indice d'énigme n'est perdu : le validateur refuse `none` sur un indice privé. Seul le secret de famille de Sacha (`none`) disparaît si Sacha n'est pas joué.
 - Toutes ses répliques sont conditionnées à `alive`. Les tests vérifient qu'aucun mort ne parle.
 - Chaque énigme garde assez d'indices à l'écran et de repli pour rester soluble à 2 joueurs.
 
 ## 5. Durée estimée
+
+Chaque scène porte `estimatedSeconds` (lecture, vote ou énigme, issue). Le validateur (règle `duree`) contrôle ces valeurs :
+
+| Mesure | Valeur | Limite |
+|---|---|---|
+| Premier danger (cabanon ou vitre, scènes `danger`) | 240 s (s01 + s02) | 360 s au plus |
+| Chemin le plus court vers une fin (4x4) | 2 740 s, soit 45 min 40 s | 45 min au moins |
+| Chemin le plus long (piège, pelle, puis forêt) | 3 585 s, soit 59 min 45 s | 60 min au plus |
 
 L'aventure annonce 45 à 60 minutes. Les chemins de la recette donnent moins pour plusieurs fins. Calcul : temps minuté par le serveur, plus 1 à 2 min de réflexion par vote et 2 à 3 min par énigme (hypothèses, aucune partie réelle chronométrée).
 

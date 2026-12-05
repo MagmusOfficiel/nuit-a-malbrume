@@ -18,12 +18,22 @@ describe('Rétrocompatibilité v1', () => {
     expect(validateAdventure(adv).valid).toBe(false);
   });
 
-  it('toutes les aventures actuelles (catalogue et exemples, v1) valident toujours', () => {
-    const files = [...listAdventureFiles(catalogDir), ...listAdventureFiles(examplesDir)];
-    expect(files.length).toBeGreaterThanOrEqual(3);
+  it('les aventures d’exemple en v1 valident toujours', () => {
+    const files = listAdventureFiles(examplesDir);
+    expect(files.length).toBeGreaterThanOrEqual(2);
     for (const file of files) {
       const adv = JSON.parse(readFileSync(file, 'utf8'));
       expect(adv.schemaVersion, file).toBe(1);
+      expect(messages(validateAdventure(adv)), file).toBe('');
+    }
+  });
+
+  it('le catalogue (réécrit en v2 par T-30) valide sans erreur', () => {
+    const files = listAdventureFiles(catalogDir);
+    expect(files.length).toBeGreaterThanOrEqual(1);
+    for (const file of files) {
+      const adv = JSON.parse(readFileSync(file, 'utf8'));
+      expect([1, 2], file).toContain(adv.schemaVersion);
       expect(messages(validateAdventure(adv)), file).toBe('');
     }
   });

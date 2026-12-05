@@ -377,7 +377,7 @@ describe('recette : les 7 fins avec la télé et les téléphones', () => {
       await game.flush();
       expect(game.snapshot()).toContain('Rejoignez la partie');
     },
-    30_000
+    60_000 // parties v2 plus longues : chaque écran intermédiaire est rendu
   );
 });
 

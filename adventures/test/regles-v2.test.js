@@ -410,17 +410,17 @@ describe('références et cohérence v2', () => {
   });
 });
 
-// Catalogue : « Nuit à Malbrume » est encore en version 1. Retirer les « .skip » avec sa réécriture.
-// La règle 7 (les 7 fins jouées avec le moteur) reste active dans packages/engine/test/endings.test.js.
+// Catalogue : « Nuit à Malbrume » est en version 2 depuis sa réécriture (T-30) : toutes les règles s'appliquent.
+// La règle 7 (les 7 fins jouées avec le moteur) reste aussi vérifiée dans packages/engine/test/endings.test.js.
 describe('catalogue : règles de conception v2', () => {
   const read = () => JSON.parse(readFileSync(join(catalogDir, 'nuit-a-malbrume.json'), 'utf8'));
 
-  it.skip("devrait être en version 2 quand on lit le catalogue (activé par la réécriture de l'aventure)", () => {
+  it('devrait être en version 2, sans erreur, quand on lit le catalogue', () => {
     expect(read().schemaVersion).toBe(2);
     expect(validateAdventure(read()).errors).toEqual([]);
   });
 
-  it.skip.each([
+  it.each([
     ['noms', 'une variante ou un masquage pour chaque personnage cité'],
     ['indices', 'des indices et objets accessibles avant chaque énigme'],
     ['code', 'des codes répartis, raisonnés et sans fragment direct'],
@@ -428,7 +428,7 @@ describe('catalogue : règles de conception v2', () => {
     ['contexte', 'un contexte sur chaque vote'],
     ['duree', 'un premier danger avant 6 min et 45 à 60 min de jeu'],
     ['fins', 'aucune fin impossible']
-  ])("devrait respecter la règle « %s » : %s (activé par la réécriture de l'aventure)", (rule) => {
+  ])('devrait respecter la règle « %s » : %s', (rule) => {
     const adv = read();
     // Sans la version 2, les règles ne s'appliquent pas : le contrôle serait vide.
     expect(adv.schemaVersion).toBe(2);

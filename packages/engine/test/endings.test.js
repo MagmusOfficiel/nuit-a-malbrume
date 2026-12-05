@@ -91,7 +91,8 @@ describe('la simulation détecte une fin devenue inatteignable', () => {
       const adv = broken((a) => {
         a.endings.find((e) => e.id === 'aube-ensemble').survivors = { gte: 7 };
       });
-      const result = explore(adv, pair, { maxStates: 8000 });
+      // Limite par défaut : les 6 autres fins doivent toutes être retrouvées (scénario v2 plus long).
+      const result = explore(adv, pair);
       expect(result.missing).toEqual(['aube-ensemble']);
     },
     TIMEOUT

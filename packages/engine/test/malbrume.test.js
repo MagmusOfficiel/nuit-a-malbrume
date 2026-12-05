@@ -79,26 +79,30 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s03b_veillee: 'legende',
         s05_porte: 'barricader',
         s08_choix_piste: 'grenier',
+        s11_dehors: 'remise',
         s14_guet: 'tours_de_garde',
         s16_blessure: 'recoudre',
         s17_plan: 'tenir',
+        s22b_heures: 'eteindre',
         s23_escalier: 'retenir'
       },
-      puzzles: { s07_compteur: 'solve', s10_radio: 'solve' }
+      puzzles: { s07_compteur: 'solve', s10_radio: 'solve', s11b_barques: 'solve' }
     });
     expect(g.state.endingId).toBe('aube-ensemble');
     expect(survivors(g)).toBe(6);
     expect(path).toContain('s22_siege');
+    expect(path).toContain('s11a_remise');
   });
 
   it('« Le visage sous le masque » (3 joueurs, piège réussi, on parle au Veilleur)', () => {
     const g = setup(['camille', 'malo', 'jade'], scriptedRandom());
-    playScripted(g, {
+    const path = playScripted(g, {
       votes: {
         s02_soiree: 'aller_cabanon',
         s03b_veillee: 'legende',
         s05_porte: 'barricader',
         s08_choix_piste: 'grenier',
+        s11_dehors: 'lisiere',
         s14_guet: 'tours_de_garde',
         s16_blessure: 'recoudre',
         s17_plan: 'piege',
@@ -106,9 +110,10 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s29_cave: 'refermer',
         s30_masque: 'parler'
       },
-      puzzles: { s07_compteur: 'solve', s10_radio: 'solve', s26_trappe: 'solve' }
+      puzzles: { s07_compteur: 'solve', s10_radio: 'solve', s11d_cache: 'solve', s26_trappe: 'solve' }
     });
     expect(g.state.endingId).toBe('visage-sous-le-masque');
+    expect(path).toContain('s11c_lisiere');
   });
 
   it('« Le Veilleur pris au piège » (4 joueurs, deux morts, choix réservé de Sacha)', () => {
@@ -119,13 +124,14 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s03b_veillee: 'musique',
         s05_porte: 'ouvrir',
         s08_choix_piste: 'garage',
+        s11_dehors: 'remise',
         s14_guet: 'tours_de_garde',
         s17_plan: 'piege',
         s27_appat: 'appeler_oncle',
         s29_cave: 'refermer',
         s30_masque: 'garder'
       },
-      puzzles: { s07_compteur: 'solve', s13_cles: 'solve', s26_trappe: 'solve' }
+      puzzles: { s07_compteur: 'solve', s13_cles: 'solve', s11b_barques: 'solve', s26_trappe: 'solve' }
     });
     expect(g.state.endingId).toBe('veilleur-pris');
     expect(survivors(g)).toBe(4);
@@ -133,20 +139,23 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
 
   it('« La route de brume » (2 joueurs, fuite en 4x4)', () => {
     const g = setup(['nora', 'theo'], scriptedRandom());
-    playScripted(g, {
+    const path = playScripted(g, {
       votes: {
         s02_soiree: 'rester_au_chaud',
         s03b_veillee: 'musique',
         s05_porte: 'se_taire',
         s08_choix_piste: 'garage',
+        s11_dehors: 'lisiere',
         s14_guet: 'dormir',
         s16_blessure: 'garrot',
         s17_plan: 'voiture',
-        s20_voiture: 'foncer'
+        s20_voiture: 'foncer',
+        s20d_barriere: 'defoncer'
       },
-      puzzles: { s07_compteur: 'solve', s13_cles: 'solve' }
+      puzzles: { s07_compteur: 'solve', s13_cles: 'solve', s11d_cache: 'solve' }
     });
     expect(g.state.endingId).toBe('route-de-brume');
+    expect(path).toContain('s20e_village');
   });
 
   it("« L'aube grise » (5 joueurs, fuite à pied sans secours)", () => {
@@ -157,12 +166,14 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s03b_veillee: 'legende',
         s05_porte: 'se_taire',
         s08_choix_piste: 'grenier',
+        s11_dehors: 'remise',
         s14_guet: 'tours_de_garde',
         s16_blessure: 'recoudre',
         s17_plan: 'foret',
+        s18c_sentier: 'balise',
         s19_ravin: 'sentier'
       },
-      puzzles: { s07_compteur: 'solve', s10_radio: 'timeout' }
+      puzzles: { s07_compteur: 'solve', s10_radio: 'timeout', s11b_barques: 'solve' }
     });
     expect(g.state.endingId).toBe('aube-grise');
   });
@@ -175,11 +186,13 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s03b_veillee: 'legende',
         s05_porte: 'ouvrir',
         s08_choix_piste: 'garage',
-        s14_guet: 'dormir',
+        s11_dehors: 'lisiere',
+        s14_guet: 'tours_de_garde',
         s17_plan: 'foret',
+        s18c_sentier: 'balise',
         s19_ravin: 'sentier'
       },
-      puzzles: { s07_compteur: 'timeout', s13_cles: 'timeout' }
+      puzzles: { s07_compteur: 'timeout', s13_cles: 'timeout', s11d_cache: 'timeout' }
     });
     expect(g.state.endingId).toBe('dernier-temoin');
     expect(survivors(g)).toBe(1);
@@ -193,15 +206,17 @@ describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
         s03b_veillee: 'legende',
         s05_porte: 'barricader',
         s08_choix_piste: 'grenier',
+        s11_dehors: 'remise',
         s14_guet: 'tours_de_garde',
         s16_blessure: 'garrot',
         s17_plan: 'piege',
         s27_appat: 'casseroles',
         s29_cave: 'pelle',
         s28_corps_a_corps: 'etage',
+        s22b_heures: 'garder_lampe',
         s23_escalier: 'fenetre'
       },
-      puzzles: { s07_compteur: 'solve', s10_radio: 'solve', s26_trappe: 'solve' }
+      puzzles: { s07_compteur: 'solve', s10_radio: 'solve', s11b_barques: 'solve', s26_trappe: 'solve' }
     });
     expect(g.state.endingId).toBe('massacre');
     expect(g.state.players.every((p) => !alive(g, p))).toBe(true);

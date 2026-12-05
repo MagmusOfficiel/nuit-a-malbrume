@@ -22,10 +22,35 @@ describe('Nuit à Malbrume : structure', () => {
     expect(result.warnings).toEqual([]);
   });
 
-  it('accepte 2 à 6 joueurs, 6 personnages, 30 à 45 minutes', () => {
+  it('accepte 2 à 6 joueurs, 6 personnages, 45 à 60 minutes, en format v2', () => {
+    expect(adv.schemaVersion).toBe(2);
     expect(adv.players).toEqual({ min: 2, max: 6 });
     expect(adv.characters).toHaveLength(6);
-    expect(adv.durationMinutes).toEqual({ min: 30, max: 45 });
+    expect(adv.durationMinutes).toEqual({ min: 45, max: 60 });
+  });
+
+  it('a des scènes d’exploration (garage, grenier, remise à bateaux, abords de la forêt) qui donnent un objet ou font avancer l’histoire', () => {
+    for (const id of ['s12_garage', 's09_grenier', 's11a_remise', 's11c_lisiere']) {
+      expect(adv.scenes[id], id).toBeDefined();
+      const effects = adv.scenes[id].onEnter || [];
+      expect(effects.some((e) => e.giveItem || e.counter || e.setFlag), id).toBe(true);
+    }
+    for (const item of adv.items) {
+      expect(item.description, item.id).toBeTruthy();
+      expect(item.image, item.id).toBe(item.id);
+    }
+  });
+
+  it('a au moins 5 énigmes, chacune combinant des indices de 2 personnages différents avec un raisonnement déclaré', () => {
+    const puzzles = scenes.filter(([, s]) => s.type === 'puzzle');
+    expect(puzzles.length).toBeGreaterThanOrEqual(5);
+    for (const [id, { puzzle }] of puzzles) {
+      const holders = new Set(puzzle.privateClues.map((c) => c.for ?? `objet:${c.holderOf}`));
+      expect(holders.size, id).toBeGreaterThanOrEqual(2);
+      expect(puzzle.reasoning?.length, id).toBeGreaterThanOrEqual(2);
+      expect(puzzle.hint.afterErrors, id).toBe(3);
+      expect(puzzle.onTimeout.effects?.length ?? 0, id).toBeGreaterThan(0);
+    }
   });
 
   it('a exactement 7 fins, dont une fin par défaut en dernier', () => {
