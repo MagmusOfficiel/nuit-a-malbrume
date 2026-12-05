@@ -12,7 +12,7 @@ Il faut une télé (Android TV, Google TV ou Fire TV Android) et de 2 à 6 tél�
 4. Chaque joueur **scanne le QR code**, ou ouvre **https://nuit-a-malbrume.onrender.com** dans son navigateur et tape le code à 4 lettres. Il tape ensuite son prénom.
 5. Le premier arrivé, l'hôte, choisit l'aventure et lance la partie. Chacun vote sur son téléphone. Le choix majoritaire l'emporte : la télé ne montre jamais les boutons de choix.
 
-Règles complètes : [`docs/regles.md`](docs/regles.md).
+Règles complètes : [`docs/regles.md`](docs/regles.md). L'hôte règle le volume de la télé et peut la couper depuis son téléphone, à tout moment : [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md), section 16.
 
 ## À quoi ça sert
 
@@ -27,7 +27,8 @@ Première aventure : **Nuit à Malbrume**. Six amis passent le week-end dans un 
 - **En ligne :** le serveur répond sur https://nuit-a-malbrume.onrender.com (contrôlé le 4 décembre 2026).
 - **APK :** construit par GitHub Actions. L'artefact `nuit-a-malbrume-tv` est publié à chaque run réussi.
 - **Non vérifié :** l'APK n'a pas encore été installé sur une vraie télé, la durée de réveil du serveur n'est pas mesurée, et une partie complète avec de vrais joueurs n'a pas eu lieu. Voir [`docs/recette.md`](docs/recette.md).
-- **Absents :** décors et portraits de la télé. Les sons sont dans `assets/sounds/` (crédits : [`CREDITS.md`](CREDITS.md)), mais la télé ne les joue pas encore.
+- **Sons :** la télé joue les ambiances, la musique et les effets de `assets/sounds/` (crédits : [`CREDITS.md`](CREDITS.md)). Ce moteur audio n'est pas vérifié sur une vraie télé.
+- **Absents :** les décors, les portraits et les images d'objets. Aucun fichier n'est encore déposé dans `assets/images/` : la télé et les téléphones affichent alors leur repli (fond dégradé, pastille de couleur, icône générique). Procédure de dépôt : [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md), section 15.
 
 Les guides décrivent ce que fait le code. Ils ne garantissent pas qu'un premier essai réel se passera sans problème.
 
@@ -38,7 +39,7 @@ Les guides décrivent ce que fait le code. Ils ne garantissent pas qu'un premier
 | Jouer, règles et fins | [`docs/regles.md`](docs/regles.md) |
 | Installer l'appli sur la télé, mettre le serveur sur Render | [`docs/deploiement.md`](docs/deploiement.md) |
 | Construire l'APK, Android Studio, sideload | [`docs/android-tv.md`](docs/android-tv.md) |
-| Écrire une aventure | [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md) |
+| Écrire une aventure (versions 1 et 2 du format), ajouter un son ou une image | [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md) |
 | Architecture et protocole Socket.IO | [`docs/architecture.md`](docs/architecture.md), [`docs/protocol.md`](docs/protocol.md) |
 | Ce qui reste à vérifier | [`docs/recette.md`](docs/recette.md) |
 | Faire les essais sur matériel | [`docs/mode-operatoire-recette.md`](docs/mode-operatoire-recette.md) |
