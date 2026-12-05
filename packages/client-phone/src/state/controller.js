@@ -236,6 +236,28 @@ export function createController({ socket, storage, urlCode = null, now = Date.n
     answer: (puzzleId, answer) => command('puzzle:answer', { puzzleId, answer }),
     requestHint: (puzzleId) => command('puzzle:requestHint', { puzzleId }),
 
+    async performAction(voteId, actionId) {
+      const ack = await command('action:perform', { voteId, actionId });
+      if (ack.ok) dispatch({ type: 'acted', voteId, actionId });
+      return ack;
+    },
+    chooseResult: (resultId, choice) => dispatch({ type: 'resultChoice', resultId, choice }),
+
+    async examine(itemId) {
+      const ack = await command('item:examine', { itemId });
+      if (ack.ok) dispatch({ type: 'examined', itemId, examineText: ack.examineText });
+      return ack;
+    },
+    async showItem(itemId) {
+      const ack = await command('item:show', { itemId });
+      if (ack.ok) dispatch({ type: 'shown', itemId });
+      return ack;
+    },
+    markInventorySeen: () => dispatch({ type: 'inventorySeen' }),
+
+    /** Hôte : volume (0 à 100) et/ou coupure du son de la télé. */
+    setAudio: (settings) => command('audio:set', settings),
+
     markSecretsRead: () => dispatch({ type: 'secretsRead' }),
     dismissDeath: () => dispatch({ type: 'dismissDeath' }),
     dismissIntro: () => dispatch({ type: 'dismissIntro' }),

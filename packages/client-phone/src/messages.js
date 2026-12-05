@@ -14,6 +14,7 @@ const MESSAGES = {
   CHARACTER_TAKEN: 'Ce personnage vient d’être pris.',
   NOT_ALLOWED: 'Vous ne pouvez pas faire cela.',
   STALE: 'Trop tard, l’histoire a avancé.',
+  ALREADY_DONE: 'Vous avez déjà agi pendant ce vote.',
   HINT_UNAVAILABLE: 'L’indice n’est pas disponible.',
   RATE_LIMITED: 'Doucement ! Attendez 2 secondes.',
   OFFLINE: 'Pas de connexion. Patientez un instant.',

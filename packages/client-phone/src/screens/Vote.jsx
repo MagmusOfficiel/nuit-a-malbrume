@@ -4,6 +4,7 @@ import { characterById, playerBadge } from '../characters.js';
 import { vibrate } from '../hooks.js';
 import { Footer, Screen, Timer, TvIcon } from '../components/ui.jsx';
 import { SecretsButton } from '../components/Secrets.jsx';
+import PersonalActions from './PersonalActions.jsx';
 
 /** PH-06, PH-07, PH-07b et PH-11b : le vote, vu par ce joueur. */
 export function Vote({ game, actions, frozenMs = null }) {
@@ -25,6 +26,8 @@ export function Vote({ game, actions, frozenMs = null }) {
   const mine = me ? playerBadge(game, me) : null;
   const alive = me?.alive ?? true;
   const done = vote.votedPlayerIds.filter((id) => vote.voters.includes(id)).length;
+  const context = vote.context ? <p className="context">{vote.context}</p> : null;
+  const personal = alive ? <PersonalActions game={game} actions={actions} /> : null;
   const progress = `${done} vote${done > 1 ? 's' : ''} sur ${vote.voters.length}`;
 
   if (vote.choices.length === 0) {
@@ -54,9 +57,11 @@ export function Vote({ game, actions, frozenMs = null }) {
             </p>
           </>
         )}
+        {context}
         <div className="full">
           <Timer deadline={vote.localDeadline} durationMs={vote.durationMs} frozenMs={frozenMs} />
         </div>
+        {personal}
         <SecretsButton secrets={game.secrets} />
       </Screen>
     );
@@ -85,6 +90,7 @@ export function Vote({ game, actions, frozenMs = null }) {
           <Timer deadline={vote.localDeadline} durationMs={vote.durationMs} frozenMs={frozenMs} />
         )}
         <h1 className="ph-h2">{vote.prompt}</h1>
+        {context}
         <div className="choices">
           {vote.choices.map((c) => (
             <button
@@ -104,6 +110,7 @@ export function Vote({ game, actions, frozenMs = null }) {
             </button>
           ))}
         </div>
+        {personal}
         <SecretsButton secrets={game.secrets} />
       </Screen>
       <div role="status" aria-live="polite">
@@ -177,6 +184,9 @@ export function Reveal({ game }) {
               : 'Vous n’avez pas voté'}
         </div>
       )}
+      {game.expiredVoteId && game.expiredVoteId === result.voteId ? (
+        <p className="muted small">Action personnelle non jouée : le vote est clos.</p>
+      ) : null}
       <SecretsButton secrets={game.secrets} />
     </Screen>
   );
