@@ -15,9 +15,20 @@ const ADVENTURE = catalog.get('nuit-a-malbrume');
 const NAMES = ['Alix', 'Billie', 'Charlie', 'Dominique', 'Eden', 'Fanny'];
 const SIX = ['camille', 'malo', 'jade', 'sacha', 'nora', 'theo'];
 
+// Les conversations du tronc commun sont sur tous les chemins (s16b_souffle suit les soins).
+const TRONC = {
+  s03d_retour: 'prendre_au_serieux',
+  s07b_photos: 'examiner_portraits',
+  s10b_theories: 'homme_du_pays',
+  s13b_retour: 'fouiller_chalet',
+  s14c_veille: 'promesse_revenir',
+  s16b_souffle: 'ecouter_dehors'
+};
+
 // Chemin sans aucun mort jusqu'à « L'aube, tous ensemble » (6 joueurs).
 const PLAN_SIX = {
   votes: {
+    ...TRONC,
     s02_soiree: 'aller_cabanon',
     s03b_veillee: 'legende',
     s05_porte: 'barricader',
@@ -37,6 +48,7 @@ const PLAN_SIX = {
 // Fuite en 4x4 jusqu'à « La route de brume » (2 joueurs : Nora et Théo).
 const PLAN_TWO = {
   votes: {
+    ...TRONC,
     s02_soiree: 'rester_au_chaud',
     s03b_veillee: 'musique',
     s05_porte: 'se_taire',
@@ -534,16 +546,22 @@ describe('Malbrume en réseau : parties complètes', () => {
     const played = await playUntil(game, PLAN_SIX);
     expect(played).toEqual([
       's02_soiree',
+      's03d_retour',
       's03b_veillee',
       's05_porte',
       's06_noir',
       's07_compteur',
+      's07b_photos',
       's08_choix_piste',
       's10_radio',
+      's10b_theories',
       's11_dehors',
       's11b_barques',
+      's13b_retour',
       's14_guet',
+      's14c_veille',
       's16_blessure',
+      's16b_souffle',
       's17_plan',
       's22_siege',
       's22b_heures',
@@ -586,16 +604,22 @@ describe('Malbrume en réseau : parties complètes', () => {
     const played = await playUntil(game, PLAN_TWO);
     expect(played).toEqual([
       's02_soiree',
+      's03d_retour',
       's03b_veillee',
       's05_porte',
       's06_noir',
       's07_compteur',
+      's07b_photos',
       's08_choix_piste',
       's13_cles',
+      's10b_theories',
       's11_dehors',
       's11d_cache',
+      's13b_retour',
       's14_guet',
+      's14c_veille',
       's16_blessure',
+      's16b_souffle',
       's17_plan',
       's20_voiture',
       's20b_route',

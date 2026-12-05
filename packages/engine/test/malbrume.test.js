@@ -11,6 +11,14 @@ const ADVENTURE = JSON.parse(
   readFileSync(join(here, '..', '..', '..', 'adventures', 'catalog', 'nuit-a-malbrume.json'), 'utf8')
 );
 const ALL = ['camille', 'malo', 'jade', 'sacha', 'nora', 'theo'];
+const TRONC = {
+  s03d_retour: 'prendre_au_serieux',
+  s07b_photos: 'examiner_portraits',
+  s10b_theories: 'homme_du_pays',
+  s13b_retour: 'fouiller_chalet',
+  s14c_veille: 'promesse_revenir',
+  s16b_souffle: 'ecouter_dehors'
+};
 
 function setup(characters, random) {
   const g = makeGame({ adventures: [ADVENTURE], random });
@@ -34,7 +42,9 @@ function checkSpeaker(g) {
  * Joue une partie : plan.votes[sceneId] = choix voté par tous ; plan.puzzles[sceneId] = 'solve' | 'timeout'.
  * Renvoie la liste des scènes traversées.
  */
-function playScripted(g, plan) {
+function playScripted(g, script) {
+  // Les conversations du tronc commun sont sur tous les chemins (s16b_souffle suit les soins).
+  const plan = { ...script, votes: { ...TRONC, ...script.votes } };
   const visited = [];
   for (let step = 0; step < 3000; step += 1) {
     const s = g.state;

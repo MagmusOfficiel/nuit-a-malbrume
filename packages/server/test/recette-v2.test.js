@@ -16,6 +16,12 @@ const SOUNDS = JSON.parse(readFileSync(`${ASSETS}sounds/sounds.json`, 'utf8')).s
 // garde, énigme dont les indices sont répartis entre téléphones, objet porté et objet montré.
 const CHARACTERS = ['camille', 'sacha', 'theo'];
 const VOTES = {
+  s03d_retour: 'prendre_au_serieux',
+  s07b_photos: 'examiner_portraits',
+  s10b_theories: 'homme_du_pays',
+  s13b_retour: 'fouiller_chalet',
+  s14c_veille: 'promesse_revenir',
+  s16b_souffle: 'ecouter_dehors',
   s02_soiree: 'aller_cabanon',
   s03b_veillee: 'legende',
   s05_porte: 'barricader',

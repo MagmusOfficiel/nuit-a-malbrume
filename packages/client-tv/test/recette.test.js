@@ -12,6 +12,8 @@ import { createController } from '../../client-phone/src/state/controller.js';
 import { createSessionStorage } from '../../client-phone/src/state/storage.js';
 import { createTvController } from '../src/game/controller.js';
 import { GameScreen } from '../src/game/GameScreen.jsx';
+import { puzzleThinkingSeconds, voteThinkingSeconds } from '../../../adventures/src/duration.js';
+import { LIMITS } from '../../../adventures/src/rules.js';
 
 const catalog = loadServerCatalog({ logger: { info() {}, warn() {}, error() {} } });
 const ADVENTURE = catalog.get('nuit-a-malbrume');
@@ -160,20 +162,22 @@ async function vote(game, choiceId) {
   await game.flush();
 }
 
-/** Joue la partie jusqu'à la fin ; compte les votes et les énigmes pour estimer la durée. */
+/** Joue la partie jusqu'à la fin ; compte les votes, les énigmes et la réflexion des joueurs. */
 async function play(game, plan) {
   const startedAt = t.time.now;
   let votes = 0;
   let puzzles = 0;
+  let thinkingSeconds = 0;
   for (let step = 0; step < 60; step += 1) {
     await game.advanceTo('vote', 'puzzle', 'ending');
     const { sceneId, phase } = game.state;
-    if (phase === 'ending') return { votes, puzzles, automaticMs: t.time.now - startedAt };
+    if (phase === 'ending') return { votes, puzzles, thinkingSeconds, automaticMs: t.time.now - startedAt };
     const scene = ADVENTURE.scenes[sceneId];
     if (phase === 'vote') {
       const want = plan.votes[sceneId];
       expect(want, `vote non prévu pour ${sceneId}`).toBeDefined();
       votes += 1;
+      thinkingSeconds += voteThinkingSeconds(ADVENTURE, scene);
       // La télé ne montre aucun choix pendant le vote.
       for (const choice of scene.choices) expect(game.tvText()).not.toContain(choice.label);
       await vote(game, want);
@@ -185,6 +189,8 @@ async function play(game, plan) {
       expect(game.tvText()).toContain(scene.puzzle.title);
       for (const answer of scene.puzzle.answers) expect(game.tvText()).not.toContain(answer);
       if (mode === 'solve') {
+        // Une énigme non résolue est déjà comptée par le temps du serveur (minuteur écoulé).
+        thinkingSeconds += puzzleThinkingSeconds(scene);
         const solver = game.phones.at(-1);
         const ack = await solver.answer(solver.getSnapshot().game.puzzle.puzzleId, scene.puzzle.answers[0]);
         expect(ack).toMatchObject({ ok: true, correct: true });
@@ -199,9 +205,18 @@ async function play(game, plan) {
 }
 
 const solved = (...ids) => Object.fromEntries(ids.map((id) => [id, 'solve']));
-// La conversation dans le noir (s06_noir) est sur tous les chemins : le groupe se serre les coudes.
-const intro = { s02_soiree: 'aller_cabanon', s03b_veillee: 'legende', s06_noir: 'serrer_les_rangs' };
-const chaud = { s02_soiree: 'rester_au_chaud', s03b_veillee: 'musique', s06_noir: 'serrer_les_rangs' };
+// Les conversations du tronc commun sont sur tous les chemins (s16b_souffle suit les soins).
+const tronc = {
+  s03d_retour: 'prendre_au_serieux',
+  s06_noir: 'serrer_les_rangs',
+  s07b_photos: 'examiner_portraits',
+  s10b_theories: 'homme_du_pays',
+  s13b_retour: 'fouiller_chalet',
+  s14c_veille: 'promesse_revenir',
+  s16b_souffle: 'ecouter_dehors'
+};
+const intro = { ...tronc, s02_soiree: 'aller_cabanon', s03b_veillee: 'legende' };
+const chaud = { ...tronc, s02_soiree: 'rester_au_chaud', s03b_veillee: 'musique' };
 
 // `visits` : scènes d'exploration que le chemin doit traverser.
 // `items` : objets qui doivent avoir été trouvés sur ce chemin.
@@ -368,14 +383,18 @@ describe('recette : les 7 fins avec la télé et les téléphones', () => {
         for (const secret of phone.getSnapshot().game.secrets) expect(everything).not.toContain(secret.text);
       }
 
-      // Durée : temps minuté par le serveur (mesuré) + réflexion des joueurs (hypothèse).
-      const minutes = (thinkVote, thinkPuzzle) =>
-        (stats.automaticMs + stats.votes * thinkVote + stats.puzzles * thinkPuzzle) / 60_000;
+      // Durée : temps minuté par le serveur (mesuré) + réflexion des joueurs (hypothèse),
+      // à comparer à la somme des estimatedSeconds des mêmes scènes (mesure du validateur).
+      const simulated = stats.automaticMs / 60_000 + stats.thinkingSeconds / 60;
+      const declared = [...game.visited].reduce((sum, id) => sum + ADVENTURE.scenes[id].estimatedSeconds, 0) / 60;
       console.info(
         `[durée] ${plan.id} : ${stats.votes} votes, ${stats.puzzles} énigmes, ` +
           `automatique ${(stats.automaticMs / 60_000).toFixed(1)} min, ` +
-          `estimée ${minutes(60_000, 120_000).toFixed(0)} à ${minutes(120_000, 180_000).toFixed(0)} min`
+          `simulée ${simulated.toFixed(1)} min, estimatedSeconds ${declared.toFixed(1)} min`
       );
+      expect(simulated, 'durée simulée trop courte').toBeGreaterThanOrEqual(LIMITS.GAME_MIN_SECONDS / 60);
+      expect(simulated, 'durée simulée trop longue').toBeLessThanOrEqual(LIMITS.GAME_MAX_SECONDS / 60);
+      expect(Math.abs(simulated - declared), 'les deux mesures divergent').toBeLessThanOrEqual(2);
 
       await game.phones[0].restart();
       await game.flush();

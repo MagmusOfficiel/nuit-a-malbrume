@@ -550,6 +550,8 @@ Une scène est un danger si `danger: true`, ou si un de ses effets tue ou blesse
 
 Dans un cycle, chaque scène n'est comptée qu'une fois.
 
+Pour que cette valeur reflète la vraie durée, calculez-la avec `estimateSceneSeconds` (`adventures/src/duration.js`) : temps de narration du serveur, plus 90 s de réflexion par vote et 150 s par énigme, sans dépasser le minuteur. « Nuit à Malbrume » est testée sur l'égalité exacte.
+
 ## 13. Validateur : règles de conception et lecture des erreurs
 
 Les règles de conception ne s'appliquent qu'en `schemaVersion: 2`. Les aventures v1 restent valides sans elles.

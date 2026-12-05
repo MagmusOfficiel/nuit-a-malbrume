@@ -17,6 +17,8 @@ La plupart des scènes finales utilisent `autoEnding`. Le moteur retient alors *
 | 6 | **Le Veilleur pris au piège** (`veilleur-pris`) | victoire | Veilleur enfermé (`veilleur_enferme`), au moins 2 survivants mais au moins un mort, sans parler à l'homme. | Rester au chaud → musique → **ouvrir** (2 morts) → se serrer les coudes → 2120 → garage → BRUME → remise → 8563 → garde → **piège** → ROUGE-VERT-NOIR → lumière → **refermer** → **monter la garde** |
 | 7 | **L'aube grise** (`aube-grise`) | amère | Fin par défaut : toutes les autres issues. Par exemple, une fuite à pied sans secours, ou des secours avec des morts. | Cabanon → légende → se taire → se serrer les coudes → 2120 → grenier → **canal raté** (pas de secours) → remise → 8563 → garde → recoudre → **forêt** → balise → **sentier** |
 
+Les exemples ne citent pas les six conversations ajoutées sur le tronc commun (§2 ter) : leur issue ne change aucune fin.
+
 Ces chemins sont joués avec la télé et les téléphones dans `packages/client-tv/test/recette.test.js`, par le réseau dans `packages/server/test/malbrume-socket.test.js` (fins 4 et 5), et par le moteur seul dans `packages/engine/test/malbrume.test.js`, avec 2 à 6 joueurs et l'aléa fixé, ce qui donne des morts déterministes. Le moteur joue aussi 300 parties au hasard (2 à 6 joueurs) : chacune doit se terminer sur l'une des 7 fins. `packages/engine/test/endings.test.js` prouve que les 7 fins restent atteignables pour chacun des 15 duos de personnages et à 6 joueurs. Aucune fin ne dépend d'une action personnelle.
 
 ### Scènes d'exploration et objets
@@ -37,14 +39,15 @@ Tant qu'une image manque, le téléphone affiche l'icône de repli.
 ```
 Prologue   s01_arrivee
 Acte I     s02_soiree ─┬─ s03_cabanon ─┐
-                       └─ s03c_vitre ──┴─ s03b_veillee ─ s04_coupure ─ s05_porte (30 s)
-Acte II    s06_noir [conversation, 90 s] ─ s07_compteur [énigme 2120] ─ s08_choix_piste
+                       └─ s03c_vitre ──┴─ s03d_retour [conversation] ─ s03b_veillee ─ s04_coupure ─ s05_porte (30 s)
+Acte II    s06_noir [conversation, 90 s] ─ s07_compteur [énigme 2120] ─ s07b_photos [conversation] ─ s08_choix_piste
              ├─ grenier : s09_grenier ─ s10_radio [énigme 42] ──┐
-             └─ garage  : s12_garage  ─ s13_cles  [énigme BRUME] ┴─ s11_dehors
+             └─ garage  : s12_garage  ─ s13_cles  [énigme BRUME] ┴─ s10b_theories [conversation] ─ s11_dehors
            s11_dehors
              ├─ remise  : s11a_remise  ─ s11b_barques [énigme 8563] ─┐
-             └─ lisière : s11c_lisiere ─ s11d_cache   [énigme 0270] ─┴─ s14_guet ─(dormir)─ s14b_sommeil
-Acte III   s15_assaut ─ (Malo vivant) s16_blessure [Camille décide, 60 s] ─ s17_plan
+             └─ lisière : s11c_lisiere ─ s11d_cache   [énigme 0270] ─┴─ s13b_retour [conversation] ─ s14_guet
+           s14_guet ─(dormir : s14b_sommeil)─ s14c_veille [conversation]
+Acte III   s15_assaut ─ (Malo vivant : s16_blessure [Camille décide, 60 s]) ─ s16b_souffle [conversation] ─ s17_plan
              ├─ 4x4    : s20_voiture (30 s, Malo décide) ─ [s20c_enlise] ─ s20b_route [conversation, 60 s] ─ s20d_barriere (60 s) ─ s20e_village ─ fin auto
              ├─ étage  : s22_siege [conversation, 90 s] ─ s22b_heures (90 s) ─ s23_escalier (30 s) ─ [s23b_lache] ─ s24_aube_siege ─ fin auto
              ├─ forêt  : s18_foret ─ [s18b_malo] ─ s18c_sentier (60 s) ─ s19_ravin (30 s) ─ s21_route ─ fin auto
@@ -56,7 +59,7 @@ Acte III   s15_assaut ─ (Malo vivant) s16_blessure [Camille décide, 60 s] ─
                            └─ temps écoulé ───────────┴─ s28_corps_a_corps (30 s) → forêt ou étage
 ```
 
-47 scènes, dont 21 votes et 6 énigmes. Supprimées depuis T-31 : `s08_aveu` (l'aveu de Sacha est une action personnelle) et `s19b_nora` (le sacrifice de Nora est l'issue de son action). Ajoutée : `s23b_lache` (la porte lâchée). Devenues des conversations : `s06_noir`, `s20b_route`, `s22_siege`.
+53 scènes, dont 27 votes et 6 énigmes. Supprimées depuis T-31 : `s08_aveu` (l'aveu de Sacha est une action personnelle) et `s19b_nora` (le sacrifice de Nora est l'issue de son action). Ajoutée : `s23b_lache` (la porte lâchée). Devenues des conversations : `s06_noir`, `s20b_route`, `s22_siege`.
 
 Le graphe a été vérifié : toutes les scènes sont atteignables, chacune mène à une fin, et chaque vote garde au moins un choix ouvert à tous (`adventures/test/nuit-a-malbrume.test.js`).
 
@@ -71,6 +74,19 @@ Trois votes sont des conversations entre personnages. Leurs réponses posent une
 | **La route de brume** (`s20b_route`) : Camille, Théo, Jade et Sacha dans le 4x4 | Tout raconter aux gendarmes / Jurer de ne jamais reparler de Malbrume | `temoignage` ; `pacte_silence` | Fin `route-de-brume` : le tunnel vide trouvé par les gendarmes, ou les cartes postales sans signature |
 
 L'action de Sacha « Je révèle aux autres le secret de l'oncle Anselme » ajoute aussi `confiance` +1. `sacha_avoue` est relu dans `s09_grenier`, `s14_guet`, `s20b_route` et la fin `veilleur-pris`.
+
+## 2 ter. Conversations du tronc commun (T-43)
+
+Elles ramènent la durée entre 45 et 60 minutes. Aucune ne touche à la Menace, à la confiance, aux morts ni aux fins : elles changent le dialogue, et deux d'entre elles une réplique plus tard.
+
+| Scène | Question | Réponses | Écho plus tard |
+|---|---|---|---|
+| `s03d_retour` | Prenez-vous la menace au sérieux ? | `prendre_au_serieux` / `se_rassurer` | aucun |
+| `s07b_photos` | Les portraits au visage gratté | `examiner_portraits` / `retourner_cadres` | aucun |
+| `s10b_theories` | Qui est dehors ? | `rodeur` / `homme_du_pays` | aucun |
+| `s13b_retour` | Le verre plein sur la table | `fouiller_chalet` / `se_rechauffer` | aucun |
+| `s14c_veille` | La promesse de deux heures | `promesse_revenir` (`promesse`) / `pas_de_promesse` | fins `aube-ensemble` et `aube-grise` |
+| `s16b_souffle` | Le répit après l'assaut | `ecouter_dehors` (`ronde_comprise`) / `rassembler_affaires` | `s17_plan` |
 
 ## 3. Morts annoncées par des indices
 
@@ -142,29 +158,38 @@ Ce qui se passe quand un personnage n'est pas joué ou est mort :
 - Toutes ses répliques sont conditionnées à `alive`. Les tests vérifient qu'aucun mort ne parle. « Exiger que Sacha dise ce qu'il sait » n'est proposé que si Sacha est vivant.
 - Chaque énigme garde assez d'indices à l'écran et de repli pour rester soluble à 2 joueurs.
 
-## 5. Durée estimée
+## 5. Durée
 
-Chaque scène porte `estimatedSeconds` (lecture, vote ou énigme, issue). Le validateur (règle `duree`) contrôle ces valeurs :
+L'aventure annonce 45 à 60 minutes (`durationMinutes`). Une seule mesure sert au validateur et aux parties simulées (`adventures/src/duration.js`) :
+
+- le temps minuté par le serveur : narration, révélation des votes (6 s), morts (6 s), énigme non résolue ;
+- la réflexion : **90 s par vote** et **150 s par énigme résolue**, sans dépasser le minuteur (un vote d'urgence compte 30 s).
+
+Ces deux valeurs de réflexion sont des **hypothèses** (milieux de « 1 à 2 min » et « 2 à 3 min »). Aucune partie réelle n'a été chronométrée.
+
+`estimatedSeconds` est le résultat de cette mesure pour chaque scène, arrondi à 5 s (une ligne conditionnelle compte pour moitié). Après une modification de texte ou de minuteur, `adventures/test/nuit-a-malbrume.test.js` indique les scènes à recaler.
+
+Contrôle statique (règle `duree`, somme des `estimatedSeconds`) :
 
 | Mesure | Valeur | Limite |
 |---|---|---|
-| Premier danger (cabanon ou vitre, scènes `danger`) | 240 s (s01 + s02) | 360 s au plus |
-| Chemin le plus court vers une fin non tragique (forêt) | 2 810 s, soit 46 min 50 s | 45 min au moins |
-| Chemin le plus long (piège, pelle, étage, porte lâchée) | 3 580 s, soit 59 min 40 s | 60 min au plus |
+| Premier danger (cabanon ou vitre) | 165 s (s01 + s02) | 360 s au plus |
+| Chemin le plus court vers une fin non tragique | 2 705 s, soit 45 min 05 s | 45 min au moins |
+| Chemin le plus long | 3 345 s, soit 55 min 45 s | 60 min au plus |
 
-Ces deux bornes sont calculées à la main sur les `estimatedSeconds` ; le validateur, qui les recalcule, ne signale ni erreur ni avertissement.
+Parties simulées (`packages/client-tv/test/recette.test.js`, lignes `[durée]`). Le test échoue si une fin sort de 45 à 60 min ou si les deux mesures s'écartent de plus de 2 min.
 
-L'aventure annonce 45 à 60 minutes. Les chemins de la recette donnent encore un peu moins pour plusieurs fins. Calcul : temps minuté par le serveur, plus 1 à 2 min de réflexion par vote et 2 à 3 min par énigme (hypothèses, aucune partie réelle chronométrée).
+| Fin jouée | Votes | Énigmes | Durée simulée | Somme des `estimatedSeconds` |
+|---|---|---|---|---|
+| `massacre` | 21 | 4 | 56,4 min | 54,8 min |
+| `dernier-temoin` | 16 | 3 | 46,3 min | 45,3 min |
+| `visage-sous-le-masque` | 18 | 4 | 52,6 min | 51,3 min |
+| `route-de-brume` | 18 | 3 | 48,3 min | 47,5 min |
+| `aube-ensemble` | 18 | 3 | 49,7 min | 48,3 min |
+| `veilleur-pris` | 17 | 4 | 49,2 min | 49,2 min |
+| `aube-grise` | 17 | 3 | 48,4 min | 46,8 min |
 
-| Fin jouée | Votes | Énigmes | Durée estimée |
-|---|---|---|---|
-| `massacre` | 15 | 4 | 37 à 56 min |
-| `dernier-temoin` | 10 | 3 | 36 à 49 min |
-| `visage-sous-le-masque` | 12 | 4 | 32 à 48 min |
-| `route-de-brume` | 12 | 3 | 30 à 45 min |
-| `aube-ensemble` | 12 | 3 | 30 à 45 min |
-| `veilleur-pris` | 11 | 4 | 29 à 44 min |
-| `aube-grise` | 11 | 3 | 32 à 46 min |
+Limites : ces durées valent pour les 7 parcours ci-dessus. Un groupe dont tous les joueurs meurent tôt (par exemple 2 joueurs qui ouvrent la porte) termine bien avant 45 min. Un groupe qui vote vite, ou un hôte qui passe la narration, finit aussi plus tôt.
 
 ## 6. Menace
 
@@ -230,6 +255,12 @@ Chemins relatifs à `assets/` : décor `images/nuit-a-malbrume/scenes/<clé>.jpg
 | `s30_masque` | `trappe_fermee` | `amb_cave` | | | coups |
 | `s31_aube_piege` | `aube_chalet` | `amb_cave` | `mus_calme` | | |
 | `s32_verite` | `trappe_fermee` | `amb_cave` | `mus_fin_mystere` | | respiration |
+| `s03d_retour` | `salon_cheminee` | `amb_cheminee` | | | |
+| `s07b_photos` | `couloir_lumiere` | `amb_chalet` | | | parquet |
+| `s10b_theories` | `salon_noir` | `amb_chalet` | | | loup |
+| `s13b_retour` | `porte_derriere` | `amb_chalet` | | `sfx_porte_claque` | |
+| `s14c_veille` | `salon_braises` | `amb_cheminee` | | | |
+| `s16b_souffle` | `salon_vitre_brisee` | `amb_vent` | | | vitre brisée, lame |
 
 Fins : décor `fin-<id>` (`fin-massacre`, `fin-dernier-temoin`, `fin-visage-sous-le-masque`, `fin-route-de-brume`, `fin-aube-ensemble`, `fin-veilleur-pris`, `fin-aube-grise`) ; musique selon le ton (`mus_fin_tragique`, `mus_fin_mystere`, `mus_fin_amere`, `mus_fin_victoire`).
 

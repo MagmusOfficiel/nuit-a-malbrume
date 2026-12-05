@@ -389,6 +389,11 @@ function shortestNonTragicPath(adv) {
   return shortest;
 }
 
+/** Bornes (en secondes) que contrôle la règle « duree », d'après les estimatedSeconds. */
+export function pathDurations(adv) {
+  return { longest: longestPath(adv, () => true), shortestNonTragic: shortestNonTragicPath(adv) };
+}
+
 function checkDurations(adv, report) {
   if (!adv.scenes[adv.start]) return;
   const minutes = (s) => `${Math.round(s / 6) / 10} min`;

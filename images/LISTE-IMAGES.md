@@ -10,7 +10,7 @@ Les fichiers se déposent dans `assets/images/nuit-a-malbrume/` (voir la section
 
 | Catégorie | Source dans le JSON | Nombre de fichiers |
 |---|---|---|
-| Décors de scène (16:9) | `scenes.<id>.image` (39 clés distinctes pour 47 scènes) | **39** |
+| Décors de scène (16:9) | `scenes.<id>.image` (39 clés distinctes pour 53 scènes) | **39** |
 | Décors de fin (16:9) | `endings[].image` (7 fins) | **7** |
 | Portraits (1:1) | `characters[].id` (6 personnages) | **6** |
 | Objets (1:1) | `items[].image` (9 objets) | **9** |
@@ -18,7 +18,7 @@ Les fichiers se déposent dans `assets/images/nuit-a-malbrume/` (voir la section
 
 Notes sur le décompte :
 
-- Le JSON compte **47 scènes**, pas 48 comme l'indiquait la note de projet. Chaque scène figure une fois dans la table de la section 3.
+- Le JSON compte **53 scènes**. Chaque scène figure une fois dans la table de la section 3. Les 6 conversations ajoutées par T-43 réutilisent des décors existants : aucune image de plus.
 - Plusieurs scènes partagent un même décor (par exemple `salon_cheminee` pour `s02_soiree`, `s03b_veillee` et `s14_guet`). On produit donc **un seul fichier par clé**, pas un fichier par scène.
 - Les 9 objets sont listés, y compris les 3 sans `examineText` (`fusee_detresse`, `corde`, `pistolet_fusee`) : ils s'affichent dans l'inventaire, donc ils ont besoin d'une icône.
 - Les couvertures (`cover.jpg`) ne sont pas dans ce lot.
@@ -43,7 +43,7 @@ Le préambule et les consignes négatives sont repris **mot pour mot** dans chaq
 
 ---
 
-## 3. Correspondance scène → fichier (les 47 scènes, une fois chacune)
+## 3. Correspondance scène → fichier (les 53 scènes, une fois chacune)
 
 | Scène (`scenes.<id>`) | Fichier de décor | Dossier |
 |---|---|---|
@@ -94,6 +94,12 @@ Le préambule et les consignes négatives sont repris **mot pour mot** dans chaq
 | s30_masque | `trappe_fermee.jpg` | idem |
 | s31_aube_piege | `aube_chalet.jpg` | idem |
 | s32_verite | `trappe_fermee.jpg` | idem |
+| s03d_retour | `salon_cheminee.jpg` | idem |
+| s07b_photos | `couloir_lumiere.jpg` | idem |
+| s10b_theories | `salon_noir.jpg` | idem |
+| s13b_retour | `porte_derriere.jpg` | idem |
+| s14c_veille | `salon_braises.jpg` | idem |
+| s16b_souffle | `salon_vitre_brisee.jpg` | idem |
 
 Les 7 fins (`endings[].id`) ont chacune un décor, listé en section 4.2 : `fin-massacre.jpg`, `fin-dernier-temoin.jpg`, `fin-visage-sous-le-masque.jpg`, `fin-route-de-brume.jpg`, `fin-aube-ensemble.jpg`, `fin-veilleur-pris.jpg`, `fin-aube-grise.jpg`.
 

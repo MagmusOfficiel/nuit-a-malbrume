@@ -2,6 +2,8 @@
 
 Date : 5 décembre 2026, Windows 11, **copie de travail** (avec des fichiers non commités, voir [`audit.md`](audit.md) §5, R-01 et R-02). Les défauts sont listés dans le même paragraphe.
 
+Depuis T-43, l'aventure compte 53 scènes et 27 votes, et les durées ont changé : les chiffres ci-dessous datent de la recette. Les durées à jour sont dans [`malbrume-fins.md`](malbrume-fins.md) §5.
+
 Les sorties ci-dessous sont recopiées de la console, sans les codes de couleur. Les coupes sont signalées par « (coupé) ».
 
 ## 1. Présence des fichiers

@@ -4,6 +4,8 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { validateAdventure, catalogDir, normalizeNext } from '../src/index.js';
+import { estimateSceneSeconds } from '../src/duration.js';
+import { LIMITS, pathDurations } from '../src/rules.js';
 
 const adv = JSON.parse(readFileSync(join(catalogDir, 'nuit-a-malbrume.json'), 'utf8'));
 const scenes = Object.entries(adv.scenes);
@@ -27,6 +29,19 @@ describe('Nuit à Malbrume : structure', () => {
     expect(adv.players).toEqual({ min: 2, max: 6 });
     expect(adv.characters).toHaveLength(6);
     expect(adv.durationMinutes).toEqual({ min: 45, max: 60 });
+  });
+
+  it('déclare sur chaque scène la durée que donne la mesure commune (src/duration.js)', () => {
+    const declared = Object.fromEntries(scenes.map(([id, s]) => [id, s.estimatedSeconds]));
+    const measured = Object.fromEntries(scenes.map(([id, s]) => [id, estimateSceneSeconds(adv, s)]));
+    expect(declared).toEqual(measured);
+  });
+
+  it('garde ses chemins entre 45 et 60 minutes', () => {
+    const { shortestNonTragic, longest } = pathDurations(adv);
+    console.info(`[durée] validateur : plus court non tragique ${shortestNonTragic} s, plus long ${longest} s`);
+    expect(shortestNonTragic).toBeGreaterThanOrEqual(LIMITS.GAME_MIN_SECONDS);
+    expect(longest).toBeLessThanOrEqual(LIMITS.GAME_MAX_SECONDS);
   });
 
   it('a des scènes d’exploration (garage, grenier, remise à bateaux, abords de la forêt) qui donnent un objet ou font avancer l’histoire', () => {
