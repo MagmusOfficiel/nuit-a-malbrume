@@ -196,6 +196,22 @@ export function attachGateway(io, manager, options = {}) {
       socket.emit('session:sync', manager.sync(room, { role: 'tv' }));
     });
 
+    // Appui sur la télécommande : action de jeu déclarée par le module (tvActions).
+    on('tv:action', (p, reply) => {
+      const type = identifier(p.type, 'Action');
+      const data = p.data === undefined || p.data === null ? {} : payloadObject(p.data);
+      const s = socket.data.session;
+      if (!s || s.role !== 'tv') throw new ProtocolError('NOT_ALLOWED', ERROR_MESSAGES.NOT_ALLOWED);
+      const room = manager.getRoom(s.code);
+      if (!room) throw new ProtocolError('ROOM_NOT_FOUND', ERROR_MESSAGES.ROOM_NOT_FOUND);
+      if (room.tvSocketId !== socket.id) throw new ProtocolError('BAD_TOKEN', ERROR_MESSAGES.BAD_TOKEN);
+      const r = manager.tvAction(room, type, data);
+      if (r.error) return reply(errorReply(r.error.code, r.error.message));
+      reply({ ok: true, ...(r.ack || {}) });
+      manager.route(room, r.messages, r.now);
+      return undefined;
+    });
+
     // --- Téléphone : arrivée, reprise, départ --------------------------------
 
     on('player:join', (p, reply) => {

@@ -141,6 +141,11 @@ export function createTvController({ socket, storage, serverUrl, now = Date.now 
       forget({ notice: null });
       socket.disconnect();
     },
+    /** Action de jeu de la télé (tv:action), ex. carte suivante à l'appui sur la télécommande. */
+    tvAction(type, data = {}) {
+      if (snapshot.screen !== 'room' || !socket.connected) return Promise.resolve({ ok: false, error: { code: 'OFFLINE' } });
+      return request('tv:action', { type, data });
+    },
     takeBack() {
       session = loadRoom(storage, serverUrl);
       update({ screen: session ? 'opening' : 'home', connection: 'connecting' });

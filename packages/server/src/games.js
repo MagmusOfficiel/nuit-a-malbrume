@@ -12,6 +12,8 @@
 //   createState({ players, settings, hostId, now, random, catalog }) => { state, messages?, error? }
 //   actions       { [type]: (state, action, ctx) => { state, messages?, error?, ack? } }
 //                 action = { type, playerId, data, now } ; ctx = { players, settings, now, random, catalog }
+//   tvActions?    { [type]: (state, action, ctx) => … } actions permises à la télé (tv:action) ;
+//                 action.playerId vaut null. Jamais d'information secrète : la télé est publique.
 //   onTimeout?(state, timerId, ctx)       minuteur échu (state.timer = { id, durationMs }, state.timerDeadline)
 //   onPlayersChanged?(state, ctx)         connexion, absence, départ, changement d'hôte
 //   publicView(state, ctx)                vue de la télé et de toute la salle (jamais de secret)
@@ -47,6 +49,14 @@ export function checkGameModule(mod) {
   else {
     for (const [type, fn] of Object.entries(mod.actions)) {
       if (typeof fn !== 'function') problems.push(`action ${type} : fonction attendue`);
+    }
+  }
+  if (mod.tvActions !== undefined) {
+    if (!mod.tvActions || typeof mod.tvActions !== 'object') problems.push('tvActions doit être un objet');
+    else {
+      for (const [type, fn] of Object.entries(mod.tvActions)) {
+        if (typeof fn !== 'function') problems.push(`action télé ${type} : fonction attendue`);
+      }
     }
   }
   for (const fn of ['createState', 'publicView', 'privateView', 'isOver', 'scores']) {

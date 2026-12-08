@@ -420,6 +420,20 @@ export class RoomManager {
   }
 
   /**
+   * Action de la télé pour le module actif (événement tv:action), parmi celles que le module
+   * déclare dans `tvActions` (ex. carte suivante à l'appui sur la télécommande). Ne route pas.
+   */
+  tvAction(room, type, data) {
+    const now = this.clock();
+    const g = room.game;
+    if (!g) return failure('WRONG_PHASE', 'Aucun jeu en cours.', now);
+    const table = g.module.tvActions ?? {};
+    const handler = Object.prototype.hasOwnProperty.call(table, type) ? table[type] : null;
+    if (!handler) return failure('BAD_REQUEST', 'Action inconnue pour la télé.', now);
+    return this.runModule(room, (mod, state, ctx) => handler(state, { type, playerId: null, data: data ?? {}, now }, ctx));
+  }
+
+  /**
    * L'hôte ramène le groupe au menu, sans quitter la salle : fin de partie (tout module), ou
    * aventure pas encore lancée. Joueurs, jetons et scores sont conservés. Ne route pas.
    */
