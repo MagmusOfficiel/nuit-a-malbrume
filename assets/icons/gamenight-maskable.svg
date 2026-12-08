@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="GameNight">
+  <!-- Icône « maskable » : tout le dessin tient dans la zone sûre centrale (80 %). -->
+  <rect width="512" height="512" fill="#07090c"/>
+  <circle cx="340" cy="152" r="42" fill="#f2a33a"/>
+  <circle cx="358" cy="137" r="38" fill="#07090c"/>
+  <rect x="136" y="216" width="240" height="150" rx="75" fill="#f2a33a"/>
+  <rect x="176" y="272" width="48" height="16" rx="5" fill="#07090c"/>
+  <rect x="192" y="256" width="16" height="48" rx="5" fill="#07090c"/>
+  <circle cx="300" cy="266" r="12" fill="#07090c"/>
+  <circle cx="328" cy="294" r="12" fill="#07090c"/>
+</svg>

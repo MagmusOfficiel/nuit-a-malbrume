@@ -1,0 +1,16 @@
+{
+  "name": "GameNight",
+  "short_name": "GameNight",
+  "description": "La salle de jeux entre amis : la télé affiche le jeu, chaque téléphone sert de manette.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#07090c",
+  "theme_color": "#07090c",
+  "icons": [
+    { "src": "icons/gamenight.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/gamenight-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

@@ -920,6 +920,7 @@ L'aventure garde tous ses événements (§4 à §15). Les autres modules passent
 |---|---|---|---|
 | `menu:list` | C→S | joueur | Liste des jeux (accusé `{ ok, games }`) |
 | `menu:select` | C→S | hôte | Choisit un jeu et ses réglages depuis le menu |
+| `menu:highlight` | C→S puis S→C | hôte, puis Salle | Jeu que l'hôte regarde dans le menu, mis en avant sur la télé |
 | `menu:return` | C→S | hôte | Revient au menu (fin de partie, ou aventure pas encore lancée) |
 | `game:action` | C→S | joueur | Action de jeu d'un module autre que l'aventure |
 | `game:selected` | S→C | Salle | Jeu choisi, avec ses réglages validés |
@@ -964,6 +965,14 @@ Accusé : `{ "ok": true, "gameId": "aventure" }`. Le serveur vérifie, dans cet 
 **Aventure.** `menu:select` remplace `host:openAdventures`, qui reste accepté. Sans `adventureId`, la salle passe en `adventureSelect`. Avec `adventureId`, elle passe en `characterAssign`, et `assignMode` s'applique s'il est fourni. Ensuite, le déroulement ne change pas (§4 à §15).
 
 **Autre module.** Le serveur émet `game:selected`, puis `room:state` avec `phase: "game"`, puis `game:state` à la salle et un `game:private` par joueur.
+
+### `menu:highlight` (C→S hôte, puis S→C Salle)
+
+```json
+{ "gameId": "aventure" }
+```
+
+L'hôte ouvre la fiche d'un jeu sur son téléphone (`gameId: null` quand il revient à la liste). Le serveur vérifie que l'expéditeur est l'hôte (`NOT_HOST`), que la salle est au menu (`WRONG_PHASE`) et que le jeu existe (`UNKNOWN_GAME`), puis émet `menu:highlight` `{ gameId }` à toute la salle. La valeur courante figure aussi dans `room:state.menuHighlight` ; elle repasse à `null` au lancement d'un jeu et au retour au menu. Accusé : `{ "ok": true }`.
 
 ### `game:action` (C→S, joueur)
 
@@ -1018,6 +1027,7 @@ Sinon, le refus est `WRONG_PHASE`. Le serveur émet `room:state` (`phase: "lobby
 |---|---|
 | `phase` | `"game"` pendant un module autre que l'aventure ; sinon, la phase de l'aventure (`lobby` = menu) |
 | `menu` | `true` quand la salle est au menu |
+| `menuHighlight` | identifiant du jeu regardé par l'hôte dans le menu, ou `null` |
 | `game` | `{ id, name, settings, over }` du jeu en cours (aventure comprise), ou `null` au menu |
 | `scores` | `{ [playerId]: points }` cumulés |
 

@@ -1,0 +1,86 @@
+/* Menu GameNight à la télé (canevas 1920 × 1080, lu à 3 mètres : jamais de texte sous 28 px). */
+
+.brand-mark {
+  margin: 0 0 16px;
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-tv-text-s);
+  letter-spacing: var(--mb-tracking-display);
+  color: var(--mb-ember-300);
+}
+
+.menu-screen { justify-content: flex-start; }
+.menu-screen .brand { margin: 0 0 24px; font-size: var(--mb-tv-text-xl); color: var(--mb-ember-300); letter-spacing: var(--mb-tracking-display); }
+
+.menu-layout { display: flex; align-items: flex-start; justify-content: center; width: 100%; flex: 1; min-height: 0; }
+
+.menu-join { display: flex; flex-direction: column; align-items: center; width: 360px; flex: none; }
+.menu-join .qr { width: 300px; height: 300px; margin-bottom: 16px; background: #fff; border-radius: var(--mb-radius-m); overflow: hidden; }
+.menu-join .qr img { width: 100%; height: 100%; }
+.menu-join .code { font-size: var(--mb-tv-text-xl); }
+
+.menu-games { flex: 1; min-width: 0; margin: 0 40px; }
+.menu-games h2, .scoreboard h2 { margin-bottom: 16px; font-size: var(--mb-tv-text-m); }
+
+.game-cards { display: flex; flex-wrap: wrap; justify-content: center; margin: 0; padding: 0; list-style: none; }
+.game-card {
+  position: relative;
+  width: 440px;
+  min-height: 220px;
+  margin: 12px;
+  padding: 24px;
+  text-align: left;
+  font-size: var(--mb-tv-text-xs);
+  background: var(--mb-card);
+  border: 4px solid var(--mb-border);
+  border-radius: var(--mb-radius-l);
+  transition: transform var(--mb-dur-fast, 150ms), border-color var(--mb-dur-fast, 150ms);
+}
+.game-card h3 { margin-bottom: 8px; }
+.game-card p { margin-bottom: 8px; }
+.game-card-players { color: var(--mb-text-2); }
+.game-card.is-disabled { opacity: 0.55; }
+.game-card.is-highlighted { border-color: var(--mb-ember-400); box-shadow: var(--mb-shadow-glow-ember); }
+.game-card-badge {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 4px 16px;
+  border-radius: var(--mb-radius-pill);
+  color: var(--mb-on-primary);
+  background: var(--mb-primary);
+  font-weight: var(--mb-weight-semibold);
+}
+/* :focus (et pas seulement :focus-visible) : à la télé, le focus doit toujours se voir. */
+.game-card:focus {
+  outline: var(--mb-focus-width) solid var(--mb-focus);
+  outline-offset: var(--mb-focus-offset);
+  transform: scale(var(--mb-focus-scale));
+}
+
+.scoreboard {
+  width: 400px;
+  flex: none;
+  padding: 24px;
+  text-align: left;
+  font-size: var(--mb-tv-text-xs);
+  background: var(--mb-card);
+  border: 3px solid var(--mb-border);
+  border-radius: var(--mb-radius-l);
+}
+.screen > .scoreboard { margin-top: 24px; }
+.score-list { margin: 0; padding: 0; list-style: none; }
+.score-list li { display: flex; align-items: baseline; padding: 8px 0; border-bottom: 2px solid var(--mb-border); }
+.score-list li:last-child { border-bottom: 0; }
+.score-list li.is-offline { opacity: 0.5; }
+.score-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-gain { margin-right: 16px; color: var(--mb-moss-300); }
+.score-points { min-width: 72px; text-align: right; font-family: var(--mb-font-code); color: var(--mb-ember-300); }
+
+.dpad-hint { display: flex; align-items: center; margin: 8px 0 0; color: var(--mb-text-2); font-size: var(--mb-tv-text-xs); }
+.dpad-keys {
+  margin-right: 16px;
+  padding: 2px 16px;
+  border: 3px solid var(--mb-border);
+  border-radius: var(--mb-radius-pill);
+  color: var(--mb-text);
+}
+.menu-screen .actions { margin-top: 16px; }

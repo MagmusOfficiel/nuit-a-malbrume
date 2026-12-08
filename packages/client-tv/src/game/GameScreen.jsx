@@ -6,9 +6,15 @@ import { Reveal, Vote } from './screens/Decision.jsx';
 import { Death, Ending, Narration, Puzzle } from './screens/Story.jsx';
 import { Backdrop } from './media.jsx';
 import { ItemSpotlight } from './overlays.jsx';
+import { MenuLobby, ModuleScreen } from './screens/Menu.jsx';
 
 function Phase({ game, phase, paused, joinUrl, onCloseRoom }) {
-  if (phase === 'lobby') return <Lobby game={game} joinUrl={joinUrl} onCloseRoom={onCloseRoom} />;
+  if (phase === 'lobby') {
+    // Menu GameNight dès que le serveur a envoyé la liste des jeux (docs/protocol.md §16).
+    if (game.games) return <MenuLobby game={game} joinUrl={joinUrl} onCloseRoom={onCloseRoom} />;
+    return <Lobby game={game} joinUrl={joinUrl} onCloseRoom={onCloseRoom} />;
+  }
+  if (phase === 'game') return <ModuleScreen game={game} />;
   if (phase === 'adventureSelect') return <Adventures game={game} />;
   if (phase === 'characterAssign') return <Characters game={game} />;
   if (phase === 'vote' && game.vote) return <Vote game={game} paused={paused} />;
@@ -23,7 +29,8 @@ export function GameScreen({ game, joinUrl, onCloseRoom }) {
   const phase = shownPhase(game);
   if (!phase) return <main className="screen"><p role="status">Ouverture de la salle…</p></main>;
   const paused = game.room.phase === 'paused';
-  const inGame = !isPreGame(phase) && phase !== 'ending';
+  // Un module autre que l'aventure n'a ni HUD de Menace, ni décor, ni objets montrés.
+  const inGame = !isPreGame(phase) && phase !== 'ending' && phase !== 'game';
   const by = paused ? playerById(game, game.pause?.byPlayerId) : null;
 
   const image = phase === 'ending' ? game.ending?.image : inGame ? game.scene?.image : null;

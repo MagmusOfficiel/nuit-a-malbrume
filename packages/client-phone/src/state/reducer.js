@@ -39,6 +39,12 @@ export const initialState = Object.freeze({
   adventure: null,
   characters: null,
   audio: DEFAULT_AUDIO,
+  // Plateforme GameNight (docs/protocol.md §16) : menu, scores cumulés, module actif.
+  games: null,
+  scores: {},
+  lastScores: null,
+  gameState: null, // vue publique du module actif
+  gamePrivate: null, // vue privée de ce joueur (jamais partagée)
   ...emptyGame()
 });
 
@@ -116,6 +122,10 @@ function applySync(state, sync, now) {
     resultChoices,
     playerId: sync.you?.playerId ?? state.playerId,
     room: sync.room,
+    games: sync.games ?? state.games,
+    scores: sync.scores ?? sync.room?.scores ?? {},
+    gameState: sync.gameState ?? null,
+    gamePrivate: sync.gamePrivate ?? null,
     adventureList: sync.adventureList?.adventures ?? null,
     adventure: sync.adventure ?? null,
     characters: sync.characters ?? null,
@@ -149,6 +159,8 @@ function applyRoomState(state, room) {
     if (me?.characterId) next = { ...next, intro: me.characterId };
   }
   if (room.phase !== 'paused') next = { ...next, pause: null };
+  if (room.scores) next = { ...next, scores: room.scores };
+  if (room.phase !== 'game') next = { ...next, gameState: null, gamePrivate: null };
   return next;
 }
 
@@ -172,6 +184,11 @@ const SERVER_EVENTS = {
   'session:sync': applySync,
   'room:state': applyRoomState,
   'player:state': (s, p) => patchMe(s, p),
+  'menu:opened': (s, p) => ({ ...s, games: p.games }),
+  'menu:highlight': (s, p) => (s.room ? { ...s, room: { ...s.room, menuHighlight: p.gameId } } : s),
+  'scores:update': (s, p) => ({ ...s, scores: p.totals, lastScores: p }),
+  'game:state': (s, p) => ({ ...s, gameState: p }),
+  'game:private': (s, p) => ({ ...s, gamePrivate: p }),
   'adventure:list': (s, p) => ({ ...s, adventureList: p.adventures }),
   'adventure:selected': (s, p) => ({ ...s, adventure: p.adventure }),
   'character:state': (s, p) => ({ ...s, characters: p }),

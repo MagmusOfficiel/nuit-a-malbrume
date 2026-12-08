@@ -14,6 +14,7 @@ export function ServerSetup({ initialUrl, native, onSubmit, onCancel }) {
 
   return (
     <main className="screen">
+      <p className="brand-mark">GameNight</p>
       <h1>Adresse du serveur</h1>
       <p>Saisissez l'adresse de votre jeu, par exemple mon-jeu.onrender.com</p>
       <input

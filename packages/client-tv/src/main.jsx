@@ -10,6 +10,8 @@ import '@fontsource/special-elite/400.css';
 import '../../../docs/design/tokens.css';
 import './styles.css';
 import './game/game.css';
+import '../../ui-commun/src/commun.css';
+import './game/menu.css';
 import { App } from './App.jsx';
 
 createRoot(document.getElementById('root')).render(<App native={Capacitor.isNativePlatform()} />);

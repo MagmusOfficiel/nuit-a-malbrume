@@ -79,7 +79,8 @@ export function createTvController({ socket, storage, serverUrl, now = Date.now 
         session = { code: ack.code, tvToken: ack.tvToken, joinUrl: ack.joinUrl, serverUrl };
         saveRoom(storage, session);
       }
-      update({ screen: 'room', joinUrl: session.joinUrl, notice: null });
+      const game = Array.isArray(ack.games) ? reducer(snapshot.game, { type: 'games', games: ack.games }) : snapshot.game;
+      update({ screen: 'room', joinUrl: session.joinUrl, notice: null, game });
       return;
     }
     const code = ack.error?.code;

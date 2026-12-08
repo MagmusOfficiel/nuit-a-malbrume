@@ -268,6 +268,17 @@ export function attachGateway(io, manager, options = {}) {
       return undefined;
     });
 
+    // L'hôte parcourt le menu : la télé met en avant le jeu regardé (gameId null = aucun).
+    on('menu:highlight', (p, reply) => {
+      const gameId = optionalIdentifier(p.gameId, 'Jeu');
+      const { room, playerId } = playerSession(socket);
+      const r = manager.highlightGame(room, playerId, gameId);
+      if (r.error) return reply(errorReply(r.error.code, r.error.message));
+      reply({ ok: true });
+      manager.route(room, r.messages, r.now);
+      return undefined;
+    });
+
     on('menu:return', (p, reply) => {
       const { room, playerId } = playerSession(socket);
       const r = manager.returnToMenu(room, playerId);

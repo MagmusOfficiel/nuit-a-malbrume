@@ -35,6 +35,11 @@ export const initialState = Object.freeze({
   adventureList: null,
   adventure: null,
   characters: null,
+  // Plateforme GameNight (docs/protocol.md §16) : menu, scores cumulés, module actif.
+  games: null,
+  scores: {},
+  lastScores: null, // dernier scores:update (points gagnés à la partie précédente)
+  gameState: null, // vue publique du module actif (autre que l'aventure)
   ...emptyGame()
 });
 
@@ -62,6 +67,9 @@ function applySync(state, sync, now) {
   return {
     ...initialState,
     room: sync.room,
+    games: sync.games ?? state.games,
+    scores: sync.scores ?? sync.room?.scores ?? {},
+    gameState: sync.gameState ?? null,
     adventureList: sync.adventureList?.adventures ?? null,
     adventure: sync.adventure ?? null,
     characters: sync.characters ?? null,
@@ -102,6 +110,8 @@ function applyRoomState(state, room) {
     if (room.phase !== 'characterAssign') next = { ...next, characters: null, adventure: null };
   }
   if (room.phase !== 'paused') next = { ...next, pause: null };
+  if (room.scores) next = { ...next, scores: room.scores };
+  if (room.phase !== 'game') next = { ...next, gameState: null };
   return next;
 }
 
@@ -113,6 +123,10 @@ const patchPuzzle = (s, p, patch) => (samePuzzle(s, p) ? { ...s, puzzle: { ...s.
 const SERVER_EVENTS = {
   'session:sync': applySync,
   'room:state': applyRoomState,
+  'menu:opened': (s, p) => ({ ...s, games: p.games }),
+  'menu:highlight': (s, p) => (s.room ? { ...s, room: { ...s.room, menuHighlight: p.gameId } } : s),
+  'scores:update': (s, p) => ({ ...s, scores: p.totals, lastScores: p }),
+  'game:state': (s, p) => ({ ...s, gameState: p }),
   'adventure:list': (s, p) => ({ ...s, adventureList: p.adventures }),
   'adventure:selected': (s, p) => ({ ...s, adventure: p.adventure }),
   'character:state': (s, p) => ({ ...s, characters: p }),
@@ -178,6 +192,8 @@ export const SERVER_EVENT_NAMES = Object.freeze(Object.keys(SERVER_EVENTS));
 
 export function reducer(state, action) {
   if (action.type === 'reset') return initialState;
+  // Liste des jeux reçue dans l'accusé de tv:create (avant tout session:sync).
+  if (action.type === 'games') return { ...state, games: action.games };
   const handler = action.type === 'server' ? SERVER_EVENTS[action.event] : null;
   return handler ? handler(state, action.payload, action.now) : state;
 }

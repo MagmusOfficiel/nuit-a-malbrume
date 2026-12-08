@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 import { characterById, hostName, Pip, playerById } from '../ui.jsx';
 
 /** QR dessiné localement : aucun service externe. */
-function Qr({ value }) {
+export function Qr({ value }) {
   const [src, setSrc] = useState(null);
   useEffect(() => {
     let alive = true;
@@ -18,7 +18,7 @@ function Qr({ value }) {
   return <div className="qr">{src && <img src={src} alt="QR code pour rejoindre la salle" />}</div>;
 }
 
-const address = (joinUrl) => {
+export const address = (joinUrl) => {
   try {
     return new URL(joinUrl).host;
   } catch {

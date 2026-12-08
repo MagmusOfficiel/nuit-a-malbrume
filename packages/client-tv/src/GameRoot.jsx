@@ -12,10 +12,10 @@ function Help({ onBack }) {
   return (
     <main className="screen">
       <h2>Comment jouer</h2>
-      <p>Votez sur votre téléphone : la majorité l'emporte.</p>
-      <p>Les énigmes se résolvent ensemble : lisez vos indices à voix haute.</p>
-      <p>La Menace monte à chaque erreur.</p>
-      <p>Tout le monde n'en reviendra pas.</p>
+      <p>Créez une salle, puis scannez le QR code avec vos téléphones : ils servent de manettes.</p>
+      <p>L'hôte, le premier arrivé, choisit le jeu et ses réglages sur son téléphone.</p>
+      <p>Les scores s'additionnent d'un jeu à l'autre tant que la salle reste ouverte.</p>
+      <p>Dans l'aventure, la majorité l'emporte… et tout le monde n'en reviendra pas.</p>
       <div className="actions">
         <button type="button" className="mb-focusable primary" data-autofocus autoFocus onClick={onBack}>
           Retour
@@ -28,8 +28,8 @@ function Help({ onBack }) {
 function Home({ notice, native, onCreate, onHelp, onChangeUrl, onQuit }) {
   return (
     <main className="screen">
-      <h1 className="logo">Nuit à Malbrume</h1>
-      <p>Une nuit au chalet. Quelqu'un attend dehors. 2 à 6 joueurs.</p>
+      <h1 className="logo">GameNight</h1>
+      <p>La salle de jeux entre amis : la télé affiche le jeu, chaque téléphone sert de manette. 2 à 6 joueurs.</p>
       {notice && (
         <p className="error" role="alert">
           {notice}

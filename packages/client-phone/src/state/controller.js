@@ -92,9 +92,16 @@ export function createController({ socket, storage, urlCode = null, now = Date.n
     });
   }
 
-  async function command(event, payload) {
+  /**
+   * Émet une commande ; un refus s'affiche dans le bandeau. `serverText` : pour ces codes, le
+   * texte précis du serveur est affiché (ex. « Manches : valeur hors bornes. »).
+   */
+  async function command(event, payload, serverText = []) {
     const ack = await request(event, payload);
-    if (!ack.ok && !SILENT_CODES.includes(ack.error?.code)) toast(messageFor(ack.error?.code));
+    if (!ack.ok && !SILENT_CODES.includes(ack.error?.code)) {
+      const code = ack.error?.code;
+      toast(serverText.includes(code) && ack.error?.message ? ack.error.message : messageFor(code));
+    }
     return ack;
   }
 
@@ -213,6 +220,16 @@ export function createController({ socket, storage, urlCode = null, now = Date.n
       update({ screen: session ? 'resuming' : 'join', connection: 'connecting' });
       socket.connect();
     },
+
+    // Menu GameNight (docs/protocol.md §16).
+    /** Hôte : jeu regardé dans le menu, mis en avant sur la télé (null : retour à la liste). */
+    highlightGame: (gameId) => request('menu:highlight', { gameId }),
+    /** Hôte : lance le jeu avec ses réglages. */
+    selectGame: (gameId, settings) => command('menu:select', { gameId, settings }, ['BAD_REQUEST', 'PLAYER_COUNT_MISMATCH']),
+    /** Hôte : retour au menu après une partie (ou avant le lancement de l'aventure). */
+    returnToMenu: () => command('menu:return'),
+    /** Action de jeu d'un module autre que l'aventure. */
+    gameAction: (type, data = {}) => command('game:action', { type, data }, ['BAD_REQUEST']),
 
     openAdventures: () => command('host:openAdventures'),
     back: () => command('host:back'),

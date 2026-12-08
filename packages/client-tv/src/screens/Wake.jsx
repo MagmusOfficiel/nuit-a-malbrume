@@ -33,6 +33,7 @@ export function Wake({ serverUrl, native, onReady, onChangeUrl, onQuit }) {
 
   return (
     <main className="screen">
+      <p className="brand-mark">GameNight</p>
       <h1>{failed ? 'Le serveur ne répond pas' : 'Réveil du serveur…'}</h1>
       {failed ? (
         <p>Vérifiez la connexion Internet de la télé et l'adresse du serveur.</p>
