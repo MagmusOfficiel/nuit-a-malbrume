@@ -15,6 +15,30 @@
     }
   },
   "sources": {
+    "bsb-0581": {
+      "titre": "Two dice on wooden table",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/two-dice-on-wooden-table-s0581.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0581.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-0828": {
+      "titre": "Muixeranga",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/muixeranga-s0828.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/0828.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
+    "bsb-1880": {
+      "titre": "Campaign at night #4",
+      "auteur": "Joseph SARDIN",
+      "page": "https://bigsoundbank.com/campaign-at-night-4-s1880.html",
+      "url": "https://bigsoundbank.com/UPLOAD/mp3/1880.mp3",
+      "licence": "CC0-1.0",
+      "format": "mp3"
+    },
     "bsb-1469": {
       "titre": "Campaign at night #3",
       "auteur": "Joseph SARDIN",
@@ -1047,6 +1071,60 @@
         "duree": 4,
         "fondu": 0.2
       }
+    },
+    {
+      "id": "sfx_de_lance",
+      "fichier": "sfx_de_lance.mp3",
+      "type": "effet",
+      "boucle": false,
+      "volume": 75,
+      "couches": [
+        {
+          "source": "bsb-0581"
+        }
+      ],
+      "montage": {
+        "duree": 4,
+        "fondu": 0.3
+      }
+    },
+    {
+      "id": "amb_fete_rue",
+      "fichier": "amb_fete_rue.mp3",
+      "type": "ambiance",
+      "boucle": true,
+      "volume": 45,
+      "couches": [
+        {
+          "source": "bsb-0828"
+        }
+      ],
+      "montage": {
+        "debut": 5,
+        "duree": 60,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 60.5
+    },
+    {
+      "id": "amb_nuit_campagne",
+      "fichier": "amb_nuit_campagne.mp3",
+      "type": "ambiance",
+      "boucle": true,
+      "volume": 45,
+      "couches": [
+        {
+          "source": "bsb-1880"
+        }
+      ],
+      "montage": {
+        "debut": 10,
+        "duree": 45,
+        "fondu": 3
+      },
+      "debutBoucle": 0.5,
+      "finBoucle": 45.5
     }
   ]
 }
