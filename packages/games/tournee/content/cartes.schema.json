@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamenight.local/games/tournee/cartes.schema.json",
+  "title": "Tournée générale : cartes",
+  "description": "Format de packages/games/tournee/content/cartes.json. Chaque carte a un type, une ambiance, un texte avec des emplacements de prénoms ({joueur1}, {joueur2}), une conséquence avec alcool qui laisse toujours le choix (boire OU faire un gage) et une variante sans alcool (gage ou points). L'unicité, la répartition, la cohérence des prénoms et l'absence de formule obligeant à boire sont vérifiées par packages/games/test/contenus-tournee.test.js.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "titre", "accueil", "types", "ambiances", "cartes"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "titre": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "accueil": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["titre", "confirmationAge", "boutonConfirmation", "rappelModeration", "explicationSansAlcool"],
+      "properties": {
+        "titre": { "type": "string", "minLength": 1 },
+        "confirmationAge": { "const": "Tous les joueurs ont plus de 18 ans" },
+        "boutonConfirmation": { "type": "string", "minLength": 1 },
+        "rappelModeration": { "const": "Jouez avec modération, l'eau compte aussi" },
+        "explicationSansAlcool": { "type": "string", "minLength": 1 },
+        "regleDuGage": { "type": "string", "minLength": 1 }
+      }
+    },
+    "types": {
+      "type": "array",
+      "minItems": 5,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/libelle" }
+    },
+    "ambiances": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/libelle" }
+    },
+    "cartes": {
+      "type": "array",
+      "minItems": 300,
+      "items": { "$ref": "#/$defs/carte" }
+    }
+  },
+  "$defs": {
+    "libelle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nom", "description"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z]+$" },
+        "nom": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    },
+    "carte": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "ambiance", "texte", "alcool", "sansAlcool"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^(soft|delire|epice)-(defi|vote|jamais|minijeu|virus)-[0-9]{2,3}$",
+          "description": "Identifiant stable : ambiance, type, numéro."
+        },
+        "type": { "enum": ["defi", "vote", "jamais", "minijeu", "virus"] },
+        "ambiance": { "enum": ["soft", "delire", "epice"] },
+        "sousType": {
+          "enum": ["categories", "rimes", "chiffres"],
+          "description": "Obligatoire pour un mini-jeu, interdit ailleurs."
+        },
+        "duree": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 10,
+          "description": "Durée d'une règle virus, en nombre de cartes. Obligatoire pour un virus, interdite ailleurs."
+        },
+        "texte": { "type": "string", "minLength": 10, "maxLength": 170 },
+        "alcool": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 120,
+          "description": "Conséquence avec alcool : toujours « boire OU faire un gage »."
+        },
+        "sansAlcool": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 120,
+          "description": "Variante Sans alcool : gage ou points."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "minijeu" } } },
+          "then": { "required": ["sousType"] },
+          "else": { "not": { "required": ["sousType"] } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "virus" } } },
+          "then": { "required": ["duree"] },
+          "else": { "not": { "required": ["duree"] } }
+        }
+      ]
+    }
+  }
+}
