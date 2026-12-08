@@ -2,7 +2,7 @@
 
 Ce document liste les images de la plateforme GameNight et de ses jeux : « Nuit à Malbrume » (aventure, sections 1 à 7), « Les Loups de Malbrume » (section 8), GameNight lui-même (section 9), « L'Imposteur » (section 10), « Tournée générale » (section 11) et « Meurtre au manoir » (section 12). Les prompts sont en anglais, pour Anifusion.
 
-Chaque nom de fichier est **identique** à l'identifiant ou à la clé que lit le code : clé du JSON de l'aventure, identifiant de rôle, identifiant de suspect, d'arme ou de pièce. Les sections 1 à 8 reprennent les noms attendus par le code existant. La section 9 (GameNight) reprend les noms lus par le projet Android et le manifest PWA. Elle propose aussi trois fichiers que le code ne lit pas encore : le logo, la bannière 1280 × 720 et les icônes PWA PNG. Les sections 10 et 11 proposent des noms qu'aucun client ne lit encore. La section 12 reprend les noms lus par `packages/ui-commun/src/manoir.js`, sauf la carte du menu et le plan (voir le statut de chaque section). L'annexe A ci-dessous relève tous les noms d'images cités dans le code.
+Chaque nom de fichier est **identique** à l'identifiant ou à la clé que lit le code : clé du JSON de l'aventure, identifiant de rôle, identifiant de suspect, d'arme ou de pièce. Les sections 1 à 8 reprennent les noms attendus par le code existant, sauf la carte du menu de Loups (`menu.jpg`), proposée. La section 9 (GameNight) reprend les noms lus par le projet Android et le manifest PWA. Elle propose aussi quatre fichiers que le code ne lit pas : le logo, la bannière 1280 × 720 (optionnelle), l'icône de fond `icon-background.png` et les icônes PWA PNG. Les sections 10 et 11 proposent des noms qu'aucun client ne lit encore. La section 12 reprend les noms lus par `packages/ui-commun/src/manoir.js`, sauf la carte du menu et le plan (voir le statut de chaque section). L'annexe A ci-dessous relève tous les noms d'images cités dans le code.
 
 Les fichiers se déposent dans `assets/images/<jeu>/` (voir la section 6 pour l'aventure). Les images GameNight vont dans `packages/client-tv/branding/` et `assets/icons/` (voir la section 9). Le dossier `images/` de ce document n'est qu'un emplacement de documentation : il ne doit pas servir de dossier de dépôt.
 
@@ -775,14 +775,14 @@ Dossier : `packages/client-tv/android/app/src/main/res/mipmap-<densité>/`. Form
 #### `banner.png` (bannière leanback)
 - Dossier de dépôt : `packages/client-tv/branding/`. Le script la copie dans `packages/client-tv/android/app/src/main/res/drawable-xhdpi/banner.png`.
 - PNG, opaque · **exactement 320 × 180** (xhdpi) : le script refuse toute autre taille, et `packages/client-tv/test/android.test.js` vérifie ces dimensions.
-- Composition : la lune et la brume sur le tiers droit ; les deux tiers gauches restent calmes et sombres, car Android TV y superpose parfois le nom de l'appli. Réduire depuis la version 1280 × 720 ci-dessous.
+- Composition : la lune et la brume sur le tiers droit ; les deux tiers gauches restent calmes et sombres, car Android TV y superpose parfois le nom de l'appli. Si `banner-1280x720.png` est produite (voir ci-dessous), la réduire à cette taille ; sinon, générer directement à 320 × 180 avec le prompt ci-dessous.
 ```
 Minimal flat emblem style for a game night brand, clean geometric shapes, soft inner glow, very subtle film grain. Palette: near-black night (#07090C, #0E1217), ember amber (#F2A33A), cold fog white (#E8ECEF), a thin blood red accent (#D62A33) used sparingly. Calm, nocturnal, slightly eerie, never gory. Wide 16:9 TV home screen banner: flat layered silhouettes of a pine forest at night, a glowing ember moon low in the right third partly veiled by a horizontal band of cold fog, a thin red line on the horizon, the left two thirds kept calm, dark and empty, bold shapes readable at very small size. No text, no letters, no wordmark, no watermark, no interface, no people, no photographic detail. No gore, no blood.
 ```
 
 #### `banner-1280x720.png` (optionnelle, non produite par le script actuel)
 - Dossier : `packages/client-tv/branding/` · PNG, opaque · **1280 × 720**
-- Statut : **optionnelle, non produite par le script actuel.** Ni `generate-assets.js` ni le projet Android ne la lisent. C'est la version haute définition de `banner.png` : on la génère d'abord, puis on la réduit à 320 × 180. Elle peut aussi servir de visuel de présentation (fiche d'un magasin d'applications, page de téléchargement).
+- Décision : **non retenue pour le build.** Statut : optionnelle, non produite par le script actuel. Ni `generate-assets.js` ni le projet Android ne la lisent. C'est la version haute définition de `banner.png` : on la génère d'abord, puis on la réduit à 320 × 180. Elle peut aussi servir de visuel de présentation (fiche d'un magasin d'applications, page de téléchargement).
 - Prompt : le même que `banner.png`, mot pour mot.
 ```
 Minimal flat emblem style for a game night brand, clean geometric shapes, soft inner glow, very subtle film grain. Palette: near-black night (#07090C, #0E1217), ember amber (#F2A33A), cold fog white (#E8ECEF), a thin blood red accent (#D62A33) used sparingly. Calm, nocturnal, slightly eerie, never gory. Wide 16:9 TV home screen banner: flat layered silhouettes of a pine forest at night, a glowing ember moon low in the right third partly veiled by a horizontal band of cold fog, a thin red line on the horizon, the left two thirds kept calm, dark and empty, bold shapes readable at very small size. No text, no letters, no wordmark, no watermark, no interface, no people, no photographic detail. No gore, no blood.
@@ -837,7 +837,7 @@ Minimal flat emblem style for a game night brand, clean geometric shapes, soft i
 | `gamenight-192.png` | `assets/icons/` | 192 × 192 | proposé, à ajouter au manifest |
 | `gamenight-512.png` | `assets/icons/` | 512 × 512 | proposé, à ajouter au manifest |
 
-**8 images**, dont 4 seulement demandent une génération distincte dans Anifusion : `logo.png`, `icon.png` (avec `icon-foreground.png`, même emblème détouré), `icon-background.png` et `banner-1280x720.png`. Les autres sont des réductions. À ces 8 images s'ajoutent les **20 mipmaps** de la section 9.3 (4 fichiers × 5 densités), tous réduits depuis les images 9.2.
+**8 fichiers**, dont 4 demandent une génération distincte dans Anifusion : `logo.png`, `icon.png` (avec `icon-foreground.png`, même emblème détouré) et `icon-background.png`, puis `banner.png`, généré à 320 × 180 ou réduit de `banner-1280x720.png` si celle-ci est produite. Les icônes PWA sont des réductions de `icon.png`. À ces 8 images s'ajoutent les **20 mipmaps** de la section 9.3 (4 fichiers × 5 densités), tous réduits depuis les images 9.2.
 
 ---
 
