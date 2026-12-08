@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gamenight.local/games/manoir/manoir.schema.json",
+  "title": "Meurtre au manoir : contenu du jeu",
+  "description": "Format de packages/games/manoir/content/manoir.json. Les règles croisées (identifiants uniques, portes adjacentes à un couloir, cases de départ sur un couloir, plan connexe) sont vérifiées par les tests (packages/games/test/contenus-manoir.test.js).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "titre", "lieu", "introduction", "suspects", "armes", "pieces", "plan"],
+  "properties": {
+    "version": { "type": "integer", "minimum": 1 },
+    "titre": { "type": "string", "minLength": 1 },
+    "lieu": { "type": "string", "minLength": 1 },
+    "introduction": { "type": "string", "minLength": 1 },
+    "victime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nom", "presentation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nom": { "type": "string", "minLength": 1 },
+        "presentation": { "type": "string", "minLength": 1 }
+      }
+    },
+    "suspects": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/suspect" }
+    },
+    "armes": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/element" }
+    },
+    "pieces": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 9,
+      "items": { "$ref": "#/$defs/piece" }
+    },
+    "plan": { "$ref": "#/$defs/plan" }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "position": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y"],
+      "properties": {
+        "x": { "type": "integer", "minimum": 0 },
+        "y": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nom", "presentation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nom": { "type": "string", "minLength": 1 },
+        "presentation": { "type": "string", "minLength": 1, "maxLength": 140 }
+      }
+    },
+    "suspect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nom", "presentation", "couleur"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nom": { "type": "string", "minLength": 1 },
+        "presentation": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "couleur": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nom", "hex"],
+          "properties": {
+            "nom": { "type": "string", "minLength": 1 },
+            "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+          }
+        }
+      }
+    },
+    "piece": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nom", "code", "presentation"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "nom": { "type": "string", "minLength": 1 },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z]$",
+          "description": "Lettre qui marque les cases de la pièce dans plan.cases."
+        },
+        "presentation": { "type": "string", "minLength": 1, "maxLength": 140 }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["largeur", "hauteur", "cases", "portes", "passagesSecrets", "departs"],
+      "properties": {
+        "description": { "type": "string" },
+        "largeur": { "type": "integer", "minimum": 5 },
+        "hauteur": { "type": "integer", "minimum": 5 },
+        "legende": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 5,
+          "items": { "type": "string", "pattern": "^[#.A-Z]+$" }
+        },
+        "portes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["piece", "case", "couloir"],
+            "properties": {
+              "piece": { "$ref": "#/$defs/id" },
+              "case": { "$ref": "#/$defs/position" },
+              "couloir": { "$ref": "#/$defs/position" }
+            }
+          }
+        },
+        "passagesSecrets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["de", "vers"],
+            "properties": {
+              "de": { "$ref": "#/$defs/id" },
+              "vers": { "$ref": "#/$defs/id" },
+              "description": { "type": "string" }
+            }
+          }
+        },
+        "departs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["suspect", "x", "y"],
+            "properties": {
+              "suspect": { "$ref": "#/$defs/id" },
+              "x": { "type": "integer", "minimum": 0 },
+              "y": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

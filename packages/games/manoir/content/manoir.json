@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "titre": "Meurtre au manoir",
+  "lieu": "Le manoir de la famille Vasseur, à Malbrume",
+  "introduction": "Une nuit de tempête à Malbrume. Aristide Vasseur, maître du manoir, est retrouvé mort au petit matin. Six personnes dormaient sous son toit. L'une d'elles ment. Trouvez qui, avec quoi, et dans quelle pièce.",
+  "victime": {
+    "id": "aristide",
+    "nom": "Aristide Vasseur",
+    "presentation": "Patriarche du domaine, collectionneur sévère. Il voulait changer son testament le lendemain."
+  },
+  "suspects": [
+    {
+      "id": "helene",
+      "nom": "Hélène Vasseur",
+      "presentation": "La fille aînée. Botaniste, discrète, elle connaît chaque plante de la serre.",
+      "couleur": { "nom": "vert sapin", "hex": "#2E7D4F" }
+    },
+    {
+      "id": "leon",
+      "nom": "Léon Vasseur",
+      "presentation": "Le neveu charmeur. Criblé de dettes de jeu, il comptait sur l'héritage.",
+      "couleur": { "nom": "bleu nuit", "hex": "#2B4C8C" }
+    },
+    {
+      "id": "bastien",
+      "nom": "Bastien Roche",
+      "presentation": "Le régisseur du domaine. Trente ans de service, et toutes les clés du manoir.",
+      "couleur": { "nom": "brun tabac", "hex": "#7A4E2D" }
+    },
+    {
+      "id": "margaux",
+      "nom": "Margaux Lenoir",
+      "presentation": "L'infirmière de monsieur. Arrivée il y a six mois, elle préparait ses remèdes.",
+      "couleur": { "nom": "blanc cassé", "hex": "#E8E2D0" }
+    },
+    {
+      "id": "florentin",
+      "nom": "Père Florentin",
+      "presentation": "Le curé de Malbrume. Confident de la famille, il garde bien des secrets.",
+      "couleur": { "nom": "violet évêque", "hex": "#6B3FA0" }
+    },
+    {
+      "id": "capucine",
+      "nom": "Capucine Delorme",
+      "presentation": "La notaire de la famille. Venue pour le nouveau testament, bloquée par la tempête.",
+      "couleur": { "nom": "rouge carmin", "hex": "#B3262E" }
+    }
+  ],
+  "armes": [
+    {
+      "id": "tisonnier",
+      "nom": "Le tisonnier",
+      "presentation": "En fer forgé, pris près de la grande cheminée."
+    },
+    {
+      "id": "digitaline",
+      "nom": "Le flacon de digitaline",
+      "presentation": "Un remède pour le cœur. À forte dose, un poison."
+    },
+    {
+      "id": "piolet",
+      "nom": "Le piolet",
+      "presentation": "Souvenir d'une ascension, accroché parmi les trophées."
+    },
+    {
+      "id": "secateur",
+      "nom": "Le sécateur",
+      "presentation": "Lames courtes et tranchantes, rangé dans la serre."
+    },
+    {
+      "id": "carafe",
+      "nom": "La carafe en cristal",
+      "presentation": "Lourde, taillée à la main, d'ordinaire posée au salon."
+    },
+    {
+      "id": "presse-papier",
+      "nom": "Le presse-papier en bronze",
+      "presentation": "Une chouette en bronze, lourde comme une pierre."
+    }
+  ],
+  "pieces": [
+    {
+      "id": "cuisine",
+      "nom": "La cuisine",
+      "code": "C",
+      "presentation": "Fourneaux encore tièdes et odeur de bouillon."
+    },
+    {
+      "id": "bibliotheque",
+      "nom": "La bibliothèque",
+      "code": "B",
+      "presentation": "Des milliers de livres et une échelle qui grince."
+    },
+    {
+      "id": "observatoire",
+      "nom": "L'observatoire",
+      "code": "O",
+      "presentation": "Une coupole de verre et une lunette braquée vers le lac."
+    },
+    {
+      "id": "serre",
+      "nom": "La serre",
+      "code": "S",
+      "presentation": "Chaleur humide, fougères géantes et pots renversés."
+    },
+    {
+      "id": "grand-hall",
+      "nom": "Le grand hall",
+      "code": "H",
+      "presentation": "Un escalier monumental et le portrait des ancêtres."
+    },
+    {
+      "id": "salon-musique",
+      "nom": "Le salon de musique",
+      "code": "M",
+      "presentation": "Un piano à queue fermé à clé depuis des années."
+    },
+    {
+      "id": "cave",
+      "nom": "La cave voûtée",
+      "code": "V",
+      "presentation": "Des bouteilles poussiéreuses et un courant d'air suspect."
+    },
+    {
+      "id": "chapelle",
+      "nom": "La chapelle",
+      "code": "P",
+      "presentation": "Des cierges éteints et un banc déplacé."
+    },
+    {
+      "id": "trophees",
+      "nom": "La salle des trophées",
+      "code": "T",
+      "presentation": "Têtes de cerfs aux murs et vitrines d'armes anciennes."
+    }
+  ],
+  "plan": {
+    "description": "Grille vue de dessus. x = colonne (0 à gauche), y = ligne (0 en haut). '#' : mur, '.' : couloir, lettre : case de la pièce portant ce code. On entre dans une pièce par une porte (case de pièce adjacente à une case de couloir).",
+    "largeur": 21,
+    "hauteur": 21,
+    "legende": {
+      "#": "mur",
+      ".": "couloir"
+    },
+    "cases": [
+      "#####################",
+      "#CCCCC..BBBBB..OOOOO#",
+      "#CCCCC..BBBBB..OOOOO#",
+      "#CCCCC..BBBBB..OOOOO#",
+      "#CCCCC..BBBBB..OOOOO#",
+      "#CCCCC..BBBBB..OOOOO#",
+      "#...................#",
+      "#...................#",
+      "#SSSSS..HHHHH..MMMMM#",
+      "#SSSSS..HHHHH..MMMMM#",
+      "#SSSSS..HHHHH..MMMMM#",
+      "#SSSSS..HHHHH..MMMMM#",
+      "#SSSSS..HHHHH..MMMMM#",
+      "#...................#",
+      "#...................#",
+      "#VVVVV..PPPPP..TTTTT#",
+      "#VVVVV..PPPPP..TTTTT#",
+      "#VVVVV..PPPPP..TTTTT#",
+      "#VVVVV..PPPPP..TTTTT#",
+      "#VVVVV..PPPPP..TTTTT#",
+      "#####################"
+    ],
+    "portes": [
+      { "piece": "cuisine", "case": { "x": 5, "y": 3 }, "couloir": { "x": 6, "y": 3 } },
+      { "piece": "cuisine", "case": { "x": 3, "y": 5 }, "couloir": { "x": 3, "y": 6 } },
+      { "piece": "bibliotheque", "case": { "x": 8, "y": 4 }, "couloir": { "x": 7, "y": 4 } },
+      { "piece": "bibliotheque", "case": { "x": 10, "y": 5 }, "couloir": { "x": 10, "y": 6 } },
+      { "piece": "observatoire", "case": { "x": 15, "y": 2 }, "couloir": { "x": 14, "y": 2 } },
+      { "piece": "observatoire", "case": { "x": 17, "y": 5 }, "couloir": { "x": 17, "y": 6 } },
+      { "piece": "serre", "case": { "x": 5, "y": 10 }, "couloir": { "x": 6, "y": 10 } },
+      { "piece": "serre", "case": { "x": 2, "y": 12 }, "couloir": { "x": 2, "y": 13 } },
+      { "piece": "grand-hall", "case": { "x": 10, "y": 8 }, "couloir": { "x": 10, "y": 7 } },
+      { "piece": "grand-hall", "case": { "x": 8, "y": 10 }, "couloir": { "x": 7, "y": 10 } },
+      { "piece": "grand-hall", "case": { "x": 12, "y": 10 }, "couloir": { "x": 13, "y": 10 } },
+      { "piece": "grand-hall", "case": { "x": 10, "y": 12 }, "couloir": { "x": 10, "y": 13 } },
+      { "piece": "salon-musique", "case": { "x": 15, "y": 9 }, "couloir": { "x": 14, "y": 9 } },
+      { "piece": "salon-musique", "case": { "x": 17, "y": 8 }, "couloir": { "x": 17, "y": 7 } },
+      { "piece": "cave", "case": { "x": 4, "y": 15 }, "couloir": { "x": 4, "y": 14 } },
+      { "piece": "chapelle", "case": { "x": 10, "y": 15 }, "couloir": { "x": 10, "y": 14 } },
+      { "piece": "chapelle", "case": { "x": 12, "y": 17 }, "couloir": { "x": 13, "y": 17 } },
+      { "piece": "trophees", "case": { "x": 15, "y": 17 }, "couloir": { "x": 14, "y": 17 } },
+      { "piece": "trophees", "case": { "x": 18, "y": 15 }, "couloir": { "x": 18, "y": 14 } }
+    ],
+    "passagesSecrets": [
+      {
+        "de": "cave",
+        "vers": "observatoire",
+        "description": "Un escalier dérobé derrière les tonneaux monte jusqu'à la coupole."
+      },
+      {
+        "de": "cuisine",
+        "vers": "trophees",
+        "description": "L'ancien monte-plats descend jusque derrière une vitrine."
+      }
+    ],
+    "departs": [
+      { "suspect": "helene", "x": 6, "y": 1 },
+      { "suspect": "leon", "x": 14, "y": 1 },
+      { "suspect": "bastien", "x": 19, "y": 7 },
+      { "suspect": "margaux", "x": 14, "y": 19 },
+      { "suspect": "florentin", "x": 6, "y": 19 },
+      { "suspect": "capucine", "x": 1, "y": 13 }
+    ]
+  }
+}
