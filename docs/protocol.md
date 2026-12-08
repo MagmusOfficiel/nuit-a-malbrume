@@ -1043,3 +1043,64 @@ Sinon, le refus est `WRONG_PHASE`. Le serveur émet `room:state` (`phase: "lobby
 ### Information secrète
 
 Les événements `secret:reveal`, `puzzle:private`, `action:result`, `action:expired`, `inventory:update`, `player:state` et `game:private` ne partent **que** vers le salon d'un joueur. Le serveur refuse d'émettre l'un d'eux vers la salle ou la télé (`PRIVATE_EVENTS` dans `packages/server/src/rooms.js`). Le test `packages/server/test/secrets-generiques.test.js` le vérifie pour tous les jeux.
+
+## 17. Les Loups de Malbrume (module `loups`)
+
+Le module est dans `packages/games/loups/`. `moteur.js` est le moteur pur (horloge et aléa injectés), `index.js` est l'adaptateur au contrat de module et `content/loups.json` contient les rôles, les répartitions proposées de 5 à 12 joueurs, les durées fixes et la narration. Il se joue de 5 à 12 joueurs.
+
+**Attention :** la salle accepte aujourd'hui 6 joueurs au plus (`RULES.MAX_PLAYERS`, la règle de l'aventure). Au-delà, il faut relever la capacité de la salle.
+
+### Réglages (`menu:select`)
+
+| Réglage | Type | Défaut | Rôle |
+|---|---|---|---|
+| `composition` | `proposee` \| `personnalisee` | `proposee` | Répartition du JSON selon le nombre de joueurs, ou rôles choisis par l'hôte |
+| `loups` | entier 1 à 4 | 2 | Nombre de loups (rôles choisis) |
+| `voyante`, `sorciere`, `chasseur`, `cupidon` | booléens | oui, oui, oui, non | Rôles spéciaux (rôles choisis) ; le reste est villageois |
+| `nuitSecondes` | 15 à 60 | 25 | Durée de **chaque** étape de nuit |
+| `debatSecondes` | 30 à 300 | 120 | Débat du jour |
+| `voteSecondes` | 30 à 180 | 120 | Vote d'élimination |
+
+Une composition impossible est refusée en `BAD_REQUEST` : trop de rôles, ou des loups aussi nombreux que les villageois.
+
+### Phases (`view.phase`)
+
+`prelude` (15 s) → `nuit` (étapes `cupidon` la 1re nuit seulement, puis `voyante`, `loups` et `sorciere`) → `aube` (10 s) → [`chasseur` (30 s) → `tir` (8 s)] → `debat` → `vote` → `verdict` (10 s) → [`chasseur` → `tir`] → `nuit` … → `fin`.
+
+**Discrétion :** chaque étape de nuit dure exactement `nuitSecondes` et a toujours lieu, même si le rôle est absent, mort ou a déjà agi. Aucune action ne clôt une étape en avance. La durée d'une nuit ne trahit donc rien.
+
+### Actions (`game:action`)
+
+| `type` | `data` | Qui, quand |
+|---|---|---|
+| `CUPIDON` | `{ premierId, secondId }` | Cupidon vivant, étape `cupidon`, une fois |
+| `VOYANTE` | `{ targetId }` | Voyante vivante, étape `voyante`, une fois par nuit |
+| `LOUPS` | `{ targetId }` | Loup vivant, étape `loups` ; le vote peut changer jusqu'à la fin de l'étape (moteur de vote commun ; égalité ou absence de vote : hasard) |
+| `POTION_VIE` | `{}` | Sorcière vivante, étape `sorciere`, une fois par partie |
+| `POTION_MORT` | `{ targetId }` | Sorcière vivante, étape `sorciere`, une fois par partie |
+| `CHASSEUR` | `{ targetId }` | Chasseur qui vient de mourir, phase `chasseur` |
+| `VOTE` | `{ targetId }` | Joueur vivant, phase `vote` ; clôture dès que tous les vivants présents ont voté |
+| `PASSER_DEBAT` | `{}` | Hôte, phase `debat` |
+
+Les refus possibles sont `WRONG_PHASE`, `NOT_ALLOWED`, `NOT_HOST` et `BAD_REQUEST`.
+
+### Vue publique (`game:state`, télé et salle)
+
+Elle contient `phase`, `step`, `night`, `day`, `deadline` (absolue), `narration`, `composition` et `players` (`{ id, name, alive, role }`). `role` vaut `null` pour un joueur vivant : seul le rôle d'un mort est révélé. Elle contient aussi `announcement` (morts de l'aube sans leur cause, verdict avec répartition des votes, ou tir du chasseur), `vote` (`choices`, `voted` : qui a voté, jamais pour qui), `hunterId`, `winner`, et enfin `roles` et `lovers`, qui ne sont remplis qu'à la fin. Les votes de la meute, la victime, les potions et les visions n'y figurent jamais.
+
+### Vue privée (`game:private`, socket du joueur seul)
+
+Elle contient `me` (`roleId`, `role` : nom, camp, description, but), puis selon le cas `meute` (loups), `visions` (voyante), `potions` (sorcière) et `amoureux`. `screen` vaut :
+
+- `role` (prélude) ou `jour` ;
+- `nuit` : écran neutre, identique pour tous les inactifs, avec la même `deadline` que les joueurs actifs ;
+- `action` : action de nuit (`cupidon`, `voyante`, `loups` avec les votes de chaque loup, `sorciere` avec la victime) ou tir du chasseur ;
+- `vote` : `choices` et `myChoiceId` ;
+- `spectateur` : joueur mort, qui voit tous les rôles (`roles`, `lovers`) et n'agit plus. Le chasseur mort ne devient spectateur qu'après son tir ;
+- `fin`.
+
+### Victoires et scores
+
+Les amoureux gagnent s'ils sont les deux seuls survivants. Les villageois gagnent quand plus aucun loup ne vit. Les loups gagnent quand ils sont au moins aussi nombreux que les autres vivants. Si les amoureux meurent, ils meurent ensemble (cause `chagrin`).
+
+Barème : 2 points par membre du camp vainqueur, 1 de plus s'il est vivant ; 3 points par amoureux vainqueur.

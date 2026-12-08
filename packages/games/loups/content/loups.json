@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "titre": "Les Loups de Malbrume",
+  "roles": [
+    {
+      "id": "loup",
+      "nom": "Loup de Malbrume",
+      "camp": "loups",
+      "description": "Le jour, vous êtes un habitant comme les autres. La nuit, vous rejoignez la meute dans la brume et vous choisissez ensemble qui ne verra pas l'aube. Vous voyez le vote de chaque loup.",
+      "but": "Être au moins aussi nombreux que les villageois encore en vie."
+    },
+    {
+      "id": "villageois",
+      "nom": "Villageois",
+      "camp": "villageois",
+      "description": "Vous n'avez aucun pouvoir, seulement votre flair et votre voix. Écoutez, observez les hésitations, et faites tomber les loups au vote du jour.",
+      "but": "Éliminer tous les loups."
+    },
+    {
+      "id": "voyante",
+      "nom": "Voyante",
+      "camp": "villageois",
+      "description": "Chaque nuit, votre lanterne perce la brume : vous découvrez le vrai rôle d'un habitant de votre choix. Partagez ce savoir avec prudence, la meute écoute.",
+      "but": "Éliminer tous les loups."
+    },
+    {
+      "id": "sorciere",
+      "nom": "Sorcière",
+      "camp": "villageois",
+      "description": "Chaque nuit, vous apprenez qui la meute a attaqué. Vous possédez une potion de vie, qui sauve la victime, et une potion de mort, qui frappe qui vous voulez. Chacune ne sert qu'une fois.",
+      "but": "Éliminer tous les loups."
+    },
+    {
+      "id": "chasseur",
+      "nom": "Chasseur",
+      "camp": "villageois",
+      "description": "Vieux fusil, main sûre. Si vous mourez, de nuit comme de jour, vous avez le temps de tirer une dernière fois sur l'habitant de votre choix.",
+      "but": "Éliminer tous les loups."
+    },
+    {
+      "id": "cupidon",
+      "nom": "Cupidon",
+      "camp": "villageois",
+      "description": "La première nuit, vous liez le destin de deux habitants, vous compris si vous le voulez. Les amoureux se reconnaissent ; si l'un meurt, l'autre meurt de chagrin.",
+      "but": "Éliminer tous les loups."
+    }
+  ],
+  "repartitions": {
+    "5": { "loup": 1, "villageois": 2, "voyante": 1, "sorciere": 1, "chasseur": 0, "cupidon": 0 },
+    "6": { "loup": 1, "villageois": 2, "voyante": 1, "sorciere": 1, "chasseur": 1, "cupidon": 0 },
+    "7": { "loup": 2, "villageois": 2, "voyante": 1, "sorciere": 1, "chasseur": 1, "cupidon": 0 },
+    "8": { "loup": 2, "villageois": 2, "voyante": 1, "sorciere": 1, "chasseur": 1, "cupidon": 1 },
+    "9": { "loup": 2, "villageois": 3, "voyante": 1, "sorciere": 1, "chasseur": 1, "cupidon": 1 },
+    "10": { "loup": 3, "villageois": 3, "voyante": 1, "sorciere": 1, "chasseur": 1, "cupidon": 1 },
+    "11": { "loup": 3, "villageois": 4, "voyante": 1, "sorciere": 1, "chasseur": 1, "cupidon": 1 },
+    "12": { "loup": 3, "villageois": 5, "voyante": 1, "sorciere": 1, "chasseur": 1, "cupidon": 1 }
+  },
+  "durees": {
+    "prelude": 15,
+    "aube": 10,
+    "verdict": 10,
+    "tir": 8,
+    "chasseur": 30
+  },
+  "narration": {
+    "prelude": "Bienvenue à Malbrume. Regardez votre rôle en secret sur votre téléphone, puis posez-le face contre la table.",
+    "nuit": "La nuit tombe sur Malbrume… Fermez les yeux.",
+    "etape_cupidon": "Cupidon s'éveille et lie deux destins d'un fil invisible.",
+    "etape_voyante": "La voyante allume sa lanterne et sonde un habitant.",
+    "etape_loups": "Les loups sortent de la brume et choisissent leur proie.",
+    "etape_sorciere": "La sorcière se penche sur ses fioles.",
+    "aube_morts": "Le jour se lève sur Malbrume. Cette nuit, la brume a emporté : {noms}.",
+    "aube_paisible": "Le jour se lève sur Malbrume. Miracle : personne n'est mort cette nuit.",
+    "debat": "Le village se rassemble sur la place. Qui ment ? Débattez.",
+    "vote": "Le moment est venu. Votez pour l'habitant à éliminer.",
+    "verdict": "Le village a parlé : {nom} est éliminé. C'était : {role}.",
+    "chasseur": "{nom} était chasseur. D'un dernier geste, il épaule son fusil…",
+    "tir": "Le coup part. {noms} s'effondre.",
+    "chagrin": "{noms} ne survit pas au chagrin.",
+    "victoire_villageois": "Le dernier loup est tombé. Les villageois ont sauvé Malbrume.",
+    "victoire_loups": "La meute est désormais maîtresse de Malbrume. Les loups ont gagné.",
+    "victoire_amoureux": "Seuls les amoureux ont survécu. Main dans la main, ils quittent Malbrume.",
+    "victoire_personne": "Plus personne ne respire à Malbrume. La brume a tout englouti."
+  }
+}
