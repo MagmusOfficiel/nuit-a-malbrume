@@ -4,6 +4,8 @@
 export { createRoomState, applyAction } from './engine.js';
 export {
   buildSync,
+  findPlayer,
+  isPlayerAlive,
   roomStatePayload,
   playerStatePayload,
   voteTvView,
@@ -28,5 +30,7 @@ export {
   voteDurationMs
 } from './adventure.js';
 export { evalCondition, countSurvivors, selectAutoEnding, endingMatches } from './conditions.js';
+// Moteur de vote réutilisable par tous les modules de jeu (packages/games/*).
+export * as vote from './vote.js';
 export * from './constants.js';
 export * from './phases.js';

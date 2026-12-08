@@ -27,6 +27,7 @@ import {
   inventoryPayload
 } from './views.js';
 import { sceneSound, endingSound, sceneImage, endingImage, AUDIO_DEFAULTS, NO_AMBIENCE } from './sound.js';
+import { randomIndex as voteRandomIndex, tiebreakFor, allVoted, decideVote as decideBallots } from './vote.js';
 
 /** Erreur métier : refus d'une action, renvoyé au client dans l'accusé. */
 class GameError extends Error {
@@ -195,9 +196,7 @@ function nextStep(ctx) {
 
 /** Index aléatoire dans [0, n[ à partir de l'aléa injecté. */
 function randomIndex(ctx, n) {
-  const r = Number(ctx.random());
-  const i = Math.floor((Number.isFinite(r) ? r : 0) * n);
-  return Math.min(n - 1, Math.max(0, i));
+  return voteRandomIndex(ctx.random, n);
 }
 
 function pick(ctx, list) {
@@ -843,13 +842,7 @@ function expireActions(ctx) {
 function maybeCloseVote(ctx) {
   const s = ctx.state;
   if (s.phase !== PHASES.VOTE || !s.vote || s.vote.closed) return;
-  const expected = expectedVoters(s);
-  if (expected.length > 0 && expected.every((id) => s.vote.ballots[id] !== undefined)) closeVote(ctx, 'all_voted');
-}
-
-function tiebreakFor(among) {
-  if (among.length < 2) return null;
-  return { animation: among.length === 2 ? 'coin' : 'roulette', among: [...among] };
+  if (allVoted(s.vote.ballots, expectedVoters(s))) closeVote(ctx, 'all_voted');
 }
 
 /** Dépouillement : renvoie { winnerChoiceId, method, tiebreak }. */
@@ -875,21 +868,16 @@ function decideVote(ctx, reason) {
     return { winnerChoiceId: pick(ctx, reservedPicked), method: 'reserved', tiebreak: tiebreakFor(reservedPicked) };
   }
 
-  const counts = new Map(open.map((c) => [c.id, 0]));
-  for (const choiceId of Object.values(v.ballots)) {
-    if (counts.has(choiceId)) counts.set(choiceId, counts.get(choiceId) + 1);
-  }
-  const total = [...counts.values()].reduce((a, b) => a + b, 0);
-  if (total === 0) {
-    // « L'hésitation coûte cher » : tirage parmi tous les choix ouverts (hors réservés non choisis).
-    const pool = open.filter((c) => !c.onlyFor);
-    const among = (pool.length ? pool : open).map((c) => c.id);
-    return { winnerChoiceId: pick(ctx, among), method: 'no_vote', tiebreak: tiebreakFor(among) };
-  }
-  const max = Math.max(...counts.values());
-  const top = open.filter((c) => counts.get(c.id) === max).map((c) => c.id);
-  if (top.length === 1) return { winnerChoiceId: top[0], method: 'majority', tiebreak: null };
-  return { winnerChoiceId: pick(ctx, top), method: 'tie', tiebreak: tiebreakFor(top) };
+  // Moteur de vote commun (vote.js) : majorité, égalité tirée au hasard, personne n'a voté.
+  // « L'hésitation coûte cher » : tirage parmi tous les choix ouverts (hors réservés non choisis).
+  const pool = open.filter((c) => !c.onlyFor);
+  const { winnerChoiceId, method, tiebreak } = decideBallots({
+    choiceIds: open.map((c) => c.id),
+    ballots: v.ballots,
+    random: ctx.random,
+    noVotePool: (pool.length ? pool : open).map((c) => c.id)
+  });
+  return { winnerChoiceId, method, tiebreak };
 }
 
 function closeVote(ctx, reason) {

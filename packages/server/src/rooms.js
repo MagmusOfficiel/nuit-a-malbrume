@@ -5,16 +5,8 @@
 // Horloge, aléa, générateur de jetons et minuteurs sont injectables pour les tests.
 
 import { randomUUID } from 'node:crypto';
-import {
-  createRoomState,
-  applyAction,
-  buildSync,
-  roomStatePayload,
-  currentSound,
-  getAdventure,
-  ROOM,
-  PRE_GAME_PHASES
-} from '@malbrume/engine';
+import { buildSync, roomStatePayload, currentSound, getAdventure, ROOM, PRE_GAME_PHASES } from '@malbrume/engine';
+import { createRegistry, BASE_GAME_ID, resolveSettings, menuEntry } from './games.js';
 
 /** Noms des salons Socket.IO (docs/protocol.md §1). */
 export const channels = {
@@ -26,6 +18,30 @@ export const channels = {
 // Événements minutés : le serveur ajoute `deadline`, l'échéance absolue (horloge du serveur, ms).
 const DEADLINE_FROM_REMAINING = new Set(['vote:open', 'puzzle:open']);
 const DEADLINE_FROM_DURATION = new Set(['narration:line', 'vote:result', 'death:announce']);
+
+/**
+ * Événements porteurs d'une information réservée à un joueur : ils ne partent que vers le salon
+ * `player:<code>:<playerId>`, qui ne contient que le socket courant de ce joueur. Un message de
+ * ce type adressé à la salle ou à la télé est refusé par route() (garde-fou, jamais de broadcast).
+ */
+export const PRIVATE_EVENTS = new Set([
+  'secret:reveal',
+  'puzzle:private',
+  'action:result',
+  'action:expired',
+  'inventory:update',
+  'player:state',
+  'game:private'
+]);
+
+/** Actions qui changent la liste des joueurs ou leur présence : les modules en sont prévenus. */
+const ROSTER_ACTIONS = new Set(['PLAYER_CONNECTION', 'PLAYER_AWAY', 'HOST_TIMEOUT', 'PLAYER_LEAVE']);
+/** Actions du module de base encore permises pendant un autre jeu (salle, présence, son). */
+const ALWAYS_ALLOWED = new Set([...ROSTER_ACTIONS, 'PLAYER_JOIN', 'TIMEOUT', 'SOUND_SETTINGS']);
+
+function failure(code, message, now) {
+  return { error: { code, message }, messages: [], ack: null, now };
+}
 
 export class RoomManager {
   /**
@@ -42,8 +58,13 @@ export class RoomManager {
    * @param {number} [options.maxRooms] nombre maximal de salles ouvertes
    * @param {(code: string, reason: string) => void} [options.onRoomClosed]
    * @param {Pick<Console, 'info'|'warn'|'error'>} [options.logger]
+   * @param {Map<string, object>} [options.registry] registre des modules de jeu (games.js)
+   * @param {object[]} [options.games] modules ajoutés au module de base si `registry` est absent
    */
   constructor(options = {}) {
+    this.registry = options.registry ?? createRegistry(options.games ?? []);
+    /** Module de base « aventure » : son état porte la salle (joueurs, hôte, connexions). */
+    this.base = this.registry.get(BASE_GAME_ID);
     this.catalog = options.catalog ?? new Map();
     this.send = options.send ?? (() => {});
     this.clock = options.clock ?? Date.now;
@@ -90,7 +111,11 @@ export class RoomManager {
     const now = this.clock();
     const room = {
       code,
-      state: createRoomState({ code }),
+      state: this.base.createRoomState({ code }),
+      game: null, // autre module en cours : { id, module, state, settings, run, scored, privateCache }
+      gameRuns: 0,
+      scores: {}, // playerId -> points cumulés d'un jeu à l'autre
+      history: [], // { gameId, name, gained } par partie terminée
       tvToken: this.uuid(),
       tvSocketId: null,
       tokens: new Map(), // jeton -> playerId
@@ -113,7 +138,7 @@ export class RoomManager {
    */
   reclaimRoom() {
     const [victim] = [...this.rooms.values()]
-      .filter((r) => r.idleSince !== null && PRE_GAME_PHASES.includes(r.state.phase))
+      .filter((r) => r.idleSince !== null && !r.game && PRE_GAME_PHASES.includes(r.state.phase))
       .sort((a, b) => a.state.players.length - b.state.players.length || a.idleSince - b.idleSince);
     return victim ? this.closeRoom(victim.code, 'expired') : false;
   }
@@ -167,18 +192,243 @@ export class RoomManager {
    */
   apply(room, action) {
     const now = this.clock();
+    // Pendant un autre jeu, le moteur de l'aventure reste au menu : seules la présence et le son passent.
+    if (room.game && !ALWAYS_ALLOWED.has(action.type)) return failure('WRONG_PHASE', 'Un autre jeu est en cours.', now);
     let result;
     try {
-      result = applyAction(room.state, { ...action, now }, { catalog: this.catalog, random: this.random, now });
+      result = this.base.reduce(room.state, { ...action, now }, { catalog: this.catalog, random: this.random, now });
     } catch (e) {
       this.logger.error(`[salle ${room.code}] Erreur du moteur sur ${action.type} : ${e.stack || e.message}`);
-      return { error: { code: 'INTERNAL', message: 'Erreur interne du serveur.' }, messages: [], ack: null, now };
+      return failure('INTERNAL', 'Erreur interne du serveur.', now);
     }
     if (result.error) return { error: result.error, messages: [], ack: null, now };
-    const messages = this.withMusicUpdate(room.state, result.state, result.messages);
+    const before = room.state;
+    const messages = this.withMusicUpdate(before, result.state, result.messages);
     room.state = result.state;
     this.syncGameTimer(room);
+    // Fin de l'aventure : les points sont ajoutés une fois, à l'arrivée sur l'écran de fin.
+    if (!room.game && this.base.isOver(room.state) && !this.base.isOver(before)) {
+      messages.push(...this.awardScores(room, this.base, room.state, this.moduleCtx(room, now)));
+    }
+    if (room.game && ROSTER_ACTIONS.has(action.type)) {
+      const r = this.runModule(room, (mod, state, ctx) => (mod.onPlayersChanged ? mod.onPlayersChanged(state, ctx) : null));
+      messages.push(...r.messages);
+    }
     return { error: null, messages, ack: result.ack, now };
+  }
+
+  // -------------------------------------------------------------------------
+  // Plateforme : menu, modules de jeu, scores (docs/architecture.md §16)
+  // -------------------------------------------------------------------------
+
+  /** Entrées du menu (sans fonctions), pour la télé et les téléphones. */
+  menuGames() {
+    return [...this.registry.values()].map((mod) => menuEntry(mod, { catalog: this.catalog }));
+  }
+
+  /** Liste des joueurs vue par un module (copie). */
+  roster(room) {
+    return room.state.players.map((p) => ({
+      id: p.id,
+      name: p.name,
+      connected: p.connected,
+      away: p.away,
+      isHost: p.isHost
+    }));
+  }
+
+  moduleCtx(room, now = this.clock()) {
+    return {
+      players: this.roster(room),
+      settings: room.game ? { ...room.game.settings } : {},
+      now,
+      random: this.random,
+      catalog: this.catalog
+    };
+  }
+
+  /** Jeu en cours (module actif, ou aventure sortie du menu), ou null au menu. */
+  currentGame(room) {
+    if (room.game) {
+      const g = room.game;
+      return { id: g.id, name: g.module.name, settings: { ...g.settings }, over: Boolean(g.module.isOver(g.state)) };
+    }
+    if (this.base.isActive(room.state)) {
+      return { id: this.base.id, name: this.base.name, settings: { ...(room.baseSettings ?? {}) }, over: this.base.isOver(room.state) };
+    }
+    return null;
+  }
+
+  /** Champs de plateforme ajoutés à room:state (phase « game » pendant un autre module). */
+  withPlatform(room, payload) {
+    return {
+      ...payload,
+      phase: room.game ? 'game' : payload.phase,
+      menu: !room.game && this.base.isMenu(room.state),
+      game: this.currentGame(room),
+      scores: { ...room.scores }
+    };
+  }
+
+  /** Ajoute les points d'une partie terminée aux scores cumulés et prépare scores:update. */
+  awardScores(room, mod, state, ctx) {
+    let gained = {};
+    try {
+      gained = mod.scores(state, ctx) ?? {};
+    } catch (e) {
+      this.logger.error(`[salle ${room.code}] Erreur du module ${mod.id} (scores) : ${e.stack || e.message}`);
+    }
+    const clean = {};
+    for (const p of room.state.players) {
+      const pts = Number(gained[p.id]);
+      clean[p.id] = Number.isFinite(pts) ? Math.round(pts) : 0;
+      room.scores[p.id] = (room.scores[p.id] ?? 0) + clean[p.id];
+    }
+    room.history.push({ gameId: mod.id, name: mod.name, gained: { ...clean } });
+    return [{ to: 'room', event: 'scores:update', payload: { gameId: mod.id, name: mod.name, gained: clean, totals: { ...room.scores } } }];
+  }
+
+  /**
+   * Exécute une fonction pure du module actif et en tire les messages : ceux du module, la vue
+   * publique (game:state, toute la salle), les vues privées qui ont changé (game:private, chacune
+   * vers son seul joueur), puis les scores si la partie vient de se terminer.
+   */
+  runModule(room, fn) {
+    const now = this.clock();
+    const g = room.game;
+    if (!g) return failure('WRONG_PHASE', 'Aucun jeu en cours.', now);
+    const ctx = this.moduleCtx(room, now);
+    let r;
+    try {
+      r = fn(g.module, g.state, ctx);
+    } catch (e) {
+      this.logger.error(`[salle ${room.code}] Erreur du module ${g.id} : ${e.stack || e.message}`);
+      return failure('INTERNAL', 'Erreur interne du serveur.', now);
+    }
+    if (!r) return { error: null, messages: [], ack: null, now };
+    if (r.error) return { error: r.error, messages: [], ack: null, now };
+    if (r.state !== undefined) g.state = r.state;
+    const messages = [...(r.messages || []), ...this.moduleViews(room, ctx)];
+    if (!g.scored && g.module.isOver(g.state)) {
+      g.scored = true;
+      messages.push(...this.awardScores(room, g.module, g.state, ctx));
+      messages.push({ to: 'room', event: 'room:state', payload: roomStatePayload(room.state) });
+    }
+    this.syncGameTimer(room);
+    return { error: null, messages, ack: r.ack ?? null, now };
+  }
+
+  /** game:state pour toute la salle, game:private pour chaque joueur dont la vue a changé. */
+  moduleViews(room, ctx) {
+    const g = room.game;
+    const messages = [{ to: 'room', event: 'game:state', payload: { gameId: g.id, view: g.module.publicView(g.state, ctx) } }];
+    for (const p of room.state.players) {
+      const view = g.module.privateView(g.state, p.id, ctx) ?? null;
+      const key = JSON.stringify(view);
+      if (g.privateCache.get(p.id) === key) continue;
+      g.privateCache.set(p.id, key);
+      messages.push({ to: { playerId: p.id }, event: 'game:private', payload: { gameId: g.id, view } });
+    }
+    return messages;
+  }
+
+  /**
+   * L'hôte choisit un jeu et ses réglages depuis le menu. Le nombre de joueurs est vérifié selon
+   * le jeu. Ne route pas les messages.
+   */
+  selectGame(room, playerId, gameId, rawSettings) {
+    const now = this.clock();
+    const host = room.state.players.find((p) => p.id === playerId);
+    if (!host) return failure('BAD_REQUEST', 'Joueur inconnu.', now);
+    if (!host.isHost) return failure('NOT_HOST', "Seul l'hôte peut faire cela.", now);
+    if (room.game || !this.base.isMenu(room.state)) return failure('WRONG_PHASE', 'Revenez au menu pour choisir un jeu.', now);
+    const mod = this.registry.get(gameId);
+    if (!mod) return failure('UNKNOWN_GAME', 'Jeu inconnu.', now);
+    const count = room.state.players.length;
+    if (count < mod.minPlayers || count > mod.maxPlayers) {
+      return failure('PLAYER_COUNT_MISMATCH', `« ${mod.name} » se joue de ${mod.minPlayers} à ${mod.maxPlayers} joueurs.`, now);
+    }
+    const resolved = resolveSettings(mod, rawSettings, { catalog: this.catalog });
+    if (resolved.error) return failure('BAD_REQUEST', resolved.error, now);
+    const { settings } = resolved;
+    const selected = { to: 'room', event: 'game:selected', payload: { gameId: mod.id, name: mod.name, settings: { ...settings } } };
+
+    if (mod.base) {
+      let r;
+      try {
+        r = mod.createState({ roomState: room.state, settings, hostId: playerId, now, random: this.random, catalog: this.catalog });
+      } catch (e) {
+        this.logger.error(`[salle ${room.code}] Erreur du module ${mod.id} : ${e.stack || e.message}`);
+        return failure('INTERNAL', 'Erreur interne du serveur.', now);
+      }
+      if (r.error) return { error: r.error, messages: [], ack: null, now };
+      room.state = r.state;
+      room.baseSettings = { ...settings };
+      this.syncGameTimer(room);
+      return { error: null, messages: [selected, ...r.messages], ack: { gameId: mod.id }, now };
+    }
+
+    const ctx = { players: this.roster(room), settings: { ...settings }, now, random: this.random, catalog: this.catalog };
+    let r;
+    try {
+      r = mod.createState({ players: ctx.players, settings: { ...settings }, hostId: playerId, now, random: this.random, catalog: this.catalog });
+    } catch (e) {
+      this.logger.error(`[salle ${room.code}] Erreur du module ${mod.id} : ${e.stack || e.message}`);
+      return failure('INTERNAL', 'Erreur interne du serveur.', now);
+    }
+    if (!r || r.error) return failure(r?.error?.code ?? 'BAD_REQUEST', r?.error?.message ?? 'Lancement impossible.', now);
+    room.gameRuns += 1;
+    room.game = { id: mod.id, module: mod, state: r.state, settings, run: room.gameRuns, scored: false, privateCache: new Map() };
+    const messages = [selected, { to: 'room', event: 'room:state', payload: roomStatePayload(room.state) }, ...(r.messages || [])];
+    messages.push(...this.moduleViews(room, ctx));
+    if (mod.isOver(room.game.state)) {
+      room.game.scored = true;
+      messages.push(...this.awardScores(room, mod, room.game.state, ctx));
+    }
+    this.syncGameTimer(room);
+    return { error: null, messages, ack: { gameId: mod.id }, now };
+  }
+
+  /** Action de jeu d'un joueur pour le module actif (événement game:action). Ne route pas. */
+  gameAction(room, playerId, type, data) {
+    const now = this.clock();
+    const g = room.game;
+    if (!g) return failure('WRONG_PHASE', 'Aucun jeu en cours.', now);
+    if (!room.state.players.some((p) => p.id === playerId)) return failure('BAD_REQUEST', 'Joueur inconnu.', now);
+    const handler = Object.prototype.hasOwnProperty.call(g.module.actions, type) ? g.module.actions[type] : null;
+    if (!handler) return failure('BAD_REQUEST', 'Action inconnue pour ce jeu.', now);
+    return this.runModule(room, (mod, state, ctx) => handler(state, { type, playerId, data: data ?? {}, now }, ctx));
+  }
+
+  /**
+   * L'hôte ramène le groupe au menu, sans quitter la salle : fin de partie (tout module), ou
+   * aventure pas encore lancée. Joueurs, jetons et scores sont conservés. Ne route pas.
+   */
+  returnToMenu(room, playerId) {
+    const now = this.clock();
+    const host = room.state.players.find((p) => p.id === playerId);
+    if (!host) return failure('BAD_REQUEST', 'Joueur inconnu.', now);
+    if (!host.isHost) return failure('NOT_HOST', "Seul l'hôte peut faire cela.", now);
+    const opened = { to: 'room', event: 'menu:opened', payload: { games: this.menuGames() } };
+    if (room.game) {
+      if (!room.game.module.isOver(room.game.state)) return failure('WRONG_PHASE', "La partie n'est pas terminée.", now);
+      room.game = null;
+      this.clearGameTimer(room);
+      return { error: null, messages: [{ to: 'room', event: 'room:state', payload: roomStatePayload(room.state) }, opened], ack: null, now };
+    }
+    if (!this.base.isActive(room.state)) return failure('WRONG_PHASE', 'Vous êtes déjà au menu.', now);
+    let r;
+    try {
+      r = this.base.returnToMenu(room.state, { hostId: playerId, now, random: this.random, catalog: this.catalog });
+    } catch (e) {
+      this.logger.error(`[salle ${room.code}] Erreur du module ${this.base.id} : ${e.stack || e.message}`);
+      return failure('INTERNAL', 'Erreur interne du serveur.', now);
+    }
+    if (r.error) return { error: r.error, messages: [], ack: null, now };
+    room.state = r.state;
+    room.baseSettings = null;
+    this.syncGameTimer(room);
+    return { error: null, messages: [...r.messages, opened], ack: null, now };
   }
 
   soundOf(state) {
@@ -210,7 +460,12 @@ export class RoomManager {
         this.logger.warn(`[salle ${room.code}] Destinataire inconnu pour ${event}`);
         continue;
       }
-      this.send(channel, event, this.withDeadline(room, event, payload, now));
+      if (PRIVATE_EVENTS.has(event) && !(to && typeof to === 'object')) {
+        this.logger.error(`[salle ${room.code}] ${event} refusé : information privée adressée à « ${to} »`);
+        continue;
+      }
+      const out = event === 'room:state' ? this.withPlatform(room, payload) : payload;
+      this.send(channel, event, this.withDeadline(room, event, out, now));
     }
   }
 
@@ -235,13 +490,16 @@ export class RoomManager {
 
   /** Arme ou annule le setTimeout du serveur selon `state.timer` (docs/architecture.md §2.1). */
   syncGameTimer(room) {
-    const t = room.state.timer;
-    if (room.timer && (!t || t.id !== room.timer.id)) this.clearGameTimer(room);
+    // Un seul minuteur par salle : celui du module actif, sinon celui de l'aventure.
+    const holder = room.game ? room.game.state : room.state;
+    const scope = room.game ? `game:${room.game.run}` : 'base';
+    const t = holder?.timer ?? null;
+    if (room.timer && (!t || t.id !== room.timer.id || room.timer.scope !== scope)) this.clearGameTimer(room);
     if (t && !room.timer) {
-      const deadline = room.state.timerDeadline ?? this.clock() + t.durationMs;
+      const deadline = holder.timerDeadline ?? this.clock() + t.durationMs;
       const delay = Math.max(0, deadline - this.clock());
-      const handle = this.timers.setTimeout(() => this.onGameTimer(room.code, t.id), delay);
-      room.timer = { id: t.id, handle };
+      const handle = this.timers.setTimeout(() => this.onGameTimer(room.code, t.id, scope), delay);
+      room.timer = { id: t.id, scope, handle };
     }
   }
 
@@ -250,11 +508,16 @@ export class RoomManager {
     room.timer = null;
   }
 
-  onGameTimer(code, timerId) {
+  onGameTimer(code, timerId, scope = 'base') {
     const room = this.rooms.get(code);
-    if (!room || !room.timer || room.timer.id !== timerId) return;
+    if (!room || !room.timer || room.timer.id !== timerId || room.timer.scope !== scope) return;
     room.timer = null;
-    this.dispatch(room, { type: 'TIMEOUT', timerId });
+    if (scope === 'base') {
+      this.dispatch(room, { type: 'TIMEOUT', timerId });
+      return;
+    }
+    const r = this.runModule(room, (mod, state, ctx) => (mod.onTimeout ? mod.onTimeout(state, timerId, ctx) : null));
+    if (!r.error) this.route(room, r.messages, r.now);
   }
 
   // -------------------------------------------------------------------------
@@ -284,6 +547,7 @@ export class RoomManager {
    * @returns {{ error, messages, now, playerId?, token? }}
    */
   join(room, name) {
+    if (room.game) return failure('GAME_IN_PROGRESS', 'La partie est déjà lancée.', this.clock());
     const playerId = `p${room.nextPlayerNumber}`;
     const r = this.apply(room, { type: 'PLAYER_JOIN', playerId, name });
     if (r.error) return r;
@@ -377,8 +641,13 @@ export class RoomManager {
    * @returns {{ error, messages, now, socketId?: string|null }}
    */
   leave(room, playerId) {
+    if (room.game && !room.game.module.isOver(room.game.state)) {
+      return failure('WRONG_PHASE', "Impossible de quitter pendant la partie.", this.clock());
+    }
     const r = this.apply(room, { type: 'PLAYER_LEAVE', playerId });
     if (r.error) return r;
+    delete room.scores[playerId];
+    room.game?.privateCache.delete(playerId);
     const token = room.playerTokens.get(playerId);
     if (token) room.tokens.delete(token);
     room.playerTokens.delete(playerId);
@@ -396,15 +665,35 @@ export class RoomManager {
   /** Charge utile de session:sync, avec l'heure du serveur et l'échéance du minuteur courant. */
   sync(room, viewer) {
     const now = this.clock();
+    const base = buildSync(room.state, viewer, { catalog: this.catalog, now });
+    const g = room.game;
+    let gameState = null;
+    let gamePrivate = null;
+    if (g) {
+      const ctx = this.moduleCtx(room, now);
+      gameState = g.module.publicView(g.state, ctx);
+      if (viewer?.role === 'player' && room.state.players.some((p) => p.id === viewer.playerId)) {
+        gamePrivate = g.module.privateView(g.state, viewer.playerId, ctx) ?? null;
+        g.privateCache.set(viewer.playerId, JSON.stringify(gamePrivate));
+      }
+    }
     return {
-      ...buildSync(room.state, viewer, { catalog: this.catalog, now }),
+      ...base,
+      room: this.withPlatform(room, base.room),
+      // Plateforme : menu, jeu en cours, vues du module actif, scores cumulés.
+      games: this.menuGames(),
+      menu: !g && this.base.isMenu(room.state),
+      game: this.currentGame(room),
+      gameState,
+      gamePrivate,
+      scores: { ...room.scores },
       serverTime: now,
-      deadline: room.state.timerDeadline ?? null
+      deadline: (g ? g.state.timerDeadline : room.state.timerDeadline) ?? null
     };
   }
 
   roomState(room) {
-    return roomStatePayload(room.state);
+    return this.withPlatform(room, roomStatePayload(room.state));
   }
 
   stats() {
