@@ -122,6 +122,8 @@ function applySync(state, sync, now) {
     resultChoices,
     playerId: sync.you?.playerId ?? state.playerId,
     room: sync.room,
+    // Heure du serveur moins heure locale : corrige les minuteurs des modules (échéances serveur).
+    clockOffset: typeof sync.serverTime === 'number' && typeof now === 'number' ? sync.serverTime - now : state.clockOffset,
     games: sync.games ?? state.games,
     scores: sync.scores ?? sync.room?.scores ?? {},
     gameState: sync.gameState ?? null,

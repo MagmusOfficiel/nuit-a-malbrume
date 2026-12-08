@@ -17,16 +17,21 @@ import '@fontsource/jetbrains-mono/700.css';
 import '../../../docs/design/tokens.css';
 import './styles.css';
 import '../../ui-commun/src/commun.css';
+import '../../ui-commun/src/loups.css';
 import './menu.css';
 
 import App from './App.jsx';
 import { createController } from './state/controller.js';
-import { createSessionStorage } from './state/storage.js';
+import { createSessionStorage, STORAGE_KEY, storageKeyFor } from './state/storage.js';
 
 // Même origine que la page : le serveur Express sert aussi ce client.
 const socket = io({ autoConnect: false, reconnectionDelayMax: 4000 });
-const urlCode = new URLSearchParams(window.location.search).get('code');
-const controller = createController({ socket, storage: createSessionStorage(), urlCode });
+const params = new URLSearchParams(window.location.search);
+const urlCode = params.get('code');
+// ?place=N : un jeton par place, pour jouer plusieurs joueurs dans les onglets d'un même navigateur.
+const storageKey = storageKeyFor(params.get('place'));
+const placeQuery = storageKey === STORAGE_KEY ? '' : `?place=${encodeURIComponent(params.get('place').trim().toLowerCase())}`;
+const controller = createController({ socket, storage: createSessionStorage(undefined, storageKey), urlCode });
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') controller.wake();
@@ -36,8 +41,9 @@ window.addEventListener('online', () => controller.wake());
 
 // Une fois assis, ?code= ne sert plus : le jeton enregistré fait foi au rechargement.
 controller.subscribe(() => {
-  if (controller.getSnapshot().screen === 'room' && window.location.search) {
-    window.history.replaceState(null, '', window.location.pathname);
+  // La place (?place=) est gardée : au rechargement, l'onglet reprend son propre jeton.
+  if (controller.getSnapshot().screen === 'room' && window.location.search !== placeQuery) {
+    window.history.replaceState(null, '', `${window.location.pathname}${placeQuery}`);
   }
 });
 

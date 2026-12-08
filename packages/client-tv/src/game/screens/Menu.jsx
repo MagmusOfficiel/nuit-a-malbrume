@@ -163,7 +163,8 @@ export function ModuleScreen({ game }) {
         view: game.gameState?.gameId === gameId ? game.gameState.view : null,
         room: game.room,
         players: game.room.players,
-        scores: game.scores
+        scores: game.scores,
+        clockOffset: game.clockOffset ?? 0
       }}
     />
   );

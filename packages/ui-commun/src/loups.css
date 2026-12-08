@@ -1,0 +1,100 @@
+/* Les Loups de Malbrume : télé (.lg-tv) et téléphone. Préfixe lg- pour ne rien écraser.
+   Tailles en em : chaque client met à l'échelle avec sa propre taille de texte. */
+
+.lg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --- Minuteur ------------------------------------------------------------ */
+.lg-timer { display: flex; align-items: center; gap: 0.6em; font-variant-numeric: tabular-nums; font-weight: 700; }
+.lg-timer-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--mb-menace-track, rgba(232, 236, 239, 0.12)); overflow: hidden; min-width: 4em; }
+.lg-timer-bar b { display: block; height: 100%; background: var(--mb-frost-400, #7fb6d9); transition: width 0.25s linear; }
+.lg-timer.is-urgent .lg-timer-value { color: var(--mb-blood-300, #ff5a5f); }
+.lg-timer.is-urgent .lg-timer-bar b { background: var(--mb-blood-400, #d62a33); }
+.lg-timer-xl { font-size: 2.5em; justify-content: center; }
+
+.lg-portrait .fallback-art,
+.lg-portrait img { width: 4em; height: 4em; min-width: 4em; min-height: 4em; object-fit: cover; border-radius: 50%; }
+.lg-moon { font-size: 3em; margin: 0; color: var(--mb-frost-300, #a9d3ee); }
+
+/* --- Télé ---------------------------------------------------------------- */
+.lg-tv { position: relative; display: flex; flex-direction: column; gap: 1em; min-height: 100vh; overflow: hidden; }
+.lg-tv > *:not(.lg-backdrop) { position: relative; z-index: 1; }
+.lg-backdrop { position: absolute; inset: 0; z-index: 0; opacity: 0.35; }
+.lg-backdrop .fallback-image, .lg-backdrop img { width: 100%; height: 100%; object-fit: cover; }
+.lg-backdrop-empty { display: block; width: 100%; height: 100%; }
+.lg-tv.is-night { background: radial-gradient(ellipse at top, #0e1a2a 0%, var(--mb-night-950, #040507) 70%); }
+.lg-tv.is-day { background: linear-gradient(180deg, var(--mb-night-700, #161c23), var(--mb-night-900, #07090c)); }
+.lg-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0.5em 2em; }
+.lg-head .lg-timer { grid-column: 1 / -1; font-size: 1.3em; }
+.lg-kicker { margin: 0; text-transform: uppercase; letter-spacing: 0.12em; color: var(--mb-ember-300, #ffc46b); font-weight: 700; }
+.lg-title { margin: 0; font-family: var(--mb-font-display, serif); }
+.lg-narration { font-family: var(--mb-font-narrative, serif); font-size: 1.6em; line-height: 1.35; max-width: 40em; margin: 0; }
+.lg-body { flex: 1; }
+.lg-center { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.6em; }
+.lg-big { font-size: 1.5em; font-weight: 600; margin: 0; }
+.lg-calm { font-size: 1.4em; color: var(--mb-moss-300, #8fd3a8); }
+
+.lg-deaths, .lg-chips, .lg-tally, .lg-roles, .lg-village, .lg-targets, .lg-all-roles, .lg-pack { list-style: none; margin: 0; padding: 0; }
+.lg-deaths { display: flex; flex-wrap: wrap; gap: 1.5em; justify-content: center; }
+.lg-death { display: grid; justify-items: center; gap: 0.2em; padding: 1em; border-radius: 12px; background: var(--mb-blood-900, #2a0306); border: 2px solid var(--mb-blood-500, #b3121b); }
+.lg-death-name { font-size: 1.4em; font-weight: 700; }
+.lg-death-cause { color: var(--mb-text-2, #aab3bd); }
+.lg-death-role { color: var(--mb-blood-300, #ff5a5f); font-weight: 600; }
+
+.lg-chips { display: flex; flex-wrap: wrap; gap: 0.6em; justify-content: center; }
+.lg-chip { padding: 0.4em 1em; border-radius: 999px; border: 2px solid var(--mb-border, #2e3a46); }
+.lg-chip.has-voted { border-color: var(--mb-ember-400, #f2a33a); color: var(--mb-ember-300, #ffc46b); }
+
+.lg-tally { display: grid; gap: 0.5em; max-width: 40em; margin: 0 auto; }
+.lg-tally li { display: grid; grid-template-columns: 1fr auto; gap: 0 1em; padding: 0.5em 1em; border-radius: 10px; background: var(--mb-card, #161c23); }
+.lg-tally li.is-winner { outline: 3px solid var(--mb-blood-400, #d62a33); }
+.lg-tally-count { font-weight: 700; }
+.lg-tally-voters { grid-column: 1 / -1; color: var(--mb-text-2, #aab3bd); font-size: 0.9em; }
+.lg-tiebreak { text-align: center; font-weight: 700; }
+.lg-reveal { display: grid; gap: 1em; }
+.lg-reveal h3 { text-align: center; margin: 0; }
+
+.lg-ending { display: grid; gap: 1em; }
+.lg-winner { text-align: center; font-family: var(--mb-font-display, serif); font-size: 2em; margin: 0; }
+.lg-roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(14em, 1fr)); gap: 0.8em; }
+.lg-role-row { display: grid; grid-template-columns: auto 1fr; gap: 0 0.8em; align-items: center; padding: 0.6em; border-radius: 12px; background: var(--mb-card, #161c23); }
+.lg-role-row .lg-portrait { grid-row: span 3; }
+.lg-role-row.is-winner { outline: 3px solid var(--mb-ember-400, #f2a33a); }
+.lg-role-row.is-dead { opacity: 0.7; }
+.lg-role-player { font-weight: 700; }
+.lg-role-name { color: var(--mb-ember-300, #ffc46b); }
+.lg-role-state { font-size: 0.85em; color: var(--mb-text-2, #aab3bd); }
+
+.lg-village { display: flex; flex-wrap: wrap; gap: 0.5em; justify-content: center; }
+.lg-villager { display: grid; justify-items: center; padding: 0.3em 0.9em; border-radius: 10px; background: rgba(0, 0, 0, 0.4); }
+.lg-villager.is-dead { text-decoration: line-through; color: var(--mb-text-3, #6f7c88); }
+.lg-villager-role { font-size: 0.8em; text-decoration: none; }
+
+/* --- Téléphone ----------------------------------------------------------- */
+.lg-role-secret { display: grid; gap: 0.5em; justify-items: start; }
+.lg-role-title { margin: 0; font-size: 1.15em; }
+.lg-goal { font-weight: 600; }
+.lg-targets { display: grid; gap: 0.5em; margin: 0.5em 0; }
+.lg-targets .choice { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 0.6em; flex-wrap: wrap; }
+.lg-wolf-votes { margin-left: auto; font-size: 0.85em; color: var(--mb-blood-300, #ff5a5f); }
+.lg-pack { display: grid; gap: 0.2em; font-size: 0.9em; color: var(--mb-text-2, #aab3bd); }
+.lg-vision { font-size: 1.2em; }
+.lg-ok { color: var(--mb-moss-300, #8fd3a8); }
+.lg-danger { color: var(--mb-blood-300, #ff5a5f); }
+.lg-neutral { background: var(--mb-night-950, #040507); }
+.lg-all-roles { display: grid; gap: 0.4em; margin: 0.5em 0; }
+.lg-all-roles li { display: grid; grid-template-columns: 1fr auto; gap: 0 0.6em; padding: 0.5em 0.8em; border-radius: 10px; background: var(--mb-card, #161c23); }
+.lg-all-roles li .small { grid-column: 1 / -1; }
+.lg-all-roles li.is-dead { opacity: 0.65; }
+.lg-settings-panel { margin: 0.8em 0; padding: 0.8em; border-radius: 12px; border: 1px solid var(--mb-border, #2e3a46); }
+.lg-composition { font-weight: 600; margin: 0.3em 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-timer-bar b { transition: none; }
+}

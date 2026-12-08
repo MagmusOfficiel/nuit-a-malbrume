@@ -475,3 +475,40 @@ Le dossier `assets/images/` existe déjà (il contient `.gitkeep`). Le serveur s
 - Les décors ne montrent aucun détail résolvant une énigme : horloge illisible, leviers sans symbole, barques sans encoches, carte sans nom de village lisible. Les indices restent dans le texte et sur les téléphones.
 - Les prompts ne demandent aucun texte. Les lettres ou chiffres qui apparaissent dans une image générée sont à rejeter.
 - Le Veilleur n'a pas de portrait : il n'est pas un personnage du JSON. Il n'apparaît dans aucun décor, seulement sous forme de masques et de traces.
+
+---
+
+## 8. « Les Loups de Malbrume » (jeu GameNight)
+
+Images du jeu de rôles cachés `loups`. Les noms sont fixés par `packages/ui-commun/src/loups.js` (`roleImagePath`, `sceneImagePath`) ; le test `packages/client-tv/test/loups-tv.test.jsx` vérifie que chaque nom utilisé figure dans cette section. Dossier de dépôt : `assets/images/loups/`. Tant qu'un fichier manque, la télé et le téléphone affichent l'image de remplacement de `FallbackImage` (cadre neutre et libellé) : le jeu reste jouable sans aucune image.
+
+Même `PREAMBLE` et même `NEGATIVE` que la section 2. Le village est un hameau de montagne dans la brume, sans lien avec le chalet de l'aventure.
+
+### 8.1 Portraits de rôle (6 fichiers, 1:1, `assets/images/loups/roles/`)
+
+Affichés sur le téléphone (carte secrète du rôle) et sur la télé (mort annoncée, écran de fin).
+
+| Fichier | Rôle | Sujet du prompt |
+|---|---|---|
+| `loup.jpg` | Loup de Malbrume | A grey wolf's glowing amber eyes in thick fog, the shoulders of a cloaked villager merging into fur, night forest edge. |
+| `villageois.jpg` | Villageois | A worn lantern on a wooden table by a frosted window, a simple wool cap beside it, warm amber light. |
+| `voyante.jpg` | Voyante | A small brass lantern casting a cold blue beam through fog, an open hand holding it, stars faintly visible. |
+| `sorciere.jpg` | Sorcière | Two glass vials on a shelf, one glowing soft green, one dark red, dried herbs hanging, candlelight. |
+| `chasseur.jpg` | Chasseur | An old hunting rifle leaning on a log cabin wall, snowshoes and a fur hat, morning frost. |
+| `cupidon.jpg` | Cupidon | A red thread tied between two wooden rings on a snowy fence post, soft dawn light. |
+
+### 8.2 Décors de la télé (9 fichiers, 16:9, `assets/images/loups/scenes/`)
+
+| Fichier | Phase | Sujet du prompt |
+|---|---|---|
+| `village.jpg` | prélude | A mountain hamlet of stone houses at dusk, chimneys smoking, fog rolling down from pine forests. |
+| `nuit.jpg` | nuit | The same hamlet at deep night, shutters closed, a pale moon behind fog, faint wolf tracks in the snow. |
+| `aube.jpg` | aube | Cold grey dawn over the hamlet square, a dropped lantern in the snow, crows on a roof. |
+| `place.jpg` | débat, vote, verdict | The village square with a well and a wooden notice board, empty benches in a circle, overcast daylight. |
+| `chasseur.jpg` | chasseur, tir | A snowy path at the forest edge, smoke drifting from a single shot, birds taking off from pines. |
+| `fin-villageois.jpg` | fin, villageois vainqueurs | Sunrise breaking through the fog over the hamlet, doors open, warm light on the snow. |
+| `fin-loups.jpg` | fin, loups vainqueurs | The hamlet swallowed by fog at night, every window dark, several pairs of amber eyes at the forest edge. |
+| `fin-amoureux.jpg` | fin, amoureux vainqueurs | Two sets of footprints leaving the empty hamlet side by side on a snowy road at dawn. |
+| `fin-personne.jpg` | fin, aucun survivant | Thick white fog over abandoned houses, a single extinguished lantern, utter silence. |
+
+**Décompte :** 15 fichiers (6 portraits, 9 décors). Formats : portraits JPEG 512 × 512, décors JPEG 1920 × 1080 (400 Ko au plus).

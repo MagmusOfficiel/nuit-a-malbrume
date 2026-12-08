@@ -47,6 +47,7 @@ export default function ModuleScreen({ game, actions }) {
         isHost: Boolean(me?.isHost),
         scores: game.scores,
         over: Boolean(game.room.game?.over),
+        clockOffset: game.clockOffset ?? 0,
         act: actions.gameAction,
         returnToMenu: actions.returnToMenu
       }}

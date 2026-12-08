@@ -6,6 +6,7 @@ import { createTvController } from './game/controller.js';
 import { GameScreen } from './game/GameScreen.jsx';
 import { createAudioManager } from './audio/audioManager.js';
 import { connectGameSound } from './audio/gameSound.js';
+import { createNarrator } from './audio/loupsSound.js';
 import { SoundBadge } from './audio/SoundBadge.jsx';
 
 function Help({ onBack }) {
@@ -100,11 +101,14 @@ export function GameRoot({ serverUrl, native, onChangeUrl, onQuit }) {
     const controller = createTvController({ socket, storage: window.localStorage, serverUrl });
     // Créé dès l'accueil : le premier appui sur la télécommande débloque le son.
     const audio = createAudioManager();
-    const disconnectSound = connectGameSound({ socket, controller, audio });
+    // Voix off des modules (Loups de Malbrume) : synthèse vocale du navigateur, au volume de l'hôte.
+    const narrator = createNarrator({ getSettings: audio.getSnapshot });
+    const disconnectSound = connectGameSound({ socket, controller, audio, narrator });
     setSession({ controller, audio });
     controller.start();
     return () => {
       disconnectSound();
+      narrator.stop();
       audio.destroy();
       controller.destroy();
     };

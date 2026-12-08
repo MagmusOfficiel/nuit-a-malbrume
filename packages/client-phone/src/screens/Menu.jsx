@@ -97,7 +97,7 @@ export function GameMenu({ game, actions }) {
   };
 
   if (picked) {
-    return <GameSettings key={picked.id} entry={picked} onBack={back} onLaunch={(settings) => actions.selectGame(picked.id, settings)} />;
+    return <GameSettings key={picked.id} entry={picked} playerCount={count} onBack={back} onLaunch={(settings) => actions.selectGame(picked.id, settings)} />;
   }
   return <GameList game={game} onPick={pick} onLeave={actions.leave} />;
 }

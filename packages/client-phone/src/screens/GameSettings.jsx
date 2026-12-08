@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { clampInteger, initialValues, playersLabel, settingUnit, settingsPayload } from '../../../ui-commun/src/menu.js';
 import { Footer, Screen } from '../components/ui.jsx';
+import { PHONE_SETTINGS } from '../modules/index.js';
 
 function IntegerSetting({ def, value, onChange }) {
   const id = useId();
@@ -89,11 +90,15 @@ const CONTROLS = { integer: IntegerSetting, select: SelectSetting, boolean: Bool
  * @param {(settings: object) => Promise<unknown>|void} props.onLaunch
  * @param {() => void} props.onBack
  */
-export default function GameSettings({ entry, onLaunch, onBack }) {
-  const defs = (entry.settings ?? []).filter((d) => CONTROLS[d.type]);
-  const [values, setValues] = useState(() => initialValues(defs));
+export default function GameSettings({ entry, onLaunch, onBack, playerCount = 0 }) {
+  const allDefs = (entry.settings ?? []).filter((d) => CONTROLS[d.type]);
+  const [values, setValues] = useState(() => initialValues(allDefs));
   const [busy, setBusy] = useState(false);
   const set = (id, value) => setValues((v) => ({ ...v, [id]: value }));
+  // Complément propre au jeu (répartition des Loups…) et réglages masqués quand ils sont sans objet.
+  const extra = Object.prototype.hasOwnProperty.call(PHONE_SETTINGS, entry.id) ? PHONE_SETTINGS[entry.id] : null;
+  const defs = extra?.isVisible ? allDefs.filter((d) => extra.isVisible(d, values)) : allDefs;
+  const Panel = extra?.Panel ?? null;
 
   const launch = async () => {
     if (busy) return;
@@ -113,6 +118,7 @@ export default function GameSettings({ entry, onLaunch, onBack }) {
         {entry.description ? <p className="muted">{entry.description}</p> : null}
         <span className="pill">👥 {playersLabel(entry)}</span>
         {defs.length === 0 ? <p className="muted">Aucun réglage pour ce jeu.</p> : null}
+        {Panel ? <Panel values={values} playerCount={playerCount} /> : null}
         <form className="settings-form" onSubmit={(e) => e.preventDefault()} aria-label={`Réglages de ${entry.name}`}>
           {defs.map((def) => {
             const Control = CONTROLS[def.type];
