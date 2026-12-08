@@ -2,7 +2,7 @@
 
 Ce document liste les images de la plateforme GameNight et de ses jeux : « Nuit à Malbrume » (aventure, sections 1 à 7), « Les Loups de Malbrume » (section 8), GameNight lui-même (section 9), « L'Imposteur » (section 10), « Tournée générale » (section 11) et « Meurtre au manoir » (section 12). Les prompts sont en anglais, pour Anifusion.
 
-Chaque nom de fichier est **identique** à l'identifiant ou à la clé que lit le code : clé du JSON de l'aventure, identifiant de rôle, identifiant de suspect, d'arme ou de pièce. Les sections 1 à 8 reprennent les noms attendus par le code existant. La section 9 (GameNight) reprend les noms lus par le projet Android et le manifest PWA. Elle propose aussi trois fichiers que le code ne lit pas encore : le logo, la bannière 1280 × 720 et les icônes PWA PNG. Les sections 10 à 12 proposent des noms qu'aucun client ne lit encore (voir la note de chaque section). L'annexe A ci-dessous relève tous les noms d'images cités dans le code.
+Chaque nom de fichier est **identique** à l'identifiant ou à la clé que lit le code : clé du JSON de l'aventure, identifiant de rôle, identifiant de suspect, d'arme ou de pièce. Les sections 1 à 8 reprennent les noms attendus par le code existant. La section 9 (GameNight) reprend les noms lus par le projet Android et le manifest PWA. Elle propose aussi trois fichiers que le code ne lit pas encore : le logo, la bannière 1280 × 720 et les icônes PWA PNG. Les sections 10 et 11 proposent des noms qu'aucun client ne lit encore. La section 12 reprend les noms lus par `packages/ui-commun/src/manoir.js`, sauf la carte du menu et le plan (voir le statut de chaque section). L'annexe A ci-dessous relève tous les noms d'images cités dans le code.
 
 Les fichiers se déposent dans `assets/images/<jeu>/` (voir la section 6 pour l'aventure). Les images GameNight vont dans `packages/client-tv/branding/` et `assets/icons/` (voir la section 9). Le dossier `images/` de ce document n'est qu'un emplacement de documentation : il ne doit pas servir de dossier de dépôt.
 
@@ -559,48 +559,138 @@ Le dossier `assets/images/` existe déjà (il contient `.gitkeep`). Le serveur s
 
 ## 8. « Les Loups de Malbrume » (jeu GameNight)
 
-Images du jeu de rôles cachés `loups`. Les noms sont fixés par `packages/ui-commun/src/loups.js` (`roleImagePath`, `sceneImagePath`) et sont repris ici à l'identique. Aucun test ne compare encore ces deux listes (le fichier `loups-tv.test.jsx` cité auparavant n'existe pas). Dossier de dépôt : `assets/images/loups/`. Tant qu'un fichier manque, la télé et le téléphone affichent l'image de remplacement de `FallbackImage` (cadre neutre et libellé) : le jeu reste jouable sans aucune image.
+Identifiant du jeu : `loups`. Dossier de dépôt : `assets/images/loups/`. Tant qu'un fichier manque, la télé et le téléphone affichent l'image de remplacement de `FallbackImage` (cadre neutre et libellé) : le jeu reste jouable sans aucune image.
 
-Même `PREAMBLE` et même `NEGATIVE` que la section 2. Le village est un hameau de montagne dans la brume, sans lien avec le chalet de l'aventure.
+Statut : **noms lus par le code**, sauf la carte du menu. Les portraits et les fonds d'écran portent les noms que construit `packages/ui-commun/src/loups.js` : `roleImagePath` (`images/loups/roles/<roleId>.jpg`, un par rôle de `packages/games/loups/content/loups.json`, dans l'ordre du JSON) et `sceneImagePath` (`images/loups/scenes/<décor>.jpg`). `allImagePaths()` renvoie exactement les 15 chemins des sections 8.3 et 8.4. La carte du menu est une proposition : la carte `GameCard` du menu est en texte seul. Aucun test ne compare encore ces listes au code.
 
-### 8.1 Portraits de rôle (6 fichiers, 1:1, `assets/images/loups/roles/`)
+Les 16 fichiers se comptent ainsi : 1 carte du menu, 9 fonds d'écran, 6 portraits de rôle.
 
-Affichés sur le téléphone (carte secrète du rôle) et sur la télé (mort annoncée, écran de fin).
+### 8.1 Ligne de style
 
-| Fichier | Rôle | Sujet du prompt |
-|---|---|---|
-| `loup.jpg` | Loup de Malbrume | A grey wolf's glowing amber eyes in thick fog, the shoulders of a cloaked villager merging into fur, night forest edge. |
-| `villageois.jpg` | Villageois | A worn lantern on a wooden table by a frosted window, a simple wool cap beside it, warm amber light. |
-| `voyante.jpg` | Voyante | A small brass lantern casting a cold blue beam through fog, an open hand holding it, stars faintly visible. |
-| `sorciere.jpg` | Sorcière | Two glass vials on a shelf, one glowing soft green, one dark red, dried herbs hanging, candlelight. |
-| `chasseur.jpg` | Chasseur | An old hunting rifle leaning on a log cabin wall, snowshoes and a fur hat, morning frost. |
-| `cupidon.jpg` | Cupidon | A red thread tied between two wooden rings on a snowy fence post, soft dawn light. |
+Conte populaire sombre, dans l'univers de Malbrume mais sans lien avec le chalet de l'aventure : un hameau de montagne en pierre, perdu dans la brume et les sapins. Mêmes couleurs que l'interface du jeu : noir de nuit `#07090C` et `#0E1217`, gris de brume `#AEB8C2` et `#6F7C88`, bleu givre `#7FB6D9` (la nuit, la Voyante), ambre de lanterne `#F2A33A` (le village, les loups), rouge sang `#B3121B` en touche minuscule. Les portraits de rôle sont des **emblèmes** (objets, silhouettes), jamais des visages reconnaissables : un joueur ne doit pas se sentir désigné. Les portraits sont affichés dans un **cercle** (`.lg-portrait`, `border-radius: 50%`) : le sujet tient dans le disque central.
 
-### 8.2 Décors de la télé (9 fichiers, 16:9, `assets/images/loups/scenes/`)
+Consigne de style, au début de chaque prompt (`STYLE_LOUPS`) :
+> Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory.
 
-| Fichier | Phase | Sujet du prompt |
-|---|---|---|
-| `village.jpg` | prélude | A mountain hamlet of stone houses at dusk, chimneys smoking, fog rolling down from pine forests. |
-| `nuit.jpg` | nuit | The same hamlet at deep night, shutters closed, a pale moon behind fog, faint wolf tracks in the snow. |
-| `aube.jpg` | aube | Cold grey dawn over the hamlet square, a dropped lantern in the snow, crows on a roof. |
-| `place.jpg` | débat, vote, verdict | The village square with a well and a wooden notice board, empty benches in a circle, overcast daylight. |
-| `chasseur.jpg` | chasseur, tir | A snowy path at the forest edge, smoke drifting from a single shot, birds taking off from pines. |
-| `fin-villageois.jpg` | fin, villageois vainqueurs | Sunrise breaking through the fog over the hamlet, doors open, warm light on the snow. |
-| `fin-loups.jpg` | fin, loups vainqueurs | The hamlet swallowed by fog at night, every window dark, several pairs of amber eyes at the forest edge. |
-| `fin-amoureux.jpg` | fin, amoureux vainqueurs | Two sets of footprints leaving the empty hamlet side by side on a snowy road at dawn. |
-| `fin-personne.jpg` | fin, aucun survivant | Thick white fog over abandoned houses, a single extinguished lantern, utter silence. |
+Consignes négatives, à la fin de chaque prompt (`NEGATIVE_LOUPS`) :
+> No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
 
-**Décompte :** 16 fichiers (1 carte du menu, 6 portraits, 9 décors). Formats : carte du menu JPEG 960 × 540, portraits JPEG 512 × 512, décors JPEG 1920 × 1080 (400 Ko au plus).
-
-### 8.3 Carte du menu (1 fichier, 16:9, `assets/images/loups/`)
-
-Note : aucun client ne lit encore cette image (la carte du menu `GameCard` est en texte seul). Le nom est proposé ; les décors de la section 8.2 servent aussi de fonds d'écran.
+### 8.2 Carte du menu (1 fichier)
 
 #### `menu.jpg`
-- Dossier : `assets/images/loups/` · JPEG, 960 × 540, 250 Ko au plus
+- Dossier : `assets/images/loups/` · JPEG, 16:9, 960 × 540, 250 Ko au plus · nom proposé (aucun client ne le lit)
 ```
-Dark anime style, nocturnal thriller atmosphere, painted backgrounds with clean linework. Palette: deep night blacks (#07090C, #0E1217), cold fog greys and blue-greys (#AEB8C2, #6F7C88), frost blue accents (#7FB6D9), rare warm amber light (#F2A33A) from fire or lamps, blood red (#B3121B) only where the subject asks for it. Heavy fog, film grain, soft vignette, cinematic lighting, quiet and unsettling, never gory. A mountain hamlet of stone houses under a crescent moon, a few windows lit in amber, pine forest rising into fog, a single amber wolf's eye glinting at the forest edge. Wide 16:9 composition, the left side kept calm and dark for a title. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no explicit violence, no blood spatter close-up. No modern electronics.
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. The hamlet under a crescent moon, a few windows lit in amber, the pine forest rising into fog, a single pair of amber wolf's eyes glinting at the forest edge. Wide 16:9 composition, the left side kept calm and dark for a title. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
 ```
+
+### 8.3 Fonds d'écran de la télé (9 fichiers)
+
+Décors plein écran de la télé (`.lg-backdrop`, affichés à 35 % d'opacité, recadrés en `cover`) : le centre doit rester lisible et calme. Dossier : `assets/images/loups/scenes/`. JPEG, 16:9, 1920 × 1080, 400 Ko au plus. La phase entre parenthèses est celle que `sceneImagePath` associe au fichier.
+
+#### `scenes/village.jpg`  (phase `prelude`)
+- Dossier : `assets/images/loups/scenes/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. The hamlet at dusk, smoke rising from the chimneys, the first lanterns lit in amber, fog rolling down from the pine forest above the roofs. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `scenes/nuit.jpg`  (phase `nuit`)
+- Dossier : `assets/images/loups/scenes/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. The same hamlet at deep night, every shutter closed, a pale moon behind the fog, a line of fresh wolf tracks crossing the snowy lane between the houses, cold frost-blue light. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `scenes/aube.jpg`  (phase `aube`)
+- Dossier : `assets/images/loups/scenes/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. Cold grey dawn over the hamlet, a door left ajar, a dropped lantern lying on its side in the snow, crows watching from a roof. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `scenes/place.jpg`  (phases `debat`, `vote` et `verdict`)
+- Dossier : `assets/images/loups/scenes/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. The village square in overcast daylight, an old stone well at the centre, a blank wooden notice board, empty wooden benches set in a circle around the well. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `scenes/chasseur.jpg`  (phases `chasseur` et `tir`)
+- Dossier : `assets/images/loups/scenes/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. A snowy path at the edge of the forest, a thin trail of gun smoke drifting in the air, a flock of black birds bursting out of the pines. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `scenes/fin-villageois.jpg`  (fin, camp `villageois` vainqueur)
+- Dossier : `assets/images/loups/scenes/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. Sunrise breaking through the fog over the hamlet, every door open, warm amber light spreading over the snow, the forest edge quiet and empty. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `scenes/fin-loups.jpg`  (fin, camp `loups` vainqueur)
+- Dossier : `assets/images/loups/scenes/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. The hamlet swallowed by fog at night, every window dark, several pairs of glowing amber eyes watching from the forest edge. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `scenes/fin-amoureux.jpg`  (fin, camp `amoureux` vainqueur)
+- Dossier : `assets/images/loups/scenes/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. Two sets of footprints leaving the empty hamlet side by side along a snowy road at dawn, a thin red thread caught on a fence post beside the road. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `scenes/fin-personne.jpg`  (fin, camp `personne` : aucun survivant)
+- Dossier : `assets/images/loups/scenes/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. Thick white fog over abandoned houses, a single extinguished lantern on a doorstep, no tracks in the fresh snow, utter silence. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+### 8.4 Portraits de rôle (6 fichiers)
+
+Un portrait par rôle de `packages/games/loups/content/loups.json` (`roles[].id`), affiché sur le téléphone (carte secrète du rôle) et sur la télé (mort annoncée, écran de fin), toujours dans un cercle. Dossier : `assets/images/loups/roles/`. JPEG, 1:1, 512 × 512, 150 Ko au plus.
+
+| `roles[].id` | Nom (`roles[].nom`) | Camp | Fichier |
+|---|---|---|---|
+| `loup` | Loup de Malbrume | loups | `roles/loup.jpg` |
+| `villageois` | Villageois | villageois | `roles/villageois.jpg` |
+| `voyante` | Voyante | villageois | `roles/voyante.jpg` |
+| `sorciere` | Sorcière | villageois | `roles/sorciere.jpg` |
+| `chasseur` | Chasseur | villageois | `roles/chasseur.jpg` |
+| `cupidon` | Cupidon | villageois | `roles/cupidon.jpg` |
+
+#### `roles/loup.jpg`  (Loup de Malbrume)
+- Dossier : `assets/images/loups/roles/` · JPEG, 512 × 512, 150 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. Square 1:1 emblem, subject centred inside a central circle. The hooded cloak of a villager seen from behind, its shadow on the fog shaped like a grey wolf's head with two glowing amber eyes, night forest edge behind. No face. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `roles/villageois.jpg`  (Villageois)
+- Dossier : `assets/images/loups/roles/` · JPEG, 512 × 512, 150 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. Square 1:1 emblem, subject centred inside a central circle. A worn tin lantern glowing amber on a rough wooden table beside a frosted window, a simple wool cap next to it. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `roles/voyante.jpg`  (Voyante)
+- Dossier : `assets/images/loups/roles/` · JPEG, 512 × 512, 150 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. Square 1:1 emblem, subject centred inside a central circle. An open hand raising a small brass lantern whose cold frost-blue beam pierces the fog, faint stars above. Only the hand, no face. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `roles/sorciere.jpg`  (Sorcière)
+- Dossier : `assets/images/loups/roles/` · JPEG, 512 × 512, 150 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. Square 1:1 emblem, subject centred inside a central circle. Two small corked glass vials side by side on a wooden shelf, one glowing soft green, the other dark red, bundles of dried herbs hanging above, a candle flame. The vials have no labels. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `roles/chasseur.jpg`  (Chasseur)
+- Dossier : `assets/images/loups/roles/` · JPEG, 512 × 512, 150 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. Square 1:1 emblem, subject centred inside a central circle. An old hunting rifle leaning against a log cabin wall, a fur hat and a pair of snowshoes beside it, morning frost on the wood. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+#### `roles/cupidon.jpg`  (Cupidon)
+- Dossier : `assets/images/loups/roles/` · JPEG, 512 × 512, 150 Ko au plus
+```
+Dark folk-tale anime style, painted backgrounds with clean linework, a mountain hamlet of stone houses lost in fog and pine forest. Palette: deep night blacks #07090C and #0E1217, cold fog greys #AEB8C2 and #6F7C88, frost blue #7FB6D9, warm lantern amber #F2A33A, blood red #B3121B only as a tiny accent. Heavy fog, film grain, soft vignette, quiet and unsettling, never gory. Square 1:1 emblem, subject centred inside a central circle. A thin red thread tied between two plain wooden rings resting on a snowy fence post, soft pink dawn light behind. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no blood. No modern objects.
+```
+
+**Décompte « Les Loups de Malbrume » :** 16 fichiers : 1 carte du menu (`menu.jpg`), 9 fonds d'écran (`scenes/village.jpg`, `scenes/nuit.jpg`, `scenes/aube.jpg`, `scenes/place.jpg`, `scenes/chasseur.jpg`, `scenes/fin-villageois.jpg`, `scenes/fin-loups.jpg`, `scenes/fin-amoureux.jpg`, `scenes/fin-personne.jpg`), 6 portraits de rôle (`roles/loup.jpg`, `roles/villageois.jpg`, `roles/voyante.jpg`, `roles/sorciere.jpg`, `roles/chasseur.jpg`, `roles/cupidon.jpg`).
 
 ---
 
@@ -837,7 +927,13 @@ Bold pop-art party illustration, halftone dots and riso grain, neon pink #FF4FA3
 
 ## 12. « Meurtre au manoir »
 
-Identifiant du jeu : `manoir`. Dossier de dépôt : `assets/images/manoir/`. Les identifiants des fichiers sont ceux de `packages/games/manoir/content/manoir.json` : suspects (`suspects[].id`), armes (`armes[].id`), pièces (`pieces[].id`). Aucun client ne les lit encore : les noms sont fixés ici pour que le front les utilise tels quels. Les passages secrets du plan ne sont pas dessinés : ils se découvrent en jeu.
+Identifiant du jeu : `manoir`. Dossier de dépôt : `assets/images/manoir/`. Les identifiants des fichiers sont ceux de `packages/games/manoir/content/manoir.json` : suspects (`suspects[].id`), armes (`armes[].id`), pièces (`pieces[].id`). Tant qu'un fichier manque, la télé et le téléphone affichent l'image de remplacement de `FallbackImage` : le jeu reste jouable sans aucune image.
+
+Statut : **noms lus par le code**, sauf la carte du menu et le plan. `packages/ui-commun/src/manoir.js` construit les chemins : `cardImagePath` (`images/manoir/<suspects|armes|pieces>/<id>.jpg`, illustration 1:1 de chaque carte, **en JPEG pour les trois types**) et `sceneImagePath` (`images/manoir/scenes/manoir.jpg` pendant l'enquête, `scenes/fin-resolue.jpg` ou `scenes/fin-impunie.jpg` à la fin). `allImagePaths()` renvoie exactement les 24 chemins des sections 12.2 à 12.5 (3 fonds, 6 suspects, 6 armes, 9 pièces). Les illustrations de pièce servent deux fois : en vignette de carte (`.mn-card-art`, carré arrondi) et en fond de chaque case du plan de la télé (`.mn-room-art`, recadré en `cover`). La carte du menu (`GameCard` en texte seul) et le plan (dessiné par la télé à partir de la grille `plan.cases` du JSON) sont des propositions : aucun client ne les lit. Aucun test ne compare encore ces listes au code.
+
+Les 26 fichiers se comptent ainsi : 1 carte du menu, 3 fonds d'écran, 6 suspects, 6 armes, 9 pièces, 1 plan.
+
+### 12.0 Ligne de style
 
 Ligne de style commune : illustration à l'encre et à l'aquarelle, hachures fines, palette sourde : vert poussiéreux `#2E3B32`, sépia `#8A7450`, parchemin `#D9CBA3`, ambre de bougie `#E0A458`, ombre profonde `#120F0C`. Ambiance de manoir victorien, calme et légèrement inquiétante, aucun gore, aucun sang.
 
@@ -846,186 +942,220 @@ Consigne de style à reprendre dans chaque prompt : « Gothic manor mystery, ink
 ### 12.1 Carte du menu
 
 #### `menu.jpg`
-- Dossier : `assets/images/manoir/` · JPEG, 960 × 540, 250 Ko au plus
+- Dossier : `assets/images/manoir/` · JPEG, 16:9, 960 × 540, 250 Ko au plus · nom proposé (aucun client ne le lit)
 ```
 Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A large old manor house on a hill under a stormy sky, one lit window, a few crows crossing the moon. Wide 16:9 composition, the top left calm for a title. No people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
-### 12.2 Fonds d'écran
+### 12.2 Fonds d'écran de la télé (3 fichiers)
 
-#### `fonds/accueil.jpg`
-- Dossier : `assets/images/manoir/fonds/` · JPEG, 1920 × 1080, 400 Ko au plus
-```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. The entrance hall of a Victorian manor at night, a grand staircase, a storm rattling a tall window, a candelabra on a side table. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
-```
+Décors plein écran de la télé (`.mn-backdrop`, affichés à 25 % d'opacité derrière le plan, recadrés en `cover`) : composition sombre et calme, sans détail fort au centre. Dossier : `assets/images/manoir/scenes/`. JPEG, 16:9, 1920 × 1080, 400 Ko au plus. Ce sont les trois noms de `SCENES` dans `manoir.js`.
 
-#### `fonds/enquete.jpg`
-- Dossier : `assets/images/manoir/fonds/` · JPEG, 1920 × 1080, 400 Ko au plus
+#### `scenes/manoir.jpg`  (pendant toute l'enquête)
+- Dossier : `assets/images/manoir/scenes/` · JPEG, 1920 × 1080, 400 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A long manor corridor with closed doors on both sides, a row of framed ancestors' portraits whose faces are lost in shadow, dust in a shaft of light. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. The Vasseur family manor at Malbrume on a stormy night, seen from the gravel drive: a tall Victorian house with a glass dome on one wing, a single lit window upstairs, bare trees bending in the wind, fog over the lawn. Wide 16:9 composition, dark and calm at the centre. No people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
-#### `fonds/verdict.jpg`
-- Dossier : `assets/images/manoir/fonds/` · JPEG, 1920 × 1080, 400 Ko au plus
+#### `scenes/fin-resolue.jpg`  (fin : un joueur a trouvé la solution, `gagnantId` présent)
+- Dossier : `assets/images/manoir/scenes/` · JPEG, 1920 × 1080, 400 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A dining room with a long table laid for dinner, six empty chairs, a single candelabra at the centre, dark panelled walls. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. The manor dining room at dawn, the heavy curtains drawn open, pale golden light falling across a long table with six empty chairs, the candles just blown out and still smoking, a sense of relief. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `scenes/fin-impunie.jpg`  (fin : personne n'a trouvé, le coupable reste impuni)
+- Dossier : `assets/images/manoir/scenes/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. The manor's front door left wide open onto a stormy night, rain blowing into the entrance hall, a single line of wet footprints leading out into the dark, a candelabra knocked over and extinguished on the floor. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 ### 12.3 Suspects (6)
 
-Portraits 1:1, visage centré, affichés en cercle. Dossier : `assets/images/manoir/suspects/`. Le fond de chaque portrait reprend la couleur du suspect (`couleur.hex` dans le JSON).
+Un portrait par suspect de `manoir.json` (`suspects[].id`). Portraits 1:1, visage centré (vignette carrée arrondie, recadrée en `cover`). Dossier : `assets/images/manoir/suspects/`. JPEG, 512 × 512, 150 Ko au plus. Le fond de chaque portrait reprend la couleur du suspect (`couleur.hex` dans le JSON).
+
+| `suspects[].id` | Nom (`suspects[].nom`) | `couleur.hex` | Fichier |
+|---|---|---|---|
+| `helene` | Hélène Vasseur | `#2E7D4F` | `suspects/helene.jpg` |
+| `leon` | Léon Vasseur | `#2B4C8C` | `suspects/leon.jpg` |
+| `bastien` | Bastien Roche | `#7A4E2D` | `suspects/bastien.jpg` |
+| `margaux` | Margaux Lenoir | `#E8E2D0` | `suspects/margaux.jpg` |
+| `florentin` | Père Florentin | `#6B3FA0` | `suspects/florentin.jpg` |
+| `capucine` | Capucine Delorme | `#B3262E` | `suspects/capucine.jpg` |
 
 #### `suspects/helene.jpg`
-- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512
+- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512, 150 Ko au plus
 ```
 Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. Head-and-shoulders portrait, square framing, face centred and clearly visible. A discreet woman in her forties, dark hair in a low bun, small round spectacles, a muddy-green botanist's apron over a cream blouse, a sprig of fern pinned to the collar. Background accent deep fir green #2E7D4F. No other people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `suspects/leon.jpg`
-- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512
+- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512, 150 Ko au plus
 ```
 Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. Head-and-shoulders portrait, square framing, face centred and clearly visible. A charming man in his thirties, slicked-back hair, a navy velvet dinner jacket with a loosened bow tie, a sly half-smile, a playing card tucked in the breast pocket. Background accent midnight blue #2B4C8C. No other people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `suspects/bastien.jpg`
-- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512
+- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512, 150 Ko au plus
 ```
 Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. Head-and-shoulders portrait, square framing, face centred and clearly visible. A stern man in his fifties, short grey hair, a neat moustache, a brown wool waistcoat, a ring of old iron keys on a chain at his hip. Background accent tobacco brown #7A4E2D. No other people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `suspects/margaux.jpg`
-- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512
+- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512, 150 Ko au plus
 ```
 Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. Head-and-shoulders portrait, square framing, face centred and clearly visible. A woman in her thirties, hair pinned under a starched white nurse's cap, calm and tired eyes, an off-white uniform collar, a small enamel medicine case in her hand. Background accent off-white #E8E2D0. No other people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `suspects/florentin.jpg`
-- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512
+- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512, 150 Ko au plus
 ```
 Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. Head-and-shoulders portrait, square framing, face centred and clearly visible. An elderly priest in his sixties, white hair, a black cassock with a violet stole, kind but evasive eyes, a rosary wrapped around his hands. Background accent bishop violet #6B3FA0. No other people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `suspects/capucine.jpg`
-- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512
+- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512, 150 Ko au plus
 ```
 Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. Head-and-shoulders portrait, square framing, face centred and clearly visible. A sharp-eyed woman in her fifties, auburn hair in a severe chignon, a tailored carmine-red jacket, round silver spectacles, a leather document folder under one arm. Background accent carmine #B3262E. No other people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 ### 12.4 Armes (6)
 
-Objets isolés, 1:1. Dossier : `assets/images/manoir/armes/`. Format PNG, 512 × 512, fond transparent (sinon fond uni `#07090C` à retirer). Les flacons et contenants n'ont aucune étiquette lisible.
+Une illustration par arme de `manoir.json` (`armes[].id`). Objets isolés, 1:1, centrés. Dossier : `assets/images/manoir/armes/`. **JPEG** (le code lit `<id>.jpg`, pas de PNG), 512 × 512, 150 Ko au plus, sur un fond uni d'ombre profonde : pas de transparence. Les flacons et contenants n'ont aucune étiquette lisible.
 
-#### `armes/tisonnier.png`
-- Dossier : `assets/images/manoir/armes/` · PNG, fond transparent, 512 × 512
-```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a black wrought-iron fireplace poker with a curled handle, its tip dull and grey. Isolated on a plain flat near-black background, no cast shadow. No text, no letters, no captions, no logos, no watermark, no interface.
-```
+| `armes[].id` | Nom (`armes[].nom`) | Fichier |
+|---|---|---|
+| `tisonnier` | Le tisonnier | `armes/tisonnier.jpg` |
+| `digitaline` | Le flacon de digitaline | `armes/digitaline.jpg` |
+| `piolet` | Le piolet | `armes/piolet.jpg` |
+| `secateur` | Le sécateur | `armes/secateur.jpg` |
+| `carafe` | La carafe en cristal | `armes/carafe.jpg` |
+| `presse-papier` | Le presse-papier en bronze | `armes/presse-papier.jpg` |
 
-#### `armes/digitaline.png`
-- Dossier : `assets/images/manoir/armes/` · PNG, fond transparent, 512 × 512
+#### `armes/tisonnier.jpg`
+- Dossier : `assets/images/manoir/armes/` · JPEG, 512 × 512, 150 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a small amber-brown glass medicine bottle with a cork stopper, a plain blank label, a little dark green liquid inside. Isolated on a plain flat near-black background, no cast shadow. No text, no letters, no captions, no logos, no watermark, no interface.
-```
-
-#### `armes/piolet.png`
-- Dossier : `assets/images/manoir/armes/` · PNG, fond transparent, 512 × 512
-```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: an old mountaineering ice axe with a worn wooden shaft, a steel head and a frayed leather wrist strap. Isolated on a plain flat near-black background, no cast shadow. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a black wrought-iron fireplace poker with a curled handle, its tip dull and grey. Isolated on a plain flat deep shadow #120F0C background, soft candle light from the left. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
-#### `armes/secateur.png`
-- Dossier : `assets/images/manoir/armes/` · PNG, fond transparent, 512 × 512
+#### `armes/digitaline.jpg`
+- Dossier : `assets/images/manoir/armes/` · JPEG, 512 × 512, 150 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a pair of old garden secateurs with short steel blades and worn wooden handles, slightly open. Isolated on a plain flat near-black background, no cast shadow. No text, no letters, no captions, no logos, no watermark, no interface.
-```
-
-#### `armes/carafe.png`
-- Dossier : `assets/images/manoir/armes/` · PNG, fond transparent, 512 × 512
-```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a heavy hand-cut crystal decanter with a stopper, faceted sides catching candle light, empty. Isolated on a plain flat near-black background, no cast shadow. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a small amber-brown glass medicine bottle with a cork stopper, a plain blank label, a little dark green liquid inside. Isolated on a plain flat deep shadow #120F0C background, soft candle light from the left. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
-#### `armes/presse-papier.png`
-- Dossier : `assets/images/manoir/armes/` · PNG, fond transparent, 512 × 512
+#### `armes/piolet.jpg`
+- Dossier : `assets/images/manoir/armes/` · JPEG, 512 × 512, 150 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a heavy bronze paperweight shaped as an owl, dark green patina, solid and heavy. Isolated on a plain flat near-black background, no cast shadow. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: an old mountaineering ice axe with a worn wooden shaft, a steel head and a frayed leather wrist strap. Isolated on a plain flat deep shadow #120F0C background, soft candle light from the left. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `armes/secateur.jpg`
+- Dossier : `assets/images/manoir/armes/` · JPEG, 512 × 512, 150 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a pair of old garden secateurs with short steel blades and worn wooden handles, slightly open. Isolated on a plain flat deep shadow #120F0C background, soft candle light from the left. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `armes/carafe.jpg`
+- Dossier : `assets/images/manoir/armes/` · JPEG, 512 × 512, 150 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a heavy hand-cut crystal decanter with a stopper, faceted sides catching candle light, empty. Isolated on a plain flat deep shadow #120F0C background, soft candle light from the left. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `armes/presse-papier.jpg`
+- Dossier : `assets/images/manoir/armes/` · JPEG, 512 × 512, 150 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a heavy bronze paperweight shaped as an owl, dark green patina, solid and heavy. Isolated on a plain flat deep shadow #120F0C background, soft candle light from the left. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 ### 12.5 Pièces (9)
 
-Décors 16:9, sans personne. Dossier : `assets/images/manoir/pieces/`. Format JPEG, 1920 × 1080, 400 Ko au plus.
+Une illustration par pièce de `manoir.json` (`pieces[].id`), sans personne. Le code les lit comme des cartes **1:1** : vignette carrée et fond de la case de la pièce sur le plan de la télé (recadré en `cover`, à 35 % d'opacité). Le sujet reste donc au centre, sans détail utile sur les bords. Dossier : `assets/images/manoir/pieces/`. JPEG, 1:1, 1024 × 1024, 300 Ko au plus.
+
+| `pieces[].id` | Nom (`pieces[].nom`) | Lettre sur la grille (`code`) | Fichier |
+|---|---|---|---|
+| `cuisine` | La cuisine | `C` | `pieces/cuisine.jpg` |
+| `bibliotheque` | La bibliothèque | `B` | `pieces/bibliotheque.jpg` |
+| `observatoire` | L'observatoire | `O` | `pieces/observatoire.jpg` |
+| `serre` | La serre | `S` | `pieces/serre.jpg` |
+| `grand-hall` | Le grand hall | `H` | `pieces/grand-hall.jpg` |
+| `salon-musique` | Le salon de musique | `M` | `pieces/salon-musique.jpg` |
+| `cave` | La cave voûtée | `V` | `pieces/cave.jpg` |
+| `chapelle` | La chapelle | `P` | `pieces/chapelle.jpg` |
+| `trophees` | La salle des trophées | `T` | `pieces/trophees.jpg` |
 
 #### `pieces/cuisine.jpg`
-- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1:1, 1024 × 1024, 300 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A large old manor kitchen, a cast-iron range still warm, copper pans on hooks, a scrubbed wooden table, a pot of broth on the stove. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A large old manor kitchen, a cast-iron range still warm, copper pans on hooks, a scrubbed wooden table, a pot of broth on the stove. Square 1:1 composition, the room seen head-on with its main feature in the centre, nothing important near the edges. No people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `pieces/bibliotheque.jpg`
-- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1:1, 1024 × 1024, 300 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A manor library with floor-to-ceiling bookshelves, a rolling wooden ladder on a brass rail, leather armchairs, a reading lamp. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A manor library with floor-to-ceiling bookshelves, a rolling wooden ladder on a brass rail, leather armchairs, a reading lamp. The books have blank spines. Square 1:1 composition, the room seen head-on with its main feature in the centre, nothing important near the edges. No people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `pieces/observatoire.jpg`
-- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1:1, 1024 × 1024, 300 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A glass-domed observatory room at night, a brass telescope aimed through the glass at a lake, stars and fog outside. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A glass-domed observatory room at night, a brass telescope aimed through the glass at a lake, stars and fog outside. Square 1:1 composition, the room seen head-on with its main feature in the centre, nothing important near the edges. No people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `pieces/serre.jpg`
-- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1:1, 1024 × 1024, 300 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A Victorian glasshouse with giant ferns, panes fogged by humidity, overturned clay pots on the stone floor, pale moonlight. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A Victorian glasshouse with giant ferns, panes fogged by humidity, overturned clay pots on the stone floor, pale moonlight. Square 1:1 composition, the room seen head-on with its main feature in the centre, nothing important near the edges. No people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `pieces/grand-hall.jpg`
-- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1:1, 1024 × 1024, 300 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A grand monumental hall with a sweeping staircase, a marble floor, a row of ancestor portraits with faces in shadow, an unlit chandelier overhead. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A grand monumental hall with a sweeping staircase, a marble floor, a row of ancestor portraits with faces in shadow, an unlit chandelier overhead. Square 1:1 composition, the room seen head-on with its main feature in the centre, nothing important near the edges. No people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `pieces/salon-musique.jpg`
-- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1:1, 1024 × 1024, 300 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A music room with a grand piano, its lid closed and a brass key in the lock, dust on the wood, heavy velvet curtains. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A music room with a grand piano, its lid closed and a brass key in the lock, dust on the wood, heavy velvet curtains. Square 1:1 composition, the room seen head-on with its main feature in the centre, nothing important near the edges. No people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `pieces/cave.jpg`
-- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1:1, 1024 × 1024, 300 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A vaulted wine cellar with dusty bottles on stone shelves, old wooden barrels, a draught through a small grate, one lantern on the floor. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A vaulted wine cellar with dusty bottles on stone shelves, old wooden barrels, a draught through a small grate, one lantern on the floor. Square 1:1 composition, the room seen head-on with its main feature in the centre, nothing important near the edges. No people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `pieces/chapelle.jpg`
-- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1:1, 1024 × 1024, 300 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A small stone manor chapel, unlit candles in iron stands, a wooden pew pushed out of line, grey light through a stained-glass window. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A small stone manor chapel, unlit candles in iron stands, a wooden pew pushed out of line, grey light through a stained-glass window. Square 1:1 composition, the room seen head-on with its main feature in the centre, nothing important near the edges. No people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 #### `pieces/trophees.jpg`
-- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1:1, 1024 × 1024, 300 Ko au plus
 ```
-Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A trophy hall with antlered stag heads on the walls, glass display cabinets holding old ornamental weapons, dim light. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A trophy hall with antlered stag heads on the walls, glass display cabinets holding old ornamental weapons, dim light. Square 1:1 composition, the room seen head-on with its main feature in the centre, nothing important near the edges. No people. No text, no letters, no captions, no logos, no watermark, no interface.
 ```
 
 ### 12.6 Plan
 
-Plan vu de dessus, 1:1. Il reprend la grille de 21 × 21 du JSON : neuf pièces en 3 × 3 (haut : cuisine, bibliothèque, observatoire ; milieu : serre, grand hall, salon de musique ; bas : cave, chapelle, salle des trophées), séparées par des couloirs. Pas de lettres ni de numéros : l'interface posera ses propres repères.
+Plan vu de dessus, 1:1. Il reprend la grille `plan.cases` de 21 × 21 du JSON : neuf pièces de 5 × 5 cases en 3 × 3 (haut : cuisine `C`, bibliothèque `B`, observatoire `O` ; milieu : serre `S`, grand hall `H`, salon de musique `M` ; bas : cave `V`, chapelle `P`, salle des trophées `T`), séparées par des couloirs de 2 cases et entourées d'un mur. Pas de lettres ni de numéros : l'interface pose ses propres repères. Les passages secrets ne sont pas dessinés : ils se découvrent en jeu.
+
+Statut : nom proposé. La télé dessine aujourd'hui le plan en grille CSS à partir du JSON (`buildLayout` de `manoir.js`) et ne lit aucune image de plan. Ce fichier pourra servir de fond au plan ou d'illustration de la règle.
 
 #### `plan.jpg`
-- Dossier : `assets/images/manoir/` · JPEG, 1:1, 1024 × 1024, 300 Ko au plus
+- Dossier : `assets/images/manoir/` · JPEG, 1:1, 1024 × 1024, 300 Ko au plus · nom proposé (aucun client ne le lit)
 ```
 Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A top-down architectural floor plan of a Victorian manor on aged parchment, nine rooms in a 3 by 3 layout: top row kitchen, library, observatory; middle row greenhouse, grand hall, music room; bottom row wine cellar, chapel, trophy hall. Thin corridors run between them, with a few doorways drawn in each room wall. Square 1:1 composition, ink lines only. No text, no letters, no numbers, no captions, no logos, no watermark, no interface.
 ```
 
-**Décompte « Meurtre au manoir » :** 26 fichiers : 1 carte du menu, 3 fonds, 6 suspects, 6 armes, 9 pièces, 1 plan.
+**Décompte « Meurtre au manoir » :** 26 fichiers : 1 carte du menu (`menu.jpg`), 3 fonds d'écran (`scenes/manoir.jpg`, `scenes/fin-resolue.jpg`, `scenes/fin-impunie.jpg`), 6 suspects (`suspects/helene.jpg`, `suspects/leon.jpg`, `suspects/bastien.jpg`, `suspects/margaux.jpg`, `suspects/florentin.jpg`, `suspects/capucine.jpg`), 6 armes (`armes/tisonnier.jpg`, `armes/digitaline.jpg`, `armes/piolet.jpg`, `armes/secateur.jpg`, `armes/carafe.jpg`, `armes/presse-papier.jpg`), 9 pièces (`pieces/cuisine.jpg`, `pieces/bibliotheque.jpg`, `pieces/observatoire.jpg`, `pieces/serre.jpg`, `pieces/grand-hall.jpg`, `pieces/salon-musique.jpg`, `pieces/cave.jpg`, `pieces/chapelle.jpg`, `pieces/trophees.jpg`), 1 plan (`plan.jpg`). Tous en JPEG.
 
 ---
 
 ## 13. Vérification (sections 9 à 12)
 
 - **Dépôt.** Chaque nom de fichier de ces sections doit être identique au nom ci-dessus, casse et tirets compris.
-- **Aventure et Loups.** Les noms des sections 1 à 8 sont ceux du code : `packages/ui-commun/src/loups.js` pour Loups, les clés du JSON pour l'aventure.
+- **Aventure, Loups et Manoir.** Les noms des sections 1 à 8 et 12 sont ceux du code : les clés du JSON pour l'aventure, `allImagePaths()` de `packages/ui-commun/src/loups.js` pour Loups et de `packages/ui-commun/src/manoir.js` pour le Manoir (sauf `menu.jpg` et `plan.jpg`, proposés).
 - **Branding Android.** Après dépôt de `icon.png`, `icon-foreground.png` et `banner.png` dans `packages/client-tv/branding/`, lancer `npm run android:assets -w @malbrume/client-tv` puis `npm test`, puis commiter `branding/` et `res/`.
 - **Absence de fichier.** Les clients affichent le repli de `FallbackImage` : le jeu reste jouable sans image.
