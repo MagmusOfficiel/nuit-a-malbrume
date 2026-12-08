@@ -1,8 +1,87 @@
-# Liste des images de « Nuit à Malbrume » (prompts Anifusion)
+# Liste des images de GameNight et de ses jeux (prompts Anifusion)
 
-Ce document liste toutes les images de l'aventure `nuit-a-malbrume` : décors de scène, décors de fin, portraits et objets. Chaque nom de fichier est **identique** à l'identifiant ou à la clé déclarée dans `adventures/catalog/nuit-a-malbrume.json`. Les prompts sont en anglais, pour Anifusion.
+Ce document liste les images de la plateforme GameNight et de ses jeux : « Nuit à Malbrume » (aventure, sections 1 à 7), « Les Loups de Malbrume » (section 8), GameNight lui-même (section 9), « L'Imposteur » (section 10), « Tournée générale » (section 11) et « Meurtre au manoir » (section 12). Les prompts sont en anglais, pour Anifusion.
 
-Les fichiers se déposent dans `assets/images/nuit-a-malbrume/` (voir la section 6). Le dossier `images/` de ce document n'est qu'un emplacement de documentation : il ne doit pas servir de dossier de dépôt.
+Chaque nom de fichier est **identique** à l'identifiant ou à la clé que lit le code : clé du JSON de l'aventure, identifiant de rôle, identifiant de suspect, d'arme ou de pièce. Les sections 1 à 8 reprennent les noms attendus par le code existant. La section 9 (GameNight) reprend les noms lus par le projet Android et le manifest PWA. Elle propose aussi trois fichiers que le code ne lit pas encore : le logo, la bannière 1280 × 720 et les icônes PWA PNG. Les sections 10 à 12 proposent des noms qu'aucun client ne lit encore (voir la note de chaque section). L'annexe A ci-dessous relève tous les noms d'images cités dans le code.
+
+Les fichiers se déposent dans `assets/images/<jeu>/` (voir la section 6 pour l'aventure). Les images GameNight vont dans `packages/client-tv/branding/` et `assets/icons/` (voir la section 9). Le dossier `images/` de ce document n'est qu'un emplacement de documentation : il ne doit pas servir de dossier de dépôt.
+
+## Annexe A. Noms attendus par le code
+
+Relevé fait le 2026-12-09 dans `packages/client-tv`, `packages/client-phone`, `packages/ui-commun/src` (`loups.js`, `manoir.js`), `packages/engine/src`, `packages/games/*`, `assets/manifest.webmanifest`, le script `packages/client-tv/scripts/generate-assets.js` et le projet Android de `client-tv`. Les chemins sont relatifs à la racine du dépôt. Les tests et la documentation ne sont pas repris, sauf le test qui exige la bannière. Entre chevrons : une partie variable du nom.
+
+### A.1 GameNight : icônes, bannière, écran de démarrage
+
+| Nom de fichier | Dossier | Cité dans (fichier:ligne) |
+|---|---|---|
+| `gamenight.svg` | `assets/icons/` | `assets/manifest.webmanifest:13` ; `packages/client-tv/index.html:8` ; `packages/client-phone/index.html:13` et `:14` (apple-touch-icon) |
+| `gamenight-maskable.svg` | `assets/icons/` | `assets/manifest.webmanifest:14` |
+| `manifest.webmanifest` (manifest PWA, pas une image) | `assets/` | `packages/client-phone/index.html:12` |
+| `banner.png` (fichier de remplacement) | `packages/client-tv/branding/` | `packages/client-tv/scripts/generate-assets.js:3` et `:177` |
+| `icon.png` (fichier de remplacement) | `packages/client-tv/branding/` | `packages/client-tv/scripts/generate-assets.js:4` et `:180` |
+| `icon-foreground.png` (fichier de remplacement) | `packages/client-tv/branding/` | `packages/client-tv/scripts/generate-assets.js:4` et `:181` |
+| `banner.png` (bannière leanback) | `packages/client-tv/android/app/src/main/res/drawable-xhdpi/` | `packages/client-tv/scripts/generate-assets.js:183` ; `packages/client-tv/android/app/src/main/AndroidManifest.xml:10` (`@drawable/banner`) ; `packages/client-tv/test/android.test.js:20` et `:25` |
+| `ic_launcher.png` | `…/res/mipmap-<densité>/` | `packages/client-tv/scripts/generate-assets.js:188` ; `packages/client-tv/android/app/src/main/AndroidManifest.xml:12` (`@mipmap/ic_launcher`) |
+| `ic_launcher_round.png` | `…/res/mipmap-<densité>/` | `packages/client-tv/scripts/generate-assets.js:189` ; `packages/client-tv/android/app/src/main/AndroidManifest.xml:14` (`@mipmap/ic_launcher_round`) |
+| `ic_launcher_foreground.png` | `…/res/mipmap-<densité>/` | `packages/client-tv/scripts/generate-assets.js:190` ; `…/res/mipmap-anydpi-v26/ic_launcher.xml:4` ; `…/res/mipmap-anydpi-v26/ic_launcher_round.xml:4` |
+| `ic_launcher_background` (couleur `#07090C`, pas une image) | `…/res/values/ic_launcher_background.xml` | `packages/client-tv/scripts/generate-assets.js:193` et `:194` ; `…/res/mipmap-anydpi-v26/ic_launcher.xml:3` ; `…/res/mipmap-anydpi-v26/ic_launcher_round.xml:3` |
+| `splash.png` (écran de démarrage) | `…/res/drawable/` et `…/res/drawable-<land\|port>-<densité>/` | `packages/client-tv/scripts/generate-assets.js:202` et `:206` ; `…/res/values/styles.xml:20` (`@drawable/splash`) |
+
+Densités (`mdpi`, `hdpi`, `xhdpi`, `xxhdpi`, `xxxhdpi`) : `packages/client-tv/scripts/generate-assets.js:186`. Le préfixe `…/res/` désigne `packages/client-tv/android/app/src/main/res/`.
+
+Aucun client ne lit de logo en image : le titre « GameNight » est du texte (`packages/client-tv/src/GameRoot.jsx:32`, `packages/client-phone/src/screens/Join.jsx:19`, classe `logo`).
+
+### A.2 Aventures (moteur, télé, téléphone)
+
+| Nom de fichier | Dossier | Cité dans (fichier:ligne) |
+|---|---|---|
+| `<clé>.jpg` : clé `scenes.<id>.image` du JSON, sinon identifiant de la scène | `assets/images/<aventure>/scenes/` | `packages/engine/src/sound.js:63` (règle de choix : `:69`, scène : `:74`) |
+| `fin-<id>.jpg`, ou clé `endings[].image` du JSON | `assets/images/<aventure>/scenes/` | `packages/engine/src/sound.js:63` et `:78` |
+| `<personnage>.jpg` (identifiant `characters[].id`, sauf si `characters[].portrait` donne un chemin) | `assets/images/<aventure>/portraits/` | `packages/client-tv/src/game/assets.js:19` et `:20` ; `packages/engine/src/adventure.js:146` |
+| `<clé>.png` (clé `items[].image`) | `assets/images/<aventure>/items/` | `packages/client-tv/src/game/assets.js:24` ; `packages/client-phone/src/screens/Inventory.jsx:6` |
+| couverture : chemin libre du champ `cover` du JSON | défini par le JSON | `packages/engine/src/adventure.js:134` |
+
+Pour « Nuit à Malbrume », les noms concrets viennent de `adventures/catalog/nuit-a-malbrume.json` : voir les sections 3 et 4.
+
+### A.3 « Les Loups de Malbrume »
+
+| Nom de fichier | Dossier | Cité dans (fichier:ligne) |
+|---|---|---|
+| `<roleId>.jpg` : `loup`, `villageois`, `voyante`, `sorciere`, `chasseur`, `cupidon` (identifiants de `packages/games/loups/content/loups.json`) | `assets/images/loups/roles/` | `packages/ui-commun/src/loups.js:12` et `:50` |
+| `village.jpg` | `assets/images/loups/scenes/` | `packages/ui-commun/src/loups.js:59` et `:78` |
+| `nuit.jpg` | `assets/images/loups/scenes/` | `packages/ui-commun/src/loups.js:61` et `:78` |
+| `aube.jpg` | `assets/images/loups/scenes/` | `packages/ui-commun/src/loups.js:63` et `:78` |
+| `place.jpg` | `assets/images/loups/scenes/` | `packages/ui-commun/src/loups.js:67` et `:78` |
+| `chasseur.jpg` | `assets/images/loups/scenes/` | `packages/ui-commun/src/loups.js:70` et `:78` |
+| `fin-villageois.jpg`, `fin-loups.jpg`, `fin-amoureux.jpg`, `fin-personne.jpg` | `assets/images/loups/scenes/` | `packages/ui-commun/src/loups.js:56` (`fin-<camp>`) et `:78` |
+
+### A.4 « Meurtre au manoir »
+
+| Nom de fichier | Dossier | Cité dans (fichier:ligne) |
+|---|---|---|
+| `<id>.jpg` (identifiant de suspect, d'arme ou de pièce) | `assets/images/manoir/suspects/`, `armes/`, `pieces/` | `packages/ui-commun/src/manoir.js:55` et `:60` |
+| `manoir.jpg` | `assets/images/manoir/scenes/` | `packages/ui-commun/src/manoir.js:63` et `:69` |
+| `fin-resolue.jpg`, `fin-impunie.jpg` | `assets/images/manoir/scenes/` | `packages/ui-commun/src/manoir.js:63` et `:68` |
+
+### A.5 Modules sans nom d'image
+
+`packages/games/*` (`aventure`, `imposteur`, `loups`, `manoir`, `tournee`) ne cite aucun nom de fichier image : les noms des Loups et du Manoir sont dans `packages/ui-commun/src/`. « L'Imposteur » et « Tournée générale » n'en citent aucun nulle part : les noms des sections 10 et 11 sont des propositions.
+
+---
+
+## Vue d'ensemble
+
+| Ensemble | Section | Fichiers |
+|---|---|---|
+| « Nuit à Malbrume » (aventure) | 1 à 7 | 61 |
+| « Les Loups de Malbrume » | 8 | 16 |
+| GameNight (logo, icônes, bannières) : images à générer | 9 | 8 |
+| « L'Imposteur » | 10 | 4 |
+| « Tournée générale » | 11 | 4 |
+| « Meurtre au manoir » | 12 | 26 |
+| **Total** | | **119** |
+
+Les 20 déclinaisons Android de la section 9.3 (mipmaps par densité) ne sont pas comptées : ce sont des exports des images 9.2, pas de nouvelles images à générer.
 
 ---
 
@@ -480,7 +559,7 @@ Le dossier `assets/images/` existe déjà (il contient `.gitkeep`). Le serveur s
 
 ## 8. « Les Loups de Malbrume » (jeu GameNight)
 
-Images du jeu de rôles cachés `loups`. Les noms sont fixés par `packages/ui-commun/src/loups.js` (`roleImagePath`, `sceneImagePath`) ; le test `packages/client-tv/test/loups-tv.test.jsx` vérifie que chaque nom utilisé figure dans cette section. Dossier de dépôt : `assets/images/loups/`. Tant qu'un fichier manque, la télé et le téléphone affichent l'image de remplacement de `FallbackImage` (cadre neutre et libellé) : le jeu reste jouable sans aucune image.
+Images du jeu de rôles cachés `loups`. Les noms sont fixés par `packages/ui-commun/src/loups.js` (`roleImagePath`, `sceneImagePath`) et sont repris ici à l'identique. Aucun test ne compare encore ces deux listes (le fichier `loups-tv.test.jsx` cité auparavant n'existe pas). Dossier de dépôt : `assets/images/loups/`. Tant qu'un fichier manque, la télé et le téléphone affichent l'image de remplacement de `FallbackImage` (cadre neutre et libellé) : le jeu reste jouable sans aucune image.
 
 Même `PREAMBLE` et même `NEGATIVE` que la section 2. Le village est un hameau de montagne dans la brume, sans lien avec le chalet de l'aventure.
 
@@ -511,4 +590,438 @@ Affichés sur le téléphone (carte secrète du rôle) et sur la télé (mort an
 | `fin-amoureux.jpg` | fin, amoureux vainqueurs | Two sets of footprints leaving the empty hamlet side by side on a snowy road at dawn. |
 | `fin-personne.jpg` | fin, aucun survivant | Thick white fog over abandoned houses, a single extinguished lantern, utter silence. |
 
-**Décompte :** 15 fichiers (6 portraits, 9 décors). Formats : portraits JPEG 512 × 512, décors JPEG 1920 × 1080 (400 Ko au plus).
+**Décompte :** 16 fichiers (1 carte du menu, 6 portraits, 9 décors). Formats : carte du menu JPEG 960 × 540, portraits JPEG 512 × 512, décors JPEG 1920 × 1080 (400 Ko au plus).
+
+### 8.3 Carte du menu (1 fichier, 16:9, `assets/images/loups/`)
+
+Note : aucun client ne lit encore cette image (la carte du menu `GameCard` est en texte seul). Le nom est proposé ; les décors de la section 8.2 servent aussi de fonds d'écran.
+
+#### `menu.jpg`
+- Dossier : `assets/images/loups/` · JPEG, 960 × 540, 250 Ko au plus
+```
+Dark anime style, nocturnal thriller atmosphere, painted backgrounds with clean linework. Palette: deep night blacks (#07090C, #0E1217), cold fog greys and blue-greys (#AEB8C2, #6F7C88), frost blue accents (#7FB6D9), rare warm amber light (#F2A33A) from fire or lamps, blood red (#B3121B) only where the subject asks for it. Heavy fog, film grain, soft vignette, cinematic lighting, quiet and unsettling, never gory. A mountain hamlet of stone houses under a crescent moon, a few windows lit in amber, pine forest rising into fog, a single amber wolf's eye glinting at the forest edge. Wide 16:9 composition, the left side kept calm and dark for a title. No people. No text, no letters, no captions, no logos, no watermark, no interface. No gore, no visible wounds, no explicit violence, no blood spatter close-up. No modern electronics.
+```
+
+---
+
+## 9. GameNight : logo, icônes et bannières
+
+Images de la plateforme elle-même, communes à tous les jeux. Les noms Android et PWA sont ceux que lit le code (annexe A.1). Seuls le logo, la bannière 1280 × 720 et les icônes PWA PNG sont des propositions, signalées dans leur fiche.
+
+### 9.0 Ligne de style commune
+
+**Motif unique :** une lune de braise (`#F2A33A`) voilée par une bande de brume (`#E8ECEF`) sur un fond presque noir (`#07090C`). Une fine touche rouge sang (`#D62A33`) est admise, rien de plus. C'est déjà le motif de l'icône et de la bannière provisoires que dessine `packages/client-tv/scripts/generate-assets.js` (couleurs `NIGHT`, `EMBER`, `FOG` et `BLOOD`, lignes 38 à 41). Les images définitives le reprennent, pour que l'icône, la bannière et l'écran de démarrage forment une seule famille.
+
+**Règles :** formes géométriques simples, lisibles à 48 px ; pas de personnage, pas de tueur, pas de sang. Le logo et les icônes ne contiennent **aucun texte**. Le mot « GameNight » reste du texte dans l'interface (`h1.logo`), pour rester net et modifiable.
+
+**Préambule de style (`STYLE_GN`), à reprendre mot pour mot en tête de chaque prompt :**
+
+> Minimal flat emblem style for a game night brand, clean geometric shapes, soft inner glow, very subtle film grain. Palette: near-black night (#07090C, #0E1217), ember amber (#F2A33A), cold fog white (#E8ECEF), a thin blood red accent (#D62A33) used sparingly. Calm, nocturnal, slightly eerie, never gory.
+
+**Consignes négatives (`NEGATIVE_GN`), à reprendre mot pour mot en fin de chaque prompt :**
+
+> No text, no letters, no wordmark, no watermark, no interface, no people, no photographic detail. No gore, no blood.
+
+**Règle de composition :** `STYLE_GN` + sujet + `NEGATIVE_GN`. Les prompts ci-dessous sont déjà complets.
+
+**Générer, puis exporter :** Anifusion produit une image carrée (ou 16:9) en grande taille. Les tailles exactes s'obtiennent ensuite par **réduction** dans un logiciel d'image, sans recadrage, sauf mention contraire. Si Anifusion ne rend pas la transparence, générer sur fond uni `#07090C`, puis retirer ce fond.
+
+### 9.1 Logo
+
+#### `logo.png`
+- Dossier : `assets/images/gamenight/` · PNG, fond transparent · 1024 × 1024
+- Statut : proposé. Aucun client ne lit ce fichier (le titre est du texte). Il sert de source aux autres images et aux supports hors appli.
+```
+Minimal flat emblem style for a game night brand, clean geometric shapes, soft inner glow, very subtle film grain. Palette: near-black night (#07090C, #0E1217), ember amber (#F2A33A), cold fog white (#E8ECEF), a thin blood red accent (#D62A33) used sparingly. Calm, nocturnal, slightly eerie, never gory. A brand emblem: a glowing ember moon partly hidden behind a single horizontal band of cold fog, a thin red line under the fog band, perfectly centred, symbol only, isolated on a plain flat background, no cast shadow, generous empty margin around it. No text, no letters, no wordmark, no watermark, no interface, no people, no photographic detail. No gore, no blood.
+```
+
+### 9.2 Icône de lancement et sources de l'icône adaptative
+
+Dossier de dépôt : `packages/client-tv/branding/` (voir son `README.md`). `npm run android:assets -w @malbrume/client-tv` lit `icon.png` et `icon-foreground.png` (annexe A.1). Il ne lit pas `icon-background.png`, qui sert de source au fond de la section 9.3.
+
+#### `icon.png`
+- Dossier : `packages/client-tv/branding/` · PNG, opaque · **512 × 512**
+- Rôle : icône de lancement (Fire TV, liste des applis, Android 7 et moins). Le script refuse une image non carrée ou de moins de 192 px.
+- Composition : lune centrée, environ 60 % de la largeur ; fond plein `#07090C` jusqu'aux bords.
+```
+Minimal flat emblem style for a game night brand, clean geometric shapes, soft inner glow, very subtle film grain. Palette: near-black night (#07090C, #0E1217), ember amber (#F2A33A), cold fog white (#E8ECEF), a thin blood red accent (#D62A33) used sparingly. Calm, nocturnal, slightly eerie, never gory. Square app icon: a glowing ember moon about 60% of the width, partly hidden behind a horizontal band of cold fog, centred on a flat near-black background that fills the whole square edge to edge, bold readable silhouette even at very small size. No text, no letters, no wordmark, no watermark, no interface, no people, no photographic detail. No gore, no blood.
+```
+
+#### `icon-foreground.png`
+- Dossier : `packages/client-tv/branding/` · PNG, fond transparent · **512 × 512**
+- Rôle : premier plan de l'icône adaptative (Android 8 et plus). La lune et la brume tiennent dans le disque central de 61 % du côté (312 px sur 512), seule zone toujours visible. Le halo peut aller jusqu'à 66 % (338 px), la limite de `packages/client-tv/branding/README.md`. Au-delà, le lanceur rogne.
+```
+Minimal flat emblem style for a game night brand, clean geometric shapes, soft inner glow, very subtle film grain. Palette: near-black night (#07090C, #0E1217), ember amber (#F2A33A), cold fog white (#E8ECEF), a thin blood red accent (#D62A33) used sparingly. Calm, nocturnal, slightly eerie, never gory. The same emblem drawn alone as an icon foreground layer: a glowing ember moon partly hidden behind a band of cold fog, centred and fully inside a central circle whose diameter is 61% of the image width, only the soft glow reaching 66%, isolated on a plain flat near-black background to be removed afterwards, nothing touching the edges, no cast shadow. No text, no letters, no wordmark, no watermark, no interface, no people, no photographic detail. No gore, no blood.
+```
+
+#### `icon-background.png`
+- Dossier : `packages/client-tv/branding/` · PNG, opaque · **512 × 512**
+- Rôle : source du fond de l'icône adaptative (section 9.3). Le fond est aujourd'hui une couleur unie `#07090C` (annexe A.1). Cette image donne le même rendu, avec un grain léger. Elle reste sans effet tant qu'un développeur n'a pas fait pointer `mipmap-anydpi-v26/ic_launcher*.xml` vers `@mipmap/ic_launcher_background`.
+```
+Minimal flat emblem style for a game night brand, clean geometric shapes, soft inner glow, very subtle film grain. Palette: near-black night (#07090C, #0E1217), ember amber (#F2A33A), cold fog white (#E8ECEF), a thin blood red accent (#D62A33) used sparingly. Calm, nocturnal, slightly eerie, never gory. A plain square background texture for an app icon: flat near-black night colour #07090C with a barely visible darker vignette toward the corners and a very faint cold mist low in the frame, no subject, no shape, uniform enough to sit behind any emblem. No text, no letters, no wordmark, no watermark, no interface, no people, no photographic detail. No gore, no blood.
+```
+
+### 9.3 Mipmaps de l'icône adaptative (par densité)
+
+Dossier : `packages/client-tv/android/app/src/main/res/mipmap-<densité>/`. Format : PNG. Premier plan et fond à 108 dp ; icône classique et ronde à 48 dp. Ces fichiers ne se génèrent pas dans Anifusion : ce sont des **réductions** des images 9.2. Le prompt de chaque fichier est donc celui de sa source.
+
+| Densité | Dossier | `ic_launcher_foreground.png` (premier plan) | `ic_launcher_background.png` (fond) | `ic_launcher.png` | `ic_launcher_round.png` |
+|---|---|---|---|---|---|
+| mdpi (×1) | `mipmap-mdpi/` | 108 × 108, transparent | 108 × 108, opaque | 48 × 48, opaque | 48 × 48, disque, coins transparents |
+| hdpi (×1,5) | `mipmap-hdpi/` | 162 × 162, transparent | 162 × 162, opaque | 72 × 72, opaque | 72 × 72, disque, coins transparents |
+| xhdpi (×2) | `mipmap-xhdpi/` | 216 × 216, transparent | 216 × 216, opaque | 96 × 96, opaque | 96 × 96, disque, coins transparents |
+| xxhdpi (×3) | `mipmap-xxhdpi/` | 324 × 324, transparent | 324 × 324, opaque | 144 × 144, opaque | 144 × 144, disque, coins transparents |
+| xxxhdpi (×4) | `mipmap-xxxhdpi/` | 432 × 432, transparent | 432 × 432, opaque | 192 × 192, opaque | 192 × 192, disque, coins transparents |
+| **Source et prompt** | | `icon-foreground.png` | `icon-background.png` | `icon.png` | `icon.png`, détouré en disque |
+
+À savoir avant de déposer :
+- **Le script écrase les mipmaps.** `npm run android:assets` réécrit `ic_launcher.png`, `ic_launcher_round.png` et `ic_launcher_foreground.png` dans chaque densité. Avec un fichier de `branding/`, il copie ce fichier **sans le réduire** : les cinq densités reçoivent donc l'image de 512 px. Android la met à l'échelle, et l'icône s'affiche correctement. Sans fichier de `branding/`, il dessine l'icône provisoire aux tailles du tableau. Pour obtenir les tailles exactes du tableau à partir des images définitives, déposer les 20 fichiers directement dans `res/` et ne plus relancer le script.
+- **Fond :** `ic_launcher_background.png` n'est lu par aucun fichier aujourd'hui. Le fond affiché est la couleur `@color/ic_launcher_background` (`#07090C`), écrite par le script dans `res/values/ic_launcher_background.xml`.
+- **Zone sûre du premier plan :** dans les 108 dp, seul le disque central de 66 dp (soit 61 %) reste toujours visible. Il fait 66 px en mdpi, 99 en hdpi, 132 en xhdpi, 198 en xxhdpi et 264 en xxxhdpi. La lune et la brume restent dans ce disque ; seul le halo peut en sortir.
+- Les fichiers `res/drawable/ic_launcher_background.xml` et `res/drawable-v24/ic_launcher_foreground.xml` viennent du gabarit Capacitor : aucun fichier ne les cite, il n'y a rien à produire pour eux.
+
+### 9.4 Bannières Android TV
+
+#### `banner.png` (bannière leanback)
+- Dossier de dépôt : `packages/client-tv/branding/`. Le script la copie dans `packages/client-tv/android/app/src/main/res/drawable-xhdpi/banner.png`.
+- PNG, opaque · **exactement 320 × 180** (xhdpi) : le script refuse toute autre taille, et `packages/client-tv/test/android.test.js` vérifie ces dimensions.
+- Composition : la lune et la brume sur le tiers droit ; les deux tiers gauches restent calmes et sombres, car Android TV y superpose parfois le nom de l'appli. Réduire depuis la version 1280 × 720 ci-dessous.
+```
+Minimal flat emblem style for a game night brand, clean geometric shapes, soft inner glow, very subtle film grain. Palette: near-black night (#07090C, #0E1217), ember amber (#F2A33A), cold fog white (#E8ECEF), a thin blood red accent (#D62A33) used sparingly. Calm, nocturnal, slightly eerie, never gory. Wide 16:9 TV home screen banner: flat layered silhouettes of a pine forest at night, a glowing ember moon low in the right third partly veiled by a horizontal band of cold fog, a thin red line on the horizon, the left two thirds kept calm, dark and empty, bold shapes readable at very small size. No text, no letters, no wordmark, no watermark, no interface, no people, no photographic detail. No gore, no blood.
+```
+
+#### `banner-1280x720.png` (optionnelle, non produite par le script actuel)
+- Dossier : `packages/client-tv/branding/` · PNG, opaque · **1280 × 720**
+- Statut : **optionnelle, non produite par le script actuel.** Ni `generate-assets.js` ni le projet Android ne la lisent. C'est la version haute définition de `banner.png` : on la génère d'abord, puis on la réduit à 320 × 180. Elle peut aussi servir de visuel de présentation (fiche d'un magasin d'applications, page de téléchargement).
+- Prompt : le même que `banner.png`, mot pour mot.
+```
+Minimal flat emblem style for a game night brand, clean geometric shapes, soft inner glow, very subtle film grain. Palette: near-black night (#07090C, #0E1217), ember amber (#F2A33A), cold fog white (#E8ECEF), a thin blood red accent (#D62A33) used sparingly. Calm, nocturnal, slightly eerie, never gory. Wide 16:9 TV home screen banner: flat layered silhouettes of a pine forest at night, a glowing ember moon low in the right third partly veiled by a horizontal band of cold fog, a thin red line on the horizon, the left two thirds kept calm, dark and empty, bold shapes readable at very small size. No text, no letters, no wordmark, no watermark, no interface, no people, no photographic detail. No gore, no blood.
+```
+
+### 9.5 Icônes PWA (192 et 512)
+
+Dossier de dépôt : `assets/icons/`. Le build les copie dans `dist/` des deux clients (`publicDir: '../../assets'`).
+
+Le manifest `assets/manifest.webmanifest` cite aujourd'hui deux icônes, à garder :
+
+| Entrée du manifest (`src`) | Fichier | `purpose` | Ligne |
+|---|---|---|---|
+| `icons/gamenight.svg` | `assets/icons/gamenight.svg` | `any` | `assets/manifest.webmanifest:13` |
+| `icons/gamenight-maskable.svg` | `assets/icons/gamenight-maskable.svg` | `maskable` | `assets/manifest.webmanifest:14` |
+
+Les deux PNG ci-dessous sont **proposés** : le manifest ne les cite pas encore. Un développeur devra ajouter ces deux entrées au tableau `icons` (`src` relatif au dossier `assets/`, comme les SVG) :
+
+```json
+{ "src": "icons/gamenight-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+{ "src": "icons/gamenight-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+```
+
+#### `gamenight-192.png`
+- Dossier : `assets/icons/` · PNG, opaque · **192 × 192** · nom dans le manifest : `icons/gamenight-192.png`
+- Réduction de `icon.png` (même dessin, fond `#07090C` jusqu'aux bords). Prompt : celui de `icon.png`.
+```
+Minimal flat emblem style for a game night brand, clean geometric shapes, soft inner glow, very subtle film grain. Palette: near-black night (#07090C, #0E1217), ember amber (#F2A33A), cold fog white (#E8ECEF), a thin blood red accent (#D62A33) used sparingly. Calm, nocturnal, slightly eerie, never gory. Square app icon: a glowing ember moon about 60% of the width, partly hidden behind a horizontal band of cold fog, centred on a flat near-black background that fills the whole square edge to edge, bold readable silhouette even at very small size. No text, no letters, no wordmark, no watermark, no interface, no people, no photographic detail. No gore, no blood.
+```
+
+#### `gamenight-512.png`
+- Dossier : `assets/icons/` · PNG, opaque · **512 × 512** · nom dans le manifest : `icons/gamenight-512.png`
+- Copie de `icon.png` à l'identique. Prompt : celui de `icon.png`.
+```
+Minimal flat emblem style for a game night brand, clean geometric shapes, soft inner glow, very subtle film grain. Palette: near-black night (#07090C, #0E1217), ember amber (#F2A33A), cold fog white (#E8ECEF), a thin blood red accent (#D62A33) used sparingly. Calm, nocturnal, slightly eerie, never gory. Square app icon: a glowing ember moon about 60% of the width, partly hidden behind a horizontal band of cold fog, centred on a flat near-black background that fills the whole square edge to edge, bold readable silhouette even at very small size. No text, no letters, no wordmark, no watermark, no interface, no people, no photographic detail. No gore, no blood.
+```
+
+### 9.6 Écrans de démarrage (rien à générer)
+
+`splash.png` (dossiers `res/drawable/` et `res/drawable-<land|port>-<densité>/`, cité par `res/values/styles.xml:20`) est redessiné par `generate-assets.js` : mot « GAMENIGHT » couleur braise sur fond `#07090C`, aux dimensions du fichier existant. Aucune image Anifusion n'est prévue : un texte généré serait illisible.
+
+### 9.7 Décompte GameNight
+
+| Image à générer ou à préparer | Dossier | Taille | Statut |
+|---|---|---|---|
+| `logo.png` | `assets/images/gamenight/` | 1024 × 1024 | proposé, non lu |
+| `icon.png` | `packages/client-tv/branding/` | 512 × 512 | lu par le script |
+| `icon-foreground.png` | `packages/client-tv/branding/` | 512 × 512 | lu par le script |
+| `icon-background.png` | `packages/client-tv/branding/` | 512 × 512 | source du fond 9.3, non lu |
+| `banner.png` | `packages/client-tv/branding/` | 320 × 180 | lu par le script, vérifié par un test |
+| `banner-1280x720.png` | `packages/client-tv/branding/` | 1280 × 720 | optionnelle, non produite par le script actuel |
+| `gamenight-192.png` | `assets/icons/` | 192 × 192 | proposé, à ajouter au manifest |
+| `gamenight-512.png` | `assets/icons/` | 512 × 512 | proposé, à ajouter au manifest |
+
+**8 images**, dont 4 seulement demandent une génération distincte dans Anifusion : `logo.png`, `icon.png` (avec `icon-foreground.png`, même emblème détouré), `icon-background.png` et `banner-1280x720.png`. Les autres sont des réductions. À ces 8 images s'ajoutent les **20 mipmaps** de la section 9.3 (4 fichiers × 5 densités), tous réduits depuis les images 9.2.
+
+---
+
+## 10. « L'Imposteur »
+
+Identifiant du jeu : `imposteur`. Dossier de dépôt : `assets/images/imposteur/`. Aucune image n'est prévue par le contenu (`mots.json`) ; le jeu reste jouable sans image.
+
+Ligne de style commune : illustration graphique de jeu de société, formes simples et audacieuses, grain de papier visible, palette limitée : sarcelle profond `#0F3B3F`, crème `#F3E9D2`, corail `#E8795B`, moutarde `#E0B33C`. Ton joueur mais tendu, aucun gore.
+
+Consigne de style à reprendre dans chaque prompt : « Flat graphic board-game illustration, bold simple shapes, visible paper grain, limited palette of deep teal #0F3B3F, cream #F3E9D2, coral #E8795B and mustard #E0B33C, playful yet tense, no gore. »
+
+### 10.1 Carte du menu
+
+#### `menu.jpg`
+- Dossier : `assets/images/imposteur/` · JPEG, 960 × 540, 250 Ko au plus
+```
+Flat graphic board-game illustration, bold simple shapes, visible paper grain, limited palette of deep teal #0F3B3F, cream #F3E9D2, coral #E8795B and mustard #E0B33C, playful yet tense, no gore. A stack of face-down cream playing cards on a teal table, one card slightly lifted to show a blank cream back, a mustard desk lamp, a coral shadow shaped like a question mark on the wall. Wide 16:9 composition, the top left kept calm for a title. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+### 10.2 Fonds d'écran
+
+#### `fonds/accueil.jpg`
+- Dossier : `assets/images/imposteur/fonds/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Flat graphic board-game illustration, bold simple shapes, visible paper grain, limited palette of deep teal #0F3B3F, cream #F3E9D2, coral #E8795B and mustard #E0B33C, playful yet tense, no gore. A round table in a warm teal-walled room, a ring of empty chairs around it, a small candle and a deck of cards at the centre. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `fonds/revelation.jpg`
+- Dossier : `assets/images/imposteur/fonds/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Flat graphic board-game illustration, bold simple shapes, visible paper grain, limited palette of deep teal #0F3B3F, cream #F3E9D2, coral #E8795B and mustard #E0B33C, playful yet tense, no gore. A single blank cream card lying face-up in the middle of a dark teal table under a soft mustard spotlight, the rest of the room in shadow, a faint coral glow at the edges. Wide 16:9 composition. The card is blank, with no writing on it. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `fonds/vote.jpg`
+- Dossier : `assets/images/imposteur/fonds/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Flat graphic board-game illustration, bold simple shapes, visible paper grain, limited palette of deep teal #0F3B3F, cream #F3E9D2, coral #E8795B and mustard #E0B33C, playful yet tense, no gore. A wooden round table seen from above, five cream tokens set in a ring, one coral token standing apart from the others, a mustard light over the centre. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+**Décompte « L'Imposteur » :** 4 fichiers (`menu.jpg`, `fonds/accueil.jpg`, `fonds/revelation.jpg`, `fonds/vote.jpg`).
+
+---
+
+## 11. « Tournée générale »
+
+Identifiant du jeu : `tournee`. Dossier de dépôt : `assets/images/tournee/`. Le contenu (`cartes.json`) ne prévoit aucune image ; le jeu reste jouable sans image. Le jeu est réservé aux plus de 18 ans : les images ne montrent ni personne, ni nudité, ni marque d'alcool, ni boisson mise en avant.
+
+Ligne de style commune : illustration pop de fête, trame de points et grain de risographie, rose néon `#FF4FA3`, jaune électrique `#FFE14D`, turquoise `#27C4B5` sur un fond violet très sombre `#1A0F2E`. Énergique et malicieux.
+
+Consigne de style à reprendre dans chaque prompt : « Bold pop-art party illustration, halftone dots and riso grain, neon pink #FF4FA3, electric yellow #FFE14D, teal #27C4B5 on deep violet-black #1A0F2E, energetic and cheeky, no nudity, no visible alcohol brands. »
+
+### 11.1 Carte du menu
+
+#### `menu.jpg`
+- Dossier : `assets/images/tournee/` · JPEG, 960 × 540, 250 Ko au plus
+```
+Bold pop-art party illustration, halftone dots and riso grain, neon pink #FF4FA3, electric yellow #FFE14D, teal #27C4B5 on deep violet-black #1A0F2E, energetic and cheeky, no nudity, no visible alcohol brands. A neon-lit table at night with playing cards fanned out, two dice, confetti and a streak of light. Wide 16:9 composition, the left side calm for a title. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+### 11.2 Fonds d'écran
+
+#### `fonds/accueil.jpg`
+- Dossier : `assets/images/tournee/fonds/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Bold pop-art party illustration, halftone dots and riso grain, neon pink #FF4FA3, electric yellow #FFE14D, teal #27C4B5 on deep violet-black #1A0F2E, energetic and cheeky, no nudity, no visible alcohol brands. A party room at night, a disco-ball reflection on violet walls, confetti scattered over the floor, neon stripes. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `fonds/defi.jpg`
+- Dossier : `assets/images/tournee/fonds/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Bold pop-art party illustration, halftone dots and riso grain, neon pink #FF4FA3, electric yellow #FFE14D, teal #27C4B5 on deep violet-black #1A0F2E, energetic and cheeky, no nudity, no visible alcohol brands. A spotlight on an empty wooden table, one large card standing at the centre, streaks of confetti and light around it. Wide 16:9 composition. The card is blank. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `fonds/vote.jpg`
+- Dossier : `assets/images/tournee/fonds/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Bold pop-art party illustration, halftone dots and riso grain, neon pink #FF4FA3, electric yellow #FFE14D, teal #27C4B5 on deep violet-black #1A0F2E, energetic and cheeky, no nudity, no visible alcohol brands. A circle of empty stools around a neon table, a large yellow arrow shape pointing down at the centre of the table. Wide 16:9 composition. No people, no hands. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+**Décompte « Tournée générale » :** 4 fichiers (`menu.jpg`, `fonds/accueil.jpg`, `fonds/defi.jpg`, `fonds/vote.jpg`).
+
+---
+
+## 12. « Meurtre au manoir »
+
+Identifiant du jeu : `manoir`. Dossier de dépôt : `assets/images/manoir/`. Les identifiants des fichiers sont ceux de `packages/games/manoir/content/manoir.json` : suspects (`suspects[].id`), armes (`armes[].id`), pièces (`pieces[].id`). Aucun client ne les lit encore : les noms sont fixés ici pour que le front les utilise tels quels. Les passages secrets du plan ne sont pas dessinés : ils se découvrent en jeu.
+
+Ligne de style commune : illustration à l'encre et à l'aquarelle, hachures fines, palette sourde : vert poussiéreux `#2E3B32`, sépia `#8A7450`, parchemin `#D9CBA3`, ambre de bougie `#E0A458`, ombre profonde `#120F0C`. Ambiance de manoir victorien, calme et légèrement inquiétante, aucun gore, aucun sang.
+
+Consigne de style à reprendre dans chaque prompt : « Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. »
+
+### 12.1 Carte du menu
+
+#### `menu.jpg`
+- Dossier : `assets/images/manoir/` · JPEG, 960 × 540, 250 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A large old manor house on a hill under a stormy sky, one lit window, a few crows crossing the moon. Wide 16:9 composition, the top left calm for a title. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+### 12.2 Fonds d'écran
+
+#### `fonds/accueil.jpg`
+- Dossier : `assets/images/manoir/fonds/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. The entrance hall of a Victorian manor at night, a grand staircase, a storm rattling a tall window, a candelabra on a side table. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `fonds/enquete.jpg`
+- Dossier : `assets/images/manoir/fonds/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A long manor corridor with closed doors on both sides, a row of framed ancestors' portraits whose faces are lost in shadow, dust in a shaft of light. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `fonds/verdict.jpg`
+- Dossier : `assets/images/manoir/fonds/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A dining room with a long table laid for dinner, six empty chairs, a single candelabra at the centre, dark panelled walls. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+### 12.3 Suspects (6)
+
+Portraits 1:1, visage centré, affichés en cercle. Dossier : `assets/images/manoir/suspects/`. Le fond de chaque portrait reprend la couleur du suspect (`couleur.hex` dans le JSON).
+
+#### `suspects/helene.jpg`
+- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. Head-and-shoulders portrait, square framing, face centred and clearly visible. A discreet woman in her forties, dark hair in a low bun, small round spectacles, a muddy-green botanist's apron over a cream blouse, a sprig of fern pinned to the collar. Background accent deep fir green #2E7D4F. No other people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `suspects/leon.jpg`
+- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. Head-and-shoulders portrait, square framing, face centred and clearly visible. A charming man in his thirties, slicked-back hair, a navy velvet dinner jacket with a loosened bow tie, a sly half-smile, a playing card tucked in the breast pocket. Background accent midnight blue #2B4C8C. No other people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `suspects/bastien.jpg`
+- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. Head-and-shoulders portrait, square framing, face centred and clearly visible. A stern man in his fifties, short grey hair, a neat moustache, a brown wool waistcoat, a ring of old iron keys on a chain at his hip. Background accent tobacco brown #7A4E2D. No other people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `suspects/margaux.jpg`
+- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. Head-and-shoulders portrait, square framing, face centred and clearly visible. A woman in her thirties, hair pinned under a starched white nurse's cap, calm and tired eyes, an off-white uniform collar, a small enamel medicine case in her hand. Background accent off-white #E8E2D0. No other people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `suspects/florentin.jpg`
+- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. Head-and-shoulders portrait, square framing, face centred and clearly visible. An elderly priest in his sixties, white hair, a black cassock with a violet stole, kind but evasive eyes, a rosary wrapped around his hands. Background accent bishop violet #6B3FA0. No other people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `suspects/capucine.jpg`
+- Dossier : `assets/images/manoir/suspects/` · JPEG, 512 × 512
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. Head-and-shoulders portrait, square framing, face centred and clearly visible. A sharp-eyed woman in her fifties, auburn hair in a severe chignon, a tailored carmine-red jacket, round silver spectacles, a leather document folder under one arm. Background accent carmine #B3262E. No other people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+### 12.4 Armes (6)
+
+Objets isolés, 1:1. Dossier : `assets/images/manoir/armes/`. Format PNG, 512 × 512, fond transparent (sinon fond uni `#07090C` à retirer). Les flacons et contenants n'ont aucune étiquette lisible.
+
+#### `armes/tisonnier.png`
+- Dossier : `assets/images/manoir/armes/` · PNG, fond transparent, 512 × 512
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a black wrought-iron fireplace poker with a curled handle, its tip dull and grey. Isolated on a plain flat near-black background, no cast shadow. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `armes/digitaline.png`
+- Dossier : `assets/images/manoir/armes/` · PNG, fond transparent, 512 × 512
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a small amber-brown glass medicine bottle with a cork stopper, a plain blank label, a little dark green liquid inside. Isolated on a plain flat near-black background, no cast shadow. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `armes/piolet.png`
+- Dossier : `assets/images/manoir/armes/` · PNG, fond transparent, 512 × 512
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: an old mountaineering ice axe with a worn wooden shaft, a steel head and a frayed leather wrist strap. Isolated on a plain flat near-black background, no cast shadow. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `armes/secateur.png`
+- Dossier : `assets/images/manoir/armes/` · PNG, fond transparent, 512 × 512
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a pair of old garden secateurs with short steel blades and worn wooden handles, slightly open. Isolated on a plain flat near-black background, no cast shadow. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `armes/carafe.png`
+- Dossier : `assets/images/manoir/armes/` · PNG, fond transparent, 512 × 512
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a heavy hand-cut crystal decanter with a stopper, faceted sides catching candle light, empty. Isolated on a plain flat near-black background, no cast shadow. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `armes/presse-papier.png`
+- Dossier : `assets/images/manoir/armes/` · PNG, fond transparent, 512 × 512
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A single object, centred, square framing: a heavy bronze paperweight shaped as an owl, dark green patina, solid and heavy. Isolated on a plain flat near-black background, no cast shadow. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+### 12.5 Pièces (9)
+
+Décors 16:9, sans personne. Dossier : `assets/images/manoir/pieces/`. Format JPEG, 1920 × 1080, 400 Ko au plus.
+
+#### `pieces/cuisine.jpg`
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A large old manor kitchen, a cast-iron range still warm, copper pans on hooks, a scrubbed wooden table, a pot of broth on the stove. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `pieces/bibliotheque.jpg`
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A manor library with floor-to-ceiling bookshelves, a rolling wooden ladder on a brass rail, leather armchairs, a reading lamp. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `pieces/observatoire.jpg`
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A glass-domed observatory room at night, a brass telescope aimed through the glass at a lake, stars and fog outside. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `pieces/serre.jpg`
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A Victorian glasshouse with giant ferns, panes fogged by humidity, overturned clay pots on the stone floor, pale moonlight. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `pieces/grand-hall.jpg`
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A grand monumental hall with a sweeping staircase, a marble floor, a row of ancestor portraits with faces in shadow, an unlit chandelier overhead. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `pieces/salon-musique.jpg`
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A music room with a grand piano, its lid closed and a brass key in the lock, dust on the wood, heavy velvet curtains. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `pieces/cave.jpg`
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A vaulted wine cellar with dusty bottles on stone shelves, old wooden barrels, a draught through a small grate, one lantern on the floor. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `pieces/chapelle.jpg`
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A small stone manor chapel, unlit candles in iron stands, a wooden pew pushed out of line, grey light through a stained-glass window. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+#### `pieces/trophees.jpg`
+- Dossier : `assets/images/manoir/pieces/` · JPEG, 1920 × 1080, 400 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A trophy hall with antlered stag heads on the walls, glass display cabinets holding old ornamental weapons, dim light. Wide 16:9 composition. No people. No text, no letters, no captions, no logos, no watermark, no interface.
+```
+
+### 12.6 Plan
+
+Plan vu de dessus, 1:1. Il reprend la grille de 21 × 21 du JSON : neuf pièces en 3 × 3 (haut : cuisine, bibliothèque, observatoire ; milieu : serre, grand hall, salon de musique ; bas : cave, chapelle, salle des trophées), séparées par des couloirs. Pas de lettres ni de numéros : l'interface posera ses propres repères.
+
+#### `plan.jpg`
+- Dossier : `assets/images/manoir/` · JPEG, 1:1, 1024 × 1024, 300 Ko au plus
+```
+Gothic manor mystery, ink-and-watercolour illustration with fine hatching, muted palette of dusty green #2E3B32, sepia #8A7450, parchment #D9CBA3, candle amber #E0A458 and deep shadow #120F0C, quiet and slightly uneasy, no gore, no blood. A top-down architectural floor plan of a Victorian manor on aged parchment, nine rooms in a 3 by 3 layout: top row kitchen, library, observatory; middle row greenhouse, grand hall, music room; bottom row wine cellar, chapel, trophy hall. Thin corridors run between them, with a few doorways drawn in each room wall. Square 1:1 composition, ink lines only. No text, no letters, no numbers, no captions, no logos, no watermark, no interface.
+```
+
+**Décompte « Meurtre au manoir » :** 26 fichiers : 1 carte du menu, 3 fonds, 6 suspects, 6 armes, 9 pièces, 1 plan.
+
+---
+
+## 13. Vérification (sections 9 à 12)
+
+- **Dépôt.** Chaque nom de fichier de ces sections doit être identique au nom ci-dessus, casse et tirets compris.
+- **Aventure et Loups.** Les noms des sections 1 à 8 sont ceux du code : `packages/ui-commun/src/loups.js` pour Loups, les clés du JSON pour l'aventure.
+- **Branding Android.** Après dépôt de `icon.png`, `icon-foreground.png` et `banner.png` dans `packages/client-tv/branding/`, lancer `npm run android:assets -w @malbrume/client-tv` puis `npm test`, puis commiter `branding/` et `res/`.
+- **Absence de fichier.** Les clients affichent le repli de `FallbackImage` : le jeu reste jouable sans image.
