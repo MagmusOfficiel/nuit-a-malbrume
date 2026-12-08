@@ -755,6 +755,8 @@ Minimal flat emblem style for a game night brand, clean geometric shapes, soft i
 
 Identifiant du jeu : `imposteur`. Dossier de dépôt : `assets/images/imposteur/`. Aucune image n'est prévue par le contenu (`mots.json`) ; le jeu reste jouable sans image.
 
+Statut : **noms proposés.** Le code (`packages/games/imposteur/`, annexe A.5) ne cite aucun fichier image, et aucun module client de « L'Imposteur » n'existe encore. Les fonds ne se distinguent donc pas entre télé et téléphone : un seul jeu de fichiers sert aux deux écrans. Le téléphone n'a pas d'image propre à ce jeu. Les 4 fichiers se comptent ainsi : 1 carte du menu, 3 fonds d'écran.
+
 Ligne de style commune : illustration graphique de jeu de société, formes simples et audacieuses, grain de papier visible, palette limitée : sarcelle profond `#0F3B3F`, crème `#F3E9D2`, corail `#E8795B`, moutarde `#E0B33C`. Ton joueur mais tendu, aucun gore.
 
 Consigne de style à reprendre dans chaque prompt : « Flat graphic board-game illustration, bold simple shapes, visible paper grain, limited palette of deep teal #0F3B3F, cream #F3E9D2, coral #E8795B and mustard #E0B33C, playful yet tense, no gore. »
@@ -794,6 +796,8 @@ Flat graphic board-game illustration, bold simple shapes, visible paper grain, l
 ## 11. « Tournée générale »
 
 Identifiant du jeu : `tournee`. Dossier de dépôt : `assets/images/tournee/`. Le contenu (`cartes.json`) ne prévoit aucune image ; le jeu reste jouable sans image. Le jeu est réservé aux plus de 18 ans : les images ne montrent ni personne, ni nudité, ni marque d'alcool, ni boisson mise en avant.
+
+Statut : **noms proposés.** Le code (`packages/games/tournee/`, annexe A.5) ne cite aucun fichier image, et aucun module client de « Tournée générale » n'existe encore. Les fonds ne se distinguent donc pas entre télé et téléphone : un seul jeu de fichiers sert aux deux écrans. Les 4 fichiers se comptent ainsi : 1 carte du menu, 3 fonds d'écran.
 
 Ligne de style commune : illustration pop de fête, trame de points et grain de risographie, rose néon `#FF4FA3`, jaune électrique `#FFE14D`, turquoise `#27C4B5` sur un fond violet très sombre `#1A0F2E`. Énergique et malicieux.
 
