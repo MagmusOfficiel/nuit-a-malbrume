@@ -32,7 +32,10 @@ Construction et installation de l'APK : [`docs/android-tv.md`](../../docs/androi
 | `src/game/controller.js` | Création et reprise de la salle ; indépendant de React. |
 | `src/game/reducer.js` | État affiché, construit à partir des événements du serveur. |
 | `src/game/GameScreen.jsx` | Choix de l'écran selon la phase, pause, découvertes publiques. |
-| `src/game/screens/PreGame.jsx` | Salle (code et QR), choix de l'aventure, personnages. |
+| `src/game/screens/Menu.jsx`, `menu.css` | Menu GameNight (QR et code, cartes des jeux avec le nombre de joueurs, jeu regardé par l'hôte, scores cumulés, indicateur « ◀ ▶ Flèches ») et emplacement des écrans de module (phase `game`). |
+| `src/modules/index.js` | Registre `{ [gameId]: Composant }` des écrans télé des modules ; un module absent affiche l'écran générique. |
+| `../ui-commun/src/` | Composants partagés avec le téléphone : `SecretCard`, `FallbackImage`, `ModuleSlot`, logique du menu (`menu.js`), `commun.css`. Importés par chemin relatif, sans paquet npm. |
+| `src/game/screens/PreGame.jsx` | Ancien salon (si le serveur n'envoie pas de liste de jeux), choix de l'aventure, personnages. |
 | `src/game/screens/Decision.jsx` | Vote et révélation. |
 | `src/game/screens/Story.jsx` | Narration, énigme, mort, fin. |
 | `src/game/ui.jsx`, `game.css` | Composants et styles communs aux écrans de jeu. |

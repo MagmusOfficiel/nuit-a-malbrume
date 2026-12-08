@@ -15,13 +15,18 @@ import Inventory from './screens/Inventory.jsx';
 import Tabs from './components/Tabs.jsx';
 import ActionResults, { pendingResults } from './components/ActionResults.jsx';
 import { AudioButton } from './components/Audio.jsx';
+import { MenuScreen } from './screens/Menu.jsx';
+import ModuleScreen from './screens/ModuleScreen.jsx';
 
 /** Écran correspondant à la phase de la salle (docs/design.md §6.2). */
 function PhaseScreen({ game, actions }) {
   const me = findMe(game);
   switch (game.room.phase) {
     case 'lobby':
-      return <Waiting game={game} actions={actions} />;
+      // Menu GameNight dès que le serveur a envoyé la liste des jeux (docs/protocol.md §16).
+      return game.games ? <MenuScreen game={game} actions={actions} /> : <Waiting game={game} actions={actions} />;
+    case 'game':
+      return <ModuleScreen game={game} actions={actions} />;
     case 'adventureSelect':
       return me?.isHost ? <AdventurePicker game={game} actions={actions} /> : <Waiting game={game} actions={actions} />;
     case 'characterAssign':
@@ -100,9 +105,11 @@ export default function App({ controller }) {
   const phase = game.room?.phase ?? null;
   const me = findMe(game);
   const inRoom = screen === 'room' && game.room !== null;
-  const inGame = inRoom && !isPreGame(phase) && phase !== 'ending';
+  // Un module autre que l'aventure (phase « game ») n'a ni onglets, ni barre d'hôte de l'aventure.
+  const moduleGame = inRoom && phase === 'game';
+  const inGame = inRoom && !isPreGame(phase) && phase !== 'ending' && !moduleGame;
   const offline = connection === 'offline' && (screen === 'room' || screen === 'resuming');
-  const hostBar = Boolean(inRoom && me?.isHost && !isPreGame(phase) && phase !== 'ending');
+  const hostBar = Boolean(inGame && me?.isHost);
   const newSecrets = game.unread.length;
   const [tab, setTab] = useState('play');
   // Le salon et la fin n'ont pas d'onglets : la partie suivante repart sur « Partie ».
@@ -112,7 +119,7 @@ export default function App({ controller }) {
   // Un calque prioritaire (mort, secret, personnage) cache aussi les onglets.
   const layered = Boolean(game.myDeath || game.intro || newSecrets > 0);
 
-  useWakeLock(inGame);
+  useWakeLock(inGame || moduleGame);
   useEffect(() => {
     if (newSecrets > 0) vibrate(200);
   }, [newSecrets]);

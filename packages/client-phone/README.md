@@ -32,6 +32,13 @@ src/
     storage.js          jeton dans localStorage (clé malbrume.session)
   components/           ui.jsx, TopBar, HostBar, Secrets, Tabs, ActionResults, Audio
   screens/              Join, Lobby, Characters, Vote, PersonalActions, Inventory, Puzzle, Story (mort, pause, fin)
+    Menu.jsx            menu GameNight : liste des jeux (hôte), attente (autres), scores
+    GameSettings.jsx    réglages construits d'après settings du serveur (entier, liste, oui/non)
+    ModuleScreen.jsx    phase « game » : monte l'écran du module (ModuleSlot) ou l'écran générique
+  modules/index.js      registre { [gameId]: Composant } des écrans téléphone des modules
+  menu.css              styles du menu et des réglages
+../ui-commun/src/       SecretCard, FallbackImage, ModuleSlot, menu.js, commun.css (partagés avec la télé)
+../../assets/manifest.webmanifest   manifest PWA « GameNight » (icônes SVG dans assets/icons/)
 test/
   game-flow.test.js     contre le vrai serveur : partie complète, reconnexion, mort
   screens.test.jsx      composants (jsdom) avec un socket simulé

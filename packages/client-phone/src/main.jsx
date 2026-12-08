@@ -16,6 +16,8 @@ import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/700.css';
 import '../../../docs/design/tokens.css';
 import './styles.css';
+import '../../ui-commun/src/commun.css';
+import './menu.css';
 
 import App from './App.jsx';
 import { createController } from './state/controller.js';

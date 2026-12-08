@@ -187,7 +187,11 @@ describe('client téléphone face au serveur', () => {
     await until(() => both.every((c) => phase(c) === 'lobby'));
     expect(game(host).secrets).toEqual([]);
     expect(game(host).ending).toBeNull();
-    expect(text(host)).toContain('Choisir l’aventure');
+    // Salle persistante GameNight (T-46) : la relance ramène au menu des jeux, scores conservés ;
+    // l'hôte choisit le jeu, l'invité attend.
+    expect(text(host)).toContain('À quoi on joue ?');
+    expect(text(host)).toContain('Scores de la salle');
+    expect(text(guest)).toContain('Camille choisit le jeu…');
   });
 
   it('retrouve sa place après une coupure réseau puis après un rechargement', async () => {

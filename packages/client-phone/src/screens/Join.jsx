@@ -16,8 +16,8 @@ export default function Join({ initialCode, error, joining, online, onJoin }) {
     <form className="ph-form" onSubmit={submit} noValidate>
       <Screen className="join">
         <div className="brand">
-          <h1 className="logo">MALBRUME</h1>
-          <p className="muted small">Votre téléphone est votre manette</p>
+          <h1 className="logo">GameNight</h1>
+          <p className="muted small">La salle de jeux entre amis : la télé affiche le jeu, votre téléphone est votre manette.</p>
         </div>
         <div className="field">
           <label htmlFor="code">Code de la salle (sur la télé)</label>
