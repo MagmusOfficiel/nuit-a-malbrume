@@ -48,6 +48,7 @@ export default function ModuleScreen({ game, actions }) {
         scores: game.scores,
         over: Boolean(game.room.game?.over),
         clockOffset: game.clockOffset ?? 0,
+        roomCode: game.room.code,
         act: actions.gameAction,
         returnToMenu: actions.returnToMenu
       }}

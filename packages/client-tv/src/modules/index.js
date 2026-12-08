@@ -3,7 +3,9 @@
 // L'aventure n'y figure pas : elle garde ses écrans dédiés (src/game/screens/).
 // Un module absent du registre affiche l'écran générique (GenericModuleTv).
 import LoupsTv from './loups/LoupsTv.jsx';
+import ManoirTv from './manoir/ManoirTv.jsx';
 
 export const TV_SCREENS = Object.freeze({
-  loups: LoupsTv
+  loups: LoupsTv,
+  manoir: ManoirTv
 });
