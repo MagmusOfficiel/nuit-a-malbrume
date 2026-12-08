@@ -26,28 +26,47 @@ Ordre de priorité dans l'APK :
 2. la variable de build `VITE_SERVER_URL` ;
 3. sinon, l'écran de saisie s'affiche au démarrage.
 
-L'application exige `https`. Un chemin éventuel (`/tv/`) est ignoré. Pour fixer l'adresse dans l'APK construit par GitHub : **Settings → Secrets and variables → Actions → Variables**, créer `SERVER_URL` (par exemple `https://mon-jeu.onrender.com`), ou la saisir dans « Run workflow ».
+Le workflow GitHub Actions remplit `VITE_SERVER_URL` dans cet ordre : adresse saisie dans « Run workflow », sinon variable de dépôt `SERVER_URL`, sinon **`https://game-night.onrender.com`** (adresse par défaut de GameNight). Si la variable `SERVER_URL` existe encore avec une ancienne adresse, elle l'emporte : la mettre à jour ou la supprimer (**Settings → Secrets and variables → Actions → Variables**).
+
+L'application exige `https`. Un chemin éventuel (`/tv/`) est ignoré.
 
 Dans un navigateur (`/tv/` sur le serveur), l'adresse est celle de la page.
 
+### Chargement du site distant
+
+L'APK embarque une petite coquille (saisie de l'adresse, écran « Réveil du serveur… »). Dès que `/health` répond, elle charge **`<adresse>/tv/`**, le client télé servi par le serveur. Les nouveaux jeux déployés sur Render apparaissent donc sans réinstaller l'appli.
+
+- Les hôtes autorisés sont listés dans `server.allowNavigation` de `packages/client-tv/capacitor.config.json` (`game-night.onrender.com` et `*.onrender.com`) et, à l'identique, dans `REMOTE_HOSTS` de `packages/client-tv/src/serverUrl.js`.
+- Pour un serveur hors de `onrender.com`, l'APK garde le client embarqué (sinon Android ouvrirait le navigateur). Ajouter l'hôte aux deux listes, puis reconstruire l'APK.
+- Une fois sur la page distante, l'adresse du serveur est celle de la page.
+- Non vérifié sur une vraie télé : le chargement distant et la touche Retour sur la page distante.
+
+## 2 bis. Nom, icône et bannière
+
+- Nom affiché : **GameNight** (`appName` de `capacitor.config.json`, `app_name` de `res/values/strings.xml`). L'identifiant `fr.malbrume.tv` ne change pas, pour que l'appli déjà installée se mette à jour.
+- Icône et bannière (320 × 180) : déposer les fichiers dans `packages/client-tv/branding/`, puis lancer `npm run android:assets -w @malbrume/client-tv`. Détail : [`packages/client-tv/branding/README.md`](../packages/client-tv/branding/README.md). Sans fichier, des images provisoires « GAME NIGHT » sont générées.
+- Fichiers produits par Gradle : `GameNight-debug.apk` ou `GameNight-release.apk`.
+
 ## 3. Construire avec GitHub Actions
 
-Le workflow « APK Android TV » s'exécute sur chaque push de `master` ou `main`, sur les pull requests et à la demande. Il lance `npm ci`, `npm test`, le build du client télé, `cap sync android`, puis Gradle. L'APK est publié dans l'artefact **nuit-a-malbrume-tv** de l'exécution (le télécharger donne un `.zip` contenant l'APK).
+Le workflow « APK Android TV » s'exécute sur chaque push de `master` ou `main`, sur les pull requests et à la demande. Il lance `npm ci`, `npm test`, le build du client télé, `cap sync android`, puis Gradle. L'APK est publié dans l'artefact **GameNight** de l'exécution (le télécharger donne un `.zip` contenant l'APK).
 
 GitHub Actions est gratuit pour un dépôt public ; un dépôt privé dispose d'un quota mensuel gratuit.
 
 ### Run de référence
 
+Historique : les runs ci-dessous datent d'avant le renommage GameNight (T-44). Leur artefact portait l'ancien nom `malbrume-tv` et leur APK visait l'ancien service Render. Les prochains runs publient l'artefact **GameNight**.
+
 Le premier run du dépôt `<compte>/<dépôt>` (remplacer par le compte GitHub et le nom du dépôt du projet) a réussi : tests, build du client télé, APK de debug et publication de l'artefact.
 
 | Date | Lien du run | Commit | Artefact |
 | --- | --- | --- | --- |
-| 4 décembre 2026 | run n° 1 (`https://github.com/<compte>/<dépôt>/actions/runs/47307591263`) | `ac10377` | `nuit-a-malbrume-tv` (environ 4,5 Mo, APK de debug), disponible jusqu'au 4 mars 2027 |
-| 4 décembre 2026 | run n° 47348293374 (`https://github.com/<compte>/<dépôt>/actions/runs/47348293374`) | `05a3b6e` | `nuit-a-malbrume-tv` (APK de debug), réussi, déclenché à la main |
+| 4 décembre 2026 | run n° 1 (`https://github.com/<compte>/<dépôt>/actions/runs/47307591263`) | `ac10377` | ancien artefact (environ 4,5 Mo, APK de debug), disponible jusqu'au 4 mars 2027 |
+| 4 décembre 2026 | run n° 47348293374 (`https://github.com/<compte>/<dépôt>/actions/runs/47348293374`) | `05a3b6e` | ancien artefact (APK de debug), réussi, déclenché à la main |
 
-Pour télécharger l'APK : se connecter à GitHub, ouvrir le lien du run, puis cliquer sur **nuit-a-malbrume-tv** dans la section « Artifacts » en bas de page. Après expiration, relancer le workflow avec **Run workflow**. Les runs sont listés dans l'onglet **Actions** du dépôt sur GitHub.
+Pour télécharger l'APK : se connecter à GitHub, ouvrir le lien du run, puis cliquer sur **GameNight** dans la section « Artifacts » en bas de page. Après expiration, relancer le workflow avec **Run workflow**. Les runs sont listés dans l'onglet **Actions** du dépôt sur GitHub.
 
-**Adresse du serveur dans cet APK :** la variable `SERVER_URL` était définie à `https://nuit-a-malbrume.onrender.com` au moment du run `05a3b6e` (contrôle de la valeur par comparaison, T-22). Si la télé demande quand même l'adresse au démarrage, la saisir, puis vérifier la variable (§ 2) et relancer le workflow. L'APK n'a pas encore été installé ni essayé sur un appareil.
+**Adresse du serveur dans cet APK :** la variable `SERVER_URL` visait l'ancien service Render au moment du run `05a3b6e` (contrôle de la valeur par comparaison, T-22). Pour GameNight, mettre `SERVER_URL` à `https://game-night.onrender.com` (ou la supprimer) avant le prochain run. Si la télé demande quand même l'adresse au démarrage, la saisir, puis vérifier la variable (§ 2) et relancer le workflow. L'APK n'a pas encore été installé ni essayé sur un appareil.
 
 ### Première publication
 
@@ -77,7 +96,7 @@ Remplacer `<compte>` et `<depot>` par les valeurs du dépôt créé.
 L'outil en ligne de commande `gh` est facultatif : tout se fait avec `git` et le site GitHub. Il n'était pas installé sur le poste de développement au 4 décembre 2026. S'il est installé et connecté (`gh auth login`) :
 
 ```
-gh variable set SERVER_URL --body https://mon-jeu.onrender.com
+gh variable set SERVER_URL --body https://game-night.onrender.com
 ```
 
 **4. Pousser.** Le push de `master` lance le workflow :
@@ -86,14 +105,14 @@ gh variable set SERVER_URL --body https://mon-jeu.onrender.com
 git push -u origin master
 ```
 
-**5. Suivre l'exécution et récupérer l'APK** : ouvrir l'onglet **Actions**, choisir « APK Android TV », puis l'exécution. L'artefact **nuit-a-malbrume-tv** est en bas de la page de résumé (il faut être connecté à GitHub pour le télécharger). Copier l'adresse de la page dans le tableau « Run de référence ». Pour relancer à la main : bouton **Run workflow**.
+**5. Suivre l'exécution et récupérer l'APK** : ouvrir l'onglet **Actions**, choisir « APK Android TV », puis l'exécution. L'artefact **GameNight** est en bas de la page de résumé (il faut être connecté à GitHub pour le télécharger). Copier l'adresse de la page dans le tableau « Run de référence ». Pour relancer à la main : bouton **Run workflow**.
 
 Équivalent avec `gh`, s'il est installé :
 
 ```
 gh run list --workflow android-tv.yml
 gh run watch
-gh run download --name nuit-a-malbrume-tv
+gh run download --name GameNight
 gh workflow run android-tv.yml
 ```
 

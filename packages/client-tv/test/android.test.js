@@ -33,6 +33,21 @@ describe('projet Android TV', () => {
     expect(config.server.url).toBeUndefined();
   });
 
+  it('s\'appelle GameNight et peut charger le client télé de game-night.onrender.com', async () => {
+    const config = JSON.parse(read(pkgDir, 'capacitor.config.json'));
+    expect(config.appName).toBe('GameNight');
+    const strings = read(main, 'res', 'values', 'strings.xml');
+    expect(strings).toContain('<string name="app_name">GameNight</string>');
+    expect(strings).toContain('<string name="title_activity_main">GameNight</string>');
+    const { REMOTE_HOSTS } = await import('../src/serverUrl.js');
+    expect(config.server.allowNavigation).toEqual(REMOTE_HOSTS);
+    expect(REMOTE_HOSTS).toContain('game-night.onrender.com');
+  });
+
+  it('produit un APK nommé GameNight', () => {
+    expect(read(pkgDir, 'android', 'app', 'build.gradle')).toMatch(/archivesName = 'GameNight'/);
+  });
+
   it('n\'utilise aucun service Google payant ni Chromecast', () => {
     const gradle = read(pkgDir, 'android', 'app', 'build.gradle');
     expect(gradle).not.toMatch(/play-services|firebase|cast-framework/i);
@@ -48,6 +63,12 @@ describe('workflow android-tv.yml', () => {
     for (const step of ['npm ci', 'npm test', 'cap sync android', 'assembleDebug', 'assembleRelease', 'actions/upload-artifact@v4']) {
       expect(yaml).toContain(step);
     }
+  });
+
+  it('artefact GameNight et adresse par défaut https://game-night.onrender.com', () => {
+    expect(yaml).toMatch(/^\s*name: GameNight$/m);
+    expect(yaml).toContain("vars.SERVER_URL || 'https://game-night.onrender.com'");
+    expect(yaml).not.toMatch(/www\.game-night/);
   });
 
   it('garde gradlew en LF et le rend exécutable avant Gradle', () => {

@@ -1,16 +1,20 @@
-# Nuit à Malbrume
+# GameNight
 
-Jeu d'aventure narratif à choix, joué à plusieurs dans la même pièce. La télé affiche l'histoire, chaque téléphone sert de manette pour voter. Tout est gratuit.
+GameNight est une salle de jeux entre amis, dans la même pièce. La télé affiche le jeu, chaque téléphone sert de manette. Tout est gratuit.
+
+**Adresse : https://game-night.onrender.com** (téléphones sur `/`, télé sur `/tv/`, installation de l'appli télé sur `/download`).
+
+Premier jeu disponible : **« Nuit à Malbrume »**, une aventure narrative à choix. Le choix majoritaire l'emporte.
 
 ## Jouer
 
 Il faut une télé (Android TV, Google TV ou Fire TV Android) et de 2 à 6 téléphones avec un navigateur. **Rien n'est à installer sur les téléphones.**
 
-1. **Installer l'appli sur la télé** (une seule fois par télé). Télécharger l'APK depuis GitHub Actions et l'installer. Pas à pas : [`docs/deploiement.md`](docs/deploiement.md), partie 2.
+1. **Installer l'appli GameNight sur la télé** (une seule fois par télé). Télécharger l'APK depuis GitHub Actions (artefact `GameNight`) et l'installer. L'appli charge ensuite le jeu depuis le serveur : les nouveaux jeux apparaissent sans la réinstaller. Pas à pas : [`docs/deploiement.md`](docs/deploiement.md), partie 2.
 2. **Ouvrir l'appli sur la télé une minute avant de jouer.** Le serveur gratuit (Render) se met en veille quand personne ne s'en sert : le premier chargement prend environ 50 secondes (estimation, non mesurée). L'appli affiche « Réveil du serveur… » pendant l'attente.
 3. Sur la télé, choisir **Créer une salle**. Un code à 4 lettres et un QR code s'affichent.
-4. Chaque joueur **scanne le QR code**, ou ouvre **https://nuit-a-malbrume.onrender.com** dans son navigateur et tape le code à 4 lettres. Il tape ensuite son prénom.
-5. Le premier arrivé, l'hôte, choisit l'aventure et lance la partie. Chacun vote sur son téléphone. Le choix majoritaire l'emporte : la télé ne montre jamais les boutons de choix.
+4. Chaque joueur **scanne le QR code**, ou ouvre **https://game-night.onrender.com** dans son navigateur et tape le code à 4 lettres. Il tape ensuite son prénom.
+5. Le premier arrivé, l'hôte, choisit le jeu (« Nuit à Malbrume ») et lance la partie. Chacun vote sur son téléphone. Le choix majoritaire l'emporte : la télé ne montre jamais les boutons de choix.
 
 Règles complètes : [`docs/regles.md`](docs/regles.md). L'hôte règle le volume de la télé et peut la couper depuis son téléphone, à tout moment : [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md), section 16.
 
@@ -20,12 +24,12 @@ Règles complètes : [`docs/regles.md`](docs/regles.md). L'hôte règle le volum
 - **Chaque téléphone** est une manette : on y vote, on y tape les codes des énigmes, et on y reçoit parfois une information secrète à lire à voix haute.
 - **Les aventures sont des fichiers JSON.** On peut en écrire de nouvelles sans toucher au code : [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md).
 
-Première aventure : **Nuit à Malbrume**. Six amis passent le week-end dans un chalet au fond de la forêt. La brume tombe, le réseau disparaît, et quelqu'un frappe à la porte.
+L'aventure **Nuit à Malbrume** : six amis passent le week-end dans un chalet au fond de la forêt. La brume tombe, le réseau disparaît, et quelqu'un frappe à la porte.
 
 ## État du projet
 
-- **En ligne :** le serveur répond sur https://nuit-a-malbrume.onrender.com (contrôlé le 4 décembre 2026).
-- **APK :** construit par GitHub Actions. L'artefact `nuit-a-malbrume-tv` est publié à chaque run réussi.
+- **En ligne :** nouvelle adresse https://game-night.onrender.com. Le service Render doit encore être créé ou renommé à la main ([`docs/deploiement.md`](docs/deploiement.md), section 1.8) : adresse non vérifiée en ligne au 8 décembre 2026.
+- **APK :** construit par GitHub Actions. L'artefact `GameNight` (`GameNight-debug.apk`) est publié à chaque run réussi. Icône et bannière provisoires : les définitives se déposent dans `packages/client-tv/branding/`.
 - **Non vérifié :** l'APK n'a pas encore été installé sur une vraie télé, la durée de réveil du serveur n'est pas mesurée, et une partie complète avec de vrais joueurs n'a pas eu lieu. Voir [`docs/recette.md`](docs/recette.md).
 - **Sons :** la télé joue les ambiances, la musique et les effets de `assets/sounds/` (crédits : [`CREDITS.md`](CREDITS.md)). Ce moteur audio n'est pas vérifié sur une vraie télé.
 - **Absents :** les décors, les portraits et les images d'objets. Aucun fichier n'est encore déposé dans `assets/images/` : la télé et les téléphones affichent alors leur repli (fond dégradé, pastille de couleur, icône générique). Procédure de dépôt : [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md), section 15.

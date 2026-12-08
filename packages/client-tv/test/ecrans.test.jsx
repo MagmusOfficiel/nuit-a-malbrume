@@ -44,6 +44,24 @@ describe('connexion de la télé', () => {
     expect(document.activeElement.tagName).toBe('BUTTON');
   });
 
+  it('APK : serveur réveillé, la coquille charge le client télé distant (/tv/)', async () => {
+    vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => ({ status: 'ok' }) }));
+    const opened = [];
+    render(
+      <App native buildUrl="https://game-night.onrender.com" pageOrigin="https://localhost" openRemote={(url) => opened.push(url)} />
+    );
+    await vi.waitFor(() => expect(opened).toEqual(['https://game-night.onrender.com/tv/']));
+    expect(screen.queryByText('Serveur connecté.')).toBeNull();
+  });
+
+  it('APK : un hôte hors liste reste dans le client embarqué', async () => {
+    vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => ({ status: 'ok' }) }));
+    const opened = [];
+    render(<App native buildUrl="https://jeu.example.org" pageOrigin="https://localhost" openRemote={(url) => opened.push(url)} />);
+    expect(await screen.findByText('Serveur connecté.')).toBeTruthy();
+    expect(opened).toEqual([]);
+  });
+
   it('« Quitter » ouvre le calque avec le focus sur « Rester »', async () => {
     vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => ({ status: 'ok' }) }));
     render(<App native buildUrl="https://mon-jeu.onrender.com" />);

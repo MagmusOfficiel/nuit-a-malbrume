@@ -1,6 +1,13 @@
 // Coque du client télé : adresse du serveur, réveil et navigation à la télécommande.
 import { describe, it, expect } from 'vitest';
-import { normalizeServerUrl, resolveServerUrl } from '../src/serverUrl.js';
+import {
+  canOpenRemote,
+  isEmbeddedShell,
+  isRemotePage,
+  normalizeServerUrl,
+  remoteTvUrl,
+  resolveServerUrl
+} from '../src/serverUrl.js';
 import { checkHealth, waitForServer } from '../src/health.js';
 import { findNext } from '../src/dpad.js';
 
@@ -24,6 +31,23 @@ describe('adresse du serveur', () => {
     expect(resolveServerUrl({ ...base, stored: 'b.example.org', buildUrl: 'a.example.org' })).toBe('https://b.example.org');
     expect(resolveServerUrl({ ...base, stored: null, buildUrl: 'a.example.org' })).toBe('https://a.example.org');
     expect(resolveServerUrl({ ...base, stored: null, buildUrl: '' })).toBeNull();
+  });
+
+  it('APK sur la page distante : le serveur est l\'origine de la page', () => {
+    expect(resolveServerUrl({ native: true, stored: 'autre.example.org', buildUrl: '', pageOrigin: 'https://game-night.onrender.com' }))
+      .toBe('https://game-night.onrender.com');
+    expect(isRemotePage('https://localhost')).toBe(false);
+    expect(isRemotePage('http://localhost:3000')).toBe(false);
+    expect(isEmbeddedShell('https://localhost')).toBe(true);
+    expect(isEmbeddedShell('https://game-night.onrender.com')).toBe(false);
+  });
+
+  it('hôtes chargeables par la WebView et adresse du client télé distant', () => {
+    expect(canOpenRemote('https://game-night.onrender.com')).toBe(true);
+    expect(canOpenRemote('https://autre-jeu.onrender.com')).toBe(true);
+    expect(canOpenRemote('https://onrender.com.example.org')).toBe(false);
+    expect(canOpenRemote('https://jeu.example.org')).toBe(false);
+    expect(remoteTvUrl('https://game-night.onrender.com')).toBe('https://game-night.onrender.com/tv/');
   });
 
   it('navigateur : l\'origine de la page par défaut', () => {
