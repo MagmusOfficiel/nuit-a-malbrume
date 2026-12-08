@@ -3,7 +3,8 @@
 # Documentation : docs/deploiement.md
 services:
   - type: web
-    name: nuit-a-malbrume
+    # Adresse publique : https://game-night.onrender.com (étapes manuelles : docs/deploiement.md, § 1.8).
+    name: game-night
     runtime: node
     plan: free
     buildCommand: npm run render:build

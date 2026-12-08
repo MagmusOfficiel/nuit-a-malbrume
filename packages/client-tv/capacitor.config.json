@@ -1,9 +1,10 @@
 {
   "appId": "fr.malbrume.tv",
-  "appName": "Nuit à Malbrume",
+  "appName": "GameNight",
   "webDir": "dist",
   "backgroundColor": "#07090c",
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "allowNavigation": ["game-night.onrender.com", "*.onrender.com"]
   }
 }

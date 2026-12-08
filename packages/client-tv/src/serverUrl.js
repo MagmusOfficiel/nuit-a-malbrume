@@ -1,5 +1,7 @@
 // Adresse du serveur de jeu.
-// APK : adresse saisie sur la télé (mémorisée), sinon variable de build VITE_SERVER_URL.
+// APK : adresse saisie sur la télé (mémorisée), sinon variable de build VITE_SERVER_URL
+// (https://game-night.onrender.com par défaut dans le workflow GitHub Actions).
+// Une fois le serveur réveillé, l'APK charge le client télé distant (« <serveur>/tv/ »).
 // Navigateur (/tv/) : variable de build, sinon l'origine de la page.
 
 export const STORAGE_KEY = 'malbrume.tv.serverUrl';
@@ -26,8 +28,54 @@ export function normalizeServerUrl(input, { requireHttps = false } = {}) {
   return url.origin;
 }
 
+/**
+ * Vrai si la page vient d'un serveur distant en https (la WebView de l'APK a chargé « …/tv/ »),
+ * faux pour la coquille embarquée dans l'APK (https://localhost) ou le développement local.
+ */
+export function isRemotePage(pageOrigin) {
+  try {
+    const url = new URL(pageOrigin);
+    return url.protocol === 'https:' && url.hostname !== 'localhost' && url.hostname !== '127.0.0.1';
+  } catch {
+    return false;
+  }
+}
+
+/** Origines de la coquille embarquée dans l'APK (WebView Capacitor). */
+const SHELL_ORIGINS = ['https://localhost', 'http://localhost', 'capacitor://localhost'];
+
+export function isEmbeddedShell(pageOrigin) {
+  return SHELL_ORIGINS.includes(pageOrigin);
+}
+
+/**
+ * Hôtes que la WebView peut charger : même liste que server.allowNavigation de capacitor.config.json.
+ * Pour un autre hôte, l'APK garde le client embarqué (sinon Android ouvrirait le navigateur).
+ */
+export const REMOTE_HOSTS = ['game-night.onrender.com', '*.onrender.com'];
+
+export function canOpenRemote(serverUrl) {
+  let host;
+  try {
+    host = new URL(serverUrl).hostname;
+  } catch {
+    return false;
+  }
+  return REMOTE_HOSTS.some((mask) => (mask.startsWith('*.') ? host.endsWith(mask.slice(1)) : host === mask));
+}
+
+/**
+ * Adresse du client télé servi par le serveur. L'APK y bascule une fois le serveur réveillé :
+ * les écrans et les jeux ajoutés plus tard arrivent sans réinstaller l'appli.
+ */
+export function remoteTvUrl(serverUrl) {
+  return `${serverUrl}/tv/`;
+}
+
 export function resolveServerUrl({ native, stored, buildUrl, pageOrigin }) {
   const options = { requireHttps: native };
+  // Page chargée depuis le serveur : c'est lui le serveur de jeu.
+  if (native && isRemotePage(pageOrigin)) return pageOrigin;
   if (native) {
     return normalizeServerUrl(stored, options) ?? normalizeServerUrl(buildUrl, options);
   }

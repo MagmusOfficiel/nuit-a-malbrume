@@ -15,7 +15,7 @@ const server = createGameServer({
 });
 
 const actualPort = await server.listen(port, '0.0.0.0');
-console.info(`[serveur] Nuit à Malbrume écoute sur le port ${actualPort}${publicUrl ? ` (${publicUrl})` : ''}`);
+console.info(`[serveur] GameNight écoute sur le port ${actualPort}${publicUrl ? ` (${publicUrl})` : ''}`);
 
 let stopping = false;
 async function shutdown(signal) {

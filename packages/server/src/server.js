@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { Server } from 'socket.io';
 import { RoomManager } from './rooms.js';
-import { attachGateway } from './gateway.js';
+import { attachGateway, publicBaseUrl } from './gateway.js';
+import { downloadPage } from './download.js';
 import { loadServerCatalog } from './catalog.js';
 import { PROTOCOL_VERSION } from './validation.js';
 
@@ -92,6 +93,11 @@ export function createGameServer(options = {}) {
       adventures: catalog.size,
       ...manager.stats()
     });
+  });
+
+  // Page d'installation de l'appli télé GameNight.
+  app.get(['/download', '/download/'], (req, res) => {
+    res.type('text/html; charset=utf-8').send(downloadPage(publicBaseUrl(options.publicUrl ?? null, req)));
   });
 
   const tvFallback = serveClient(app, '/tv', options.tvDist ?? DEFAULT_TV_DIST, 'Client télé');

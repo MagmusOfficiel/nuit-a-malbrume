@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { App as NativeApp } from '@capacitor/app';
 import { handleDpadKey } from './dpad.js';
-import { readStoredUrl, resolveServerUrl, storeUrl } from './serverUrl.js';
+import {
+  canOpenRemote,
+  isEmbeddedShell,
+  isRemotePage,
+  readStoredUrl,
+  remoteTvUrl,
+  resolveServerUrl,
+  storeUrl
+} from './serverUrl.js';
 import { GameRoot } from './GameRoot.jsx';
 import { ServerSetup } from './screens/ServerSetup.jsx';
 import { Wake } from './screens/Wake.jsx';
@@ -22,20 +30,35 @@ function useCanvasScale() {
   return scale;
 }
 
-export function App({ native, buildUrl = import.meta.env.VITE_SERVER_URL }) {
+const openPage = (url) => window.location.replace(url);
+
+export function App({
+  native,
+  buildUrl = import.meta.env.VITE_SERVER_URL,
+  pageOrigin = window.location.origin,
+  openRemote = openPage
+}) {
   const [serverUrl, setServerUrl] = useState(() =>
     resolveServerUrl({
       native,
       stored: readStoredUrl(window.localStorage),
       buildUrl,
-      pageOrigin: window.location.origin
+      pageOrigin
     })
   );
   const [view, setView] = useState(serverUrl ? 'wake' : 'setup');
   const [quitOpen, setQuitOpen] = useState(false);
   const scale = useCanvasScale();
 
-  const ready = useCallback(() => setView('game'), []);
+  // Dans l'APK, la coquille embarquée ne sert qu'à saisir l'adresse et à attendre le réveil :
+  // ensuite, elle charge le client télé du serveur, toujours à jour (nouveaux jeux sans réinstaller).
+  const ready = useCallback(() => {
+    if (native && isEmbeddedShell(pageOrigin) && canOpenRemote(serverUrl)) {
+      openRemote(remoteTvUrl(serverUrl));
+      return;
+    }
+    setView('game');
+  }, [native, pageOrigin, serverUrl, openRemote]);
 
   useEffect(() => {
     const onKey = (event) => handleDpadKey(event);
@@ -79,6 +102,11 @@ export function App({ native, buildUrl = import.meta.env.VITE_SERVER_URL }) {
           initialUrl={serverUrl}
           native={native}
           onSubmit={(url) => {
+            // Page distante : on charge directement le client télé du nouveau serveur.
+            if (native && isRemotePage(pageOrigin) && canOpenRemote(url)) {
+              openRemote(remoteTvUrl(url));
+              return;
+            }
             storeUrl(window.localStorage, url);
             setServerUrl(url);
             setView('wake');

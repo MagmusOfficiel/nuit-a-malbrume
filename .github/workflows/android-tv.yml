@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       server_url:
-        description: "Adresse du serveur (https://...). Vide : variable SERVER_URL du dépôt."
+        description: "Adresse du serveur (https://...). Vide : variable SERVER_URL du dépôt, sinon https://game-night.onrender.com."
         required: false
         type: string
 
@@ -19,7 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      VITE_SERVER_URL: ${{ inputs.server_url || vars.SERVER_URL }}
+      # Adresse par défaut de l'APK : saisie du run, sinon variable SERVER_URL, sinon le service Render GameNight.
+      VITE_SERVER_URL: ${{ inputs.server_url || vars.SERVER_URL || 'https://game-night.onrender.com' }}
       # Release signée seulement si les quatre secrets existent.
       SIGNED: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' && secrets.ANDROID_KEYSTORE_PASSWORD != '' && secrets.ANDROID_KEY_ALIAS != '' && secrets.ANDROID_KEY_PASSWORD != '' }}
     steps:
@@ -79,6 +80,6 @@ jobs:
       - name: Publier l'APK
         uses: actions/upload-artifact@v4
         with:
-          name: nuit-a-malbrume-tv
+          name: GameNight
           path: packages/client-tv/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error

@@ -1,5 +1,8 @@
 // Génère les images Android (bannière TV 320 × 180, icônes, écrans de démarrage) sans dépendance
 // ni service externe. À relancer avec « npm run android:assets -w @malbrume/client-tv ».
+// Fichiers de remplacement : si packages/client-tv/branding/ contient banner.png (320 × 180),
+// icon.png (carré) ou icon-foreground.png (carré), ils remplacent les images générées.
+// Voir branding/README.md.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -8,6 +11,29 @@ import { deflateSync } from 'node:zlib';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const res = resolve(here, '..', 'android', 'app', 'src', 'main', 'res');
+const branding = resolve(here, '..', 'branding');
+
+/** Lit un PNG de remplacement et vérifie ses dimensions. Renvoie null s'il est absent. */
+function brandingPng(name, check) {
+  const file = join(branding, name);
+  if (!existsSync(file)) return null;
+  const data = readFileSync(file);
+  if (data.length < 24 || data.subarray(1, 4).toString('ascii') !== 'PNG') {
+    console.error(`[assets] ${name} n'est pas un fichier PNG.`);
+    process.exit(1);
+  }
+  const width = data.readUInt32BE(16);
+  const height = data.readUInt32BE(20);
+  const problem = check(width, height);
+  if (problem) {
+    console.error(`[assets] ${name} mesure ${width} × ${height} : ${problem}`);
+    process.exit(1);
+  }
+  console.info(`[assets] ${name} : fichier de remplacement utilisé.`);
+  return data;
+}
+
+const square = (width, height) => (width === height && width >= 192 ? null : 'il faut une image carrée d\'au moins 192 pixels.');
 
 const NIGHT = [7, 9, 12];
 const EMBER = [242, 163, 58];
@@ -19,7 +45,9 @@ const GLYPHS = {
   A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
   B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
   E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
-  I: ['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
+  G: ['01111', '10000', '10000', '10111', '10001', '10001', '01111'],
+  H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'],
+  I:['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
   L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
   M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
   N: ['10001', '11001', '11001', '10101', '10011', '10011', '10001'],
@@ -106,8 +134,8 @@ function canvas(width, height, color = null) {
 
 function banner() {
   const c = canvas(320, 180, NIGHT);
-  c.text('NUIT À', 48, 4, FOG);
-  c.text('MALBRUME', 98, 6, EMBER);
+  c.text('GAME', 30, 7, FOG);
+  c.text('NIGHT', 92, 7, EMBER);
   c.rect(60, 156, 200, 3, BLOOD);
   return c.png();
 }
@@ -131,7 +159,7 @@ function icon(size, { background = NIGHT, safe = 1 } = {}) {
 function splash(width, height) {
   const c = canvas(width, height, NIGHT);
   const scale = Math.max(1, Math.floor(Math.min(width, height) / 90));
-  c.text('MALBRUME', Math.round(height / 2 - 3.5 * scale), scale, EMBER);
+  c.text('GAMENIGHT', Math.round(height / 2 - 3.5 * scale), scale, EMBER);
   return c.png();
 }
 
@@ -146,13 +174,20 @@ if (!existsSync(res)) {
   process.exit(1);
 }
 
-write('drawable-xhdpi/banner.png', banner());
+const customBanner = brandingPng('banner.png', (width, height) =>
+  width === 320 && height === 180 ? null : 'la bannière Android TV doit mesurer 320 × 180.'
+);
+const customIcon = brandingPng('icon.png', square);
+const customForeground = brandingPng('icon-foreground.png', square) ?? customIcon;
 
+write('drawable-xhdpi/banner.png', customBanner ?? banner());
+
+// Une icône de remplacement est copiée telle quelle dans chaque densité : Android la met à l'échelle.
 const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
 for (const [name, factor] of Object.entries(DENSITIES)) {
-  write(`mipmap-${name}/ic_launcher.png`, icon(48 * factor));
-  write(`mipmap-${name}/ic_launcher_round.png`, icon(48 * factor));
-  write(`mipmap-${name}/ic_launcher_foreground.png`, icon(108 * factor, { safe: 0.65 }));
+  write(`mipmap-${name}/ic_launcher.png`, customIcon ?? icon(48 * factor));
+  write(`mipmap-${name}/ic_launcher_round.png`, customIcon ?? icon(48 * factor));
+  write(`mipmap-${name}/ic_launcher_foreground.png`, customForeground ?? icon(108 * factor, { safe: 0.65 }));
 }
 write(
   'values/ic_launcher_background.xml',

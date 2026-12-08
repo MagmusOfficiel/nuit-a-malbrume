@@ -3,6 +3,11 @@ apply plugin: 'com.android.application'
 // Signature release facultative : seulement si la CI (ou vous) fournit un magasin de clés.
 def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
 
+// Nom des fichiers produits : GameNight-debug.apk ou GameNight-release.apk.
+base {
+    archivesName = 'GameNight'
+}
+
 android {
     namespace "fr.malbrume.tv"
     compileSdk rootProject.ext.compileSdkVersion

@@ -1,12 +1,13 @@
 // Configuration de déploiement (Render, offre gratuite) : render.yaml, scripts, santé,
 // service des clients construits et CORS de la WebView Capacitor.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createGameServer, originChecker } from '../src/server.js';
 import { publicBaseUrl } from '../src/gateway.js';
+import { downloadPage } from '../src/download.js';
 import { miniCatalog } from './helpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -24,6 +25,10 @@ describe('render.yaml et scripts de déploiement', () => {
     expect(yaml).toMatch(/^\s*buildCommand: npm run render:build$/m);
     expect(yaml).toMatch(/^\s*startCommand: npm start$/m);
     expect(yaml).toMatch(/^\s*healthCheckPath: \/health$/m);
+  });
+
+  it('le service s\'appelle game-night (https://game-night.onrender.com)', () => {
+    expect(yaml).toMatch(/^\s*name: game-night$/m);
   });
 
   it('aucune commande de déploiement ne contient && ni |', () => {
@@ -97,6 +102,18 @@ describe('serveur tel que déployé', () => {
     expect(await res.text()).toContain('Télé Malbrume');
   });
 
+  it('GET /download : page GameNight avec l\'adresse publique, l\'artefact et le client télé', async () => {
+    const res = await fetch(`${base}/download`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toMatch(/^text\/html/);
+    const html = await res.text();
+    expect(html).toContain('<title>GameNight');
+    expect(html).toContain('https://malbrume.onrender.com/tv/');
+    expect(html).toContain('GameNight-debug.apk');
+    expect(html).toContain('Nuit à Malbrume');
+    expect(html).not.toContain('Manette Malbrume');
+  });
+
   it('CORS : la WebView Capacitor et PUBLIC_URL sont autorisées, une origine inconnue ne l\'est pas', async () => {
     const handshake = (origin) =>
       fetch(`${base}/socket.io/?EIO=4&transport=polling`, { headers: { Origin: origin } });
@@ -112,9 +129,9 @@ describe('serveur tel que déployé', () => {
   });
 });
 
-// Adresse de production réelle (service Render « nuit-a-malbrume ») : tests purs, sans serveur.
-describe('origine et QR en production (https://nuit-a-malbrume.onrender.com)', () => {
-  const PROD = 'https://nuit-a-malbrume.onrender.com';
+// Adresse de production réelle (service Render « game-night ») : tests purs, sans serveur.
+describe('origine et QR en production (https://game-night.onrender.com)', () => {
+  const PROD = 'https://game-night.onrender.com';
   const verdict = (check, origin) => {
     let allowed;
     check(origin, (_err, ok) => {
@@ -130,18 +147,44 @@ describe('origine et QR en production (https://nuit-a-malbrume.onrender.com)', (
     expect(verdict(check, 'https://site-inconnu.example.org')).toBe(false);
   });
 
-  it('QR : avec RENDER_EXTERNAL_URL (PUBLIC_URL absente), joinUrl commence par https://nuit-a-malbrume.onrender.com/?code=', () => {
+  it('QR : avec RENDER_EXTERNAL_URL (PUBLIC_URL absente), joinUrl commence par https://game-night.onrender.com/?code=', () => {
     const base = publicBaseUrl(PROD, {});
     expect(base).toBe(PROD);
     const joinUrl = `${base}/?code=KFTR`;
-    expect(joinUrl).toBe('https://nuit-a-malbrume.onrender.com/?code=KFTR');
+    expect(joinUrl).toBe('https://game-night.onrender.com/?code=KFTR');
     expect(joinUrl).not.toMatch(/localhost|127\.0\.0\.1|192\.168\./);
   });
 
   it('QR : sans variable, l\'hôte transmis par Render (x-forwarded-host, https) donne la même adresse', () => {
     const handshake = {
-      headers: { host: 'nuit-a-malbrume.onrender.com', 'x-forwarded-host': 'nuit-a-malbrume.onrender.com', 'x-forwarded-proto': 'https' }
+      headers: { host: 'game-night.onrender.com', 'x-forwarded-host': 'game-night.onrender.com', 'x-forwarded-proto': 'https' }
     };
     expect(publicBaseUrl(null, handshake)).toBe(PROD);
+  });
+
+  it('/download : sans variable, l\'adresse par défaut est celle de production, et elle est échappée', () => {
+    expect(downloadPage()).toContain(`${PROD}/tv/`);
+    expect(downloadPage('https://a.example.org/"<x>')).not.toContain('"<x>');
+  });
+});
+
+// Renommage GameNight : l'ancienne adresse Render ne doit plus apparaître dans le dépôt.
+describe('ancienne adresse Render', () => {
+  const OLD = ['nuit-a-malbrume', 'onrender', 'com'].join('.');
+  const SKIP = new Set(['node_modules', '.git', 'dist', 'build', '.gradle', 'public']);
+  const TEXT = /\.(js|jsx|json|md|yml|yaml|html|css|xml|gradle|txt)$/i;
+
+  const walk = (dir, found) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (SKIP.has(entry.name)) continue;
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path, found);
+      else if (TEXT.test(entry.name) && readFileSync(path, 'utf8').includes(OLD)) found.push(path);
+    }
+    return found;
+  };
+
+  it('aucun fichier ne contient plus l\'ancienne adresse', () => {
+    expect(walk(root, [])).toEqual([]);
   });
 });
