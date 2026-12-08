@@ -396,9 +396,18 @@ describe('recette : les 7 fins avec la télé et les téléphones', () => {
       expect(simulated, 'durée simulée trop longue').toBeLessThanOrEqual(LIMITS.GAME_MAX_SECONDS / 60);
       expect(Math.abs(simulated - declared), 'les deux mesures divergent').toBeLessThanOrEqual(2);
 
+      // Plateforme GameNight (T-45, écran TV de T-46 : src/game/screens/Menu.jsx, MenuLobby) :
+      // relancer ramène la salle au menu des jeux, avec les mêmes joueurs. Les trois chaînes
+      // ci-dessous n'existent que dans MenuLobby ; l'écran de fin doit avoir disparu et
+      // l'ancien salon « Rejoignez la partie » (PreGame.jsx) ne doit plus s'afficher.
       await game.phones[0].restart();
       await game.flush();
-      expect(game.snapshot()).toContain('Rejoignez la partie');
+      const menu = game.snapshot();
+      expect(menu).toContain('Les jeux');
+      expect(menu).toContain('Scores de la salle');
+      expect(menu).toContain('choisit le jeu sur son téléphone');
+      expect(menu).not.toContain(ending.title);
+      expect(menu).not.toContain('Rejoignez la partie');
     },
     60_000 // parties v2 plus longues : chaque écran intermédiaire est rendu
   );
