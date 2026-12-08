@@ -1,4 +1,4 @@
-// Registre des modules de jeu (docs/architecture.md §16, docs/protocol.md §16).
+// Registre des modules de jeu (docs/architecture.md §20,docs/protocol.md §16).
 // Chaque dossier de packages/games/ contient un index.js dont l'export par défaut respecte le
 // contrat ci-dessous. Le serveur vérifie le contrat au chargement : un module invalide est refusé.
 //

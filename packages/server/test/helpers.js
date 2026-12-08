@@ -102,7 +102,8 @@ export async function startTestServer(options = {}) {
     publicUrl: options.publicUrl ?? 'https://malbrume.example.org',
     phoneDist: options.phoneDist ?? join(here, 'pas-de-build'),
     tvDist: options.tvDist ?? join(here, 'pas-de-build'),
-    logger: silentLogger,
+    logger: options.logger ?? silentLogger,
+    games: options.games,
     manager: { clock: time.clock, timers: time.timers, random: seededRandom(options.seed ?? 7), ...(options.manager || {}) }
   });
   const port = await server.listen(0, '127.0.0.1');

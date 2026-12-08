@@ -12,6 +12,7 @@ import { attachGateway, publicBaseUrl } from './gateway.js';
 import { downloadPage } from './download.js';
 import { loadServerCatalog } from './catalog.js';
 import { PROTOCOL_VERSION } from './validation.js';
+import { createRegistry, defaultGameModules } from './games.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_PHONE_DIST = resolve(here, '..', '..', 'client-phone', 'dist');
@@ -64,6 +65,8 @@ function serveClient(app, base, dist, label) {
  * @param {string} [options.tvDist] build du client télé (servi sur /tv/)
  * @param {number} [options.sweepIntervalMs] période du nettoyage des salles inactives
  * @param {object} [options.manager] options passées au RoomManager (clock, random, délais…)
+ * @param {object[]} [options.games] modules de jeu ajoutés à ceux de packages/games (tests)
+ * @param {Map<string, object>} [options.registry] registre complet, à la place du registre par défaut
  * @param {Console} [options.logger]
  */
 export function createGameServer(options = {}) {
@@ -81,7 +84,9 @@ export function createGameServer(options = {}) {
     next();
   });
 
-  const manager = new RoomManager({ catalog, logger, ...(options.manager || {}) });
+  // Registre des jeux : modules de packages/games/* (aventure comprise), plus ceux fournis (tests).
+  const registry = options.registry ?? createRegistry([...defaultGameModules, ...(options.games ?? [])]);
+  const manager = new RoomManager({ catalog, logger, registry, ...(options.manager || {}) });
 
   app.get('/health', (req, res) => {
     // Lecture publique (compteurs seulement) : l'APK TV l'interroge depuis https://localhost.
@@ -91,6 +96,7 @@ export function createGameServer(options = {}) {
       protocol: PROTOCOL_VERSION,
       uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
       adventures: catalog.size,
+      games: registry.size,
       ...manager.stats()
     });
   });

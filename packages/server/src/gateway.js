@@ -176,7 +176,7 @@ export function attachGateway(io, manager, options = {}) {
       manager.attachTv(room, socket.id);
       bindTv(socket, room);
       const joinUrl = `${publicBaseUrl(options.publicUrl, socket.handshake)}/?code=${room.code}`;
-      reply({ ok: true, code: room.code, tvToken: room.tvToken, joinUrl });
+      reply({ ok: true, code: room.code, tvToken: room.tvToken, joinUrl, games: manager.menuGames() });
       socket.emit('room:state', manager.roomState(room));
     });
 
@@ -250,7 +250,45 @@ export function attachGateway(io, manager, options = {}) {
       return undefined;
     });
 
-    // --- Téléphone : actions de jeu -------------------------------------------
+    // --- Téléphone : menu de la plateforme et modules de jeu (protocol §16) ----
+
+    on('menu:list', (p, reply) => {
+      playerSession(socket);
+      reply({ ok: true, games: manager.menuGames() });
+    });
+
+    on('menu:select', (p, reply) => {
+      const gameId = identifier(p.gameId, 'Jeu');
+      const settings = p.settings === undefined || p.settings === null ? {} : payloadObject(p.settings);
+      const { room, playerId } = playerSession(socket);
+      const r = manager.selectGame(room, playerId, gameId, settings);
+      if (r.error) return reply(errorReply(r.error.code, r.error.message));
+      reply({ ok: true, ...(r.ack || {}) });
+      manager.route(room, r.messages, r.now);
+      return undefined;
+    });
+
+    on('menu:return', (p, reply) => {
+      const { room, playerId } = playerSession(socket);
+      const r = manager.returnToMenu(room, playerId);
+      if (r.error) return reply(errorReply(r.error.code, r.error.message));
+      reply({ ok: true });
+      manager.route(room, r.messages, r.now);
+      return undefined;
+    });
+
+    on('game:action', (p, reply) => {
+      const type = identifier(p.type, 'Action');
+      const data = p.data === undefined || p.data === null ? {} : payloadObject(p.data);
+      const { room, playerId } = playerSession(socket);
+      const r = manager.gameAction(room, playerId, type, data);
+      if (r.error) return reply(errorReply(r.error.code, r.error.message));
+      reply({ ok: true, ...(r.ack || {}) });
+      manager.route(room, r.messages, r.now);
+      return undefined;
+    });
+
+    // --- Téléphone : actions de jeu (aventure) --------------------------------
 
     for (const [event, toAction] of Object.entries(GAME_EVENTS)) {
       on(event, (p, reply) => {

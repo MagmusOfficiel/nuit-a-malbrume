@@ -907,3 +907,129 @@ Effets système, déclenchés par la télé elle-même (jamais écrits dans une 
 | `sfx_sys_mort` | `death:announce` (en plus du `sfx` éventuel de l'événement) |
 
 Le manifeste `assets/sounds/sounds.json` donne pour chaque repère : `id`, `fichier`, `type` (`ambiance`, `musique`, `effet`), `boucle` et `volume` conseillé (0 à 100, à multiplier par le volume de la salle). Pour les boucles, il ajoute `debutBoucle` et `finBoucle` en secondes : la télé doit boucler entre ces deux points (Web Audio, `loop`, `loopStart`, `loopEnd`). Une simple balise `<audio loop>` rejouerait la marge et ferait entendre un raccord.
+
+## 16. Plateforme multi-jeux : menu, jeux, scores
+
+La salle survit aux parties. Après avoir rejoint, l'hôte choisit un **jeu** et ses **réglages** sur son téléphone ; en fin de partie, il ramène le groupe au **menu** sans quitter la salle. Joueurs, jetons et scores sont conservés. Le contrat des modules de jeu est décrit dans `docs/architecture.md` §20.
+
+L'aventure garde tous ses événements (§4 à §15). Les autres modules passent par `game:action`, `game:state` et `game:private`.
+
+### Récapitulatif
+
+| Événement | Sens | Qui | Rôle |
+|---|---|---|---|
+| `menu:list` | C→S | joueur | Liste des jeux (accusé `{ ok, games }`) |
+| `menu:select` | C→S | hôte | Choisit un jeu et ses réglages depuis le menu |
+| `menu:return` | C→S | hôte | Revient au menu (fin de partie, ou aventure pas encore lancée) |
+| `game:action` | C→S | joueur | Action de jeu d'un module autre que l'aventure |
+| `game:selected` | S→C | Salle | Jeu choisi, avec ses réglages validés |
+| `game:state` | S→C | Salle | Vue publique du module actif (télé et téléphones) |
+| `game:private` | S→C | **Joueur ciblé** | Vue privée du module actif, pour ce seul joueur |
+| `scores:update` | S→C | Salle | Points gagnés à la fin d'une partie et totaux cumulés |
+| `menu:opened` | S→C | Salle | Retour au menu, avec la liste des jeux |
+
+### Liste des jeux (`games`)
+
+Elle figure dans l'accusé de `tv:create`, dans `session:sync`, dans `menu:opened` et dans l'accusé de `menu:list`.
+
+```json
+[
+  {
+    "id": "aventure", "name": "Aventure", "description": "…", "minPlayers": 2, "maxPlayers": 6,
+    "settings": [
+      { "id": "adventureId", "label": "Aventure", "type": "select", "min": null, "max": null,
+        "options": [{ "value": "nuit-a-malbrume", "label": "Nuit à Malbrume" }], "default": null, "optional": true },
+      { "id": "assignMode", "label": "Personnages", "type": "select", "options": [{ "value": "random", "label": "Au hasard" }, { "value": "choice", "label": "Au choix" }], "default": null, "optional": true }
+    ]
+  }
+]
+```
+
+Types de réglage : `integer` (avec `min` et `max`), `select` (avec `options`) et `boolean`. Un réglage absent prend sa valeur `default`. S'il n'a pas de défaut et n'est pas `optional`, il est obligatoire.
+
+### `menu:select` (C→S, hôte)
+
+```json
+{ "gameId": "aventure", "settings": { "adventureId": "nuit-a-malbrume", "assignMode": "choice" } }
+```
+
+Accusé : `{ "ok": true, "gameId": "aventure" }`. Le serveur vérifie, dans cet ordre :
+
+1. l'expéditeur est l'hôte (`NOT_HOST`) ;
+2. la salle est au menu (`WRONG_PHASE`) ;
+3. le jeu existe (`UNKNOWN_GAME`) ;
+4. le nombre de joueurs est compris entre `minPlayers` et `maxPlayers` du jeu (`PLAYER_COUNT_MISMATCH`) ;
+5. les réglages sont valides : clés connues, types et bornes (`BAD_REQUEST`).
+
+**Aventure.** `menu:select` remplace `host:openAdventures`, qui reste accepté. Sans `adventureId`, la salle passe en `adventureSelect`. Avec `adventureId`, elle passe en `characterAssign`, et `assignMode` s'applique s'il est fourni. Ensuite, le déroulement ne change pas (§4 à §15).
+
+**Autre module.** Le serveur émet `game:selected`, puis `room:state` avec `phase: "game"`, puis `game:state` à la salle et un `game:private` par joueur.
+
+### `game:action` (C→S, joueur)
+
+```json
+{ "type": "VOTE", "data": { "choiceId": "nord" } }
+```
+
+`type` est un identifiant de 1 à 64 caractères, que le module doit déclarer dans `actions`. `data` est un objet simple, validé par le module. Accusé : `{ "ok": true, ... }`, avec les champs `ack` éventuels du module. Refus possibles :
+
+- `WRONG_PHASE` : aucun module en cours ;
+- `BAD_REQUEST` : action inconnue du module ;
+- un code propre au module.
+
+### `game:state` (S→C, Salle)
+
+```json
+{ "gameId": "sondage", "view": { "...": "vue publique du module" } }
+```
+
+Il est émis après chaque action, minuteur ou changement de présence traité par le module. La vue publique ne contient **jamais** d'information réservée à un joueur. Les échéances y figurent en temps absolu (horloge du serveur, ms).
+
+### `game:private` (S→C, Joueur ciblé)
+
+```json
+{ "gameId": "sondage", "view": { "secretWord": "LANTERNE", "myChoiceId": null } }
+```
+
+Il n'est envoyé qu'au salon `player:<code>:<playerId>`, qui ne contient que le socket courant du joueur, et seulement quand sa vue a changé. `session:sync` en porte la dernière version (`gamePrivate`).
+
+### `scores:update` (S→C, Salle)
+
+```json
+{ "gameId": "aventure", "name": "Aventure", "gained": { "p1": 10, "p2": 0 }, "totals": { "p1": 13, "p2": 2 } }
+```
+
+Il est émis une fois par partie, quand elle se termine (pour l'aventure : à `ending:show`). Les totaux s'additionnent d'un jeu à l'autre tant que la salle existe. Un joueur qui quitte la salle perd ses points. Barème de l'aventure : 10 points par joueur dont le personnage survit.
+
+### `menu:return` (C→S, hôte)
+
+Charge utile vide. Le retour au menu est accepté :
+
+- quand la partie du module actif est terminée ;
+- pour l'aventure, en `ending` (comme `game:restart`) et avant le lancement (`adventureSelect`, `characterAssign`).
+
+Sinon, le refus est `WRONG_PHASE`. Le serveur émet `room:state` (`phase: "lobby"`, `menu: true`), puis `menu:opened` `{ games }`.
+
+### Champs ajoutés à `room:state` et `session:sync`
+
+`room:state` (et `session:sync.room`) :
+
+| Champ | Contenu |
+|---|---|
+| `phase` | `"game"` pendant un module autre que l'aventure ; sinon, la phase de l'aventure (`lobby` = menu) |
+| `menu` | `true` quand la salle est au menu |
+| `game` | `{ id, name, settings, over }` du jeu en cours (aventure comprise), ou `null` au menu |
+| `scores` | `{ [playerId]: points }` cumulés |
+
+`session:sync` ajoute `games`, `menu`, `game`, `scores`, `gameState` (vue publique du module actif, ou `null`) et `gamePrivate` (vue privée de ce joueur, `null` pour la télé). `deadline` est celle du minuteur du module actif s'il y en a un. La reprise par jeton (`player:resume`, `tv:resume`) renvoie donc l'état complet dans tous les états : menu, aventure, autre jeu, fin de partie.
+
+### Pendant un module autre que l'aventure
+
+- `player:join` est refusé (`GAME_IN_PROGRESS`), jusqu'au retour au menu.
+- `player:leave` est refusé (`WRONG_PHASE`) tant que la partie n'est pas terminée.
+- Les événements de l'aventure (§4 à §13) sont refusés (`WRONG_PHASE`), sauf `audio:set`.
+- Coupure, absence après 15 s et transmission du rôle d'hôte fonctionnent comme dans l'aventure (§11). Le module en est prévenu, pour ne plus attendre le vote d'un absent.
+
+### Information secrète
+
+Les événements `secret:reveal`, `puzzle:private`, `action:result`, `action:expired`, `inventory:update`, `player:state` et `game:private` ne partent **que** vers le salon d'un joueur. Le serveur refuse d'émettre l'un d'eux vers la salle ou la télé (`PRIVATE_EVENTS` dans `packages/server/src/rooms.js`). Le test `packages/server/test/secrets-generiques.test.js` le vérifie pour tous les jeux.

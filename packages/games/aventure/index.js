@@ -2,7 +2,7 @@
 // Il enveloppe le moteur pur @malbrume/engine sans rien lui retirer : votes, actions
 // personnelles, énigmes, objets, secrets, son et image restent gérés par le moteur.
 //
-// Particularité (module « de base », docs/architecture.md §16) : l'état du moteur porte aussi la
+// Particularité (module « de base », docs/architecture.md §20) : l'état du moteur porte aussi la
 // salle (joueurs, hôte, connexions). Sa phase « lobby » sert de menu de la plateforme ; les autres
 // modules partagent cette liste de joueurs pendant que le moteur reste au menu.
 
@@ -60,7 +60,7 @@ function reduceAll(state, actions, env) {
 const aventure = {
   id: 'aventure',
   name: 'Aventure',
-  description: "Une histoire à choix : la majorité décide, les énigmes se résolvent ensemble, et tout le monde n'en sortira pas vivant.",
+  description: "Une histoire à choix : la majorité décide, les énigmes se résolvent ensemble, et chaque décision peut coûter une vie.",
   minPlayers: RULES.MIN_PLAYERS,
   maxPlayers: RULES.MAX_PLAYERS,
   /** Module de base : son état porte la salle (voir l'en-tête). */

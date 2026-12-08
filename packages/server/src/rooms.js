@@ -116,6 +116,7 @@ export class RoomManager {
       gameRuns: 0,
       scores: {}, // playerId -> points cumulés d'un jeu à l'autre
       history: [], // { gameId, name, gained } par partie terminée
+      menuHighlight: null, // jeu que l'hôte regarde dans le menu (mis en avant sur la télé)
       tvToken: this.uuid(),
       tvSocketId: null,
       tokens: new Map(), // jeton -> playerId
@@ -218,7 +219,7 @@ export class RoomManager {
   }
 
   // -------------------------------------------------------------------------
-  // Plateforme : menu, modules de jeu, scores (docs/architecture.md §16)
+  // Plateforme : menu, modules de jeu, scores (docs/architecture.md §20)
   // -------------------------------------------------------------------------
 
   /** Entrées du menu (sans fonctions), pour la télé et les téléphones. */
@@ -265,9 +266,25 @@ export class RoomManager {
       ...payload,
       phase: room.game ? 'game' : payload.phase,
       menu: !room.game && this.base.isMenu(room.state),
+      menuHighlight: room.menuHighlight ?? null,
       game: this.currentGame(room),
       scores: { ...room.scores }
     };
+  }
+
+  /**
+   * L'hôte parcourt le menu sur son téléphone : le jeu regardé est mis en avant sur la télé
+   * (menu:highlight). `gameId` null efface la mise en avant. Ne route pas les messages.
+   */
+  highlightGame(room, playerId, gameId) {
+    const now = this.clock();
+    const host = room.state.players.find((p) => p.id === playerId);
+    if (!host) return failure('BAD_REQUEST', 'Joueur inconnu.', now);
+    if (!host.isHost) return failure('NOT_HOST', "Seul l'hôte peut faire cela.", now);
+    if (room.game || !this.base.isMenu(room.state)) return failure('WRONG_PHASE', "Le menu n'est pas ouvert.", now);
+    if (gameId !== null && !this.registry.has(gameId)) return failure('UNKNOWN_GAME', 'Jeu inconnu.', now);
+    room.menuHighlight = gameId;
+    return { error: null, messages: [{ to: 'room', event: 'menu:highlight', payload: { gameId } }], ack: null, now };
   }
 
   /** Ajoute les points d'une partie terminée aux scores cumulés et prépare scores:update. */
@@ -364,6 +381,7 @@ export class RoomManager {
       if (r.error) return { error: r.error, messages: [], ack: null, now };
       room.state = r.state;
       room.baseSettings = { ...settings };
+      room.menuHighlight = null;
       this.syncGameTimer(room);
       return { error: null, messages: [selected, ...r.messages], ack: { gameId: mod.id }, now };
     }
@@ -379,6 +397,7 @@ export class RoomManager {
     if (!r || r.error) return failure(r?.error?.code ?? 'BAD_REQUEST', r?.error?.message ?? 'Lancement impossible.', now);
     room.gameRuns += 1;
     room.game = { id: mod.id, module: mod, state: r.state, settings, run: room.gameRuns, scored: false, privateCache: new Map() };
+    room.menuHighlight = null;
     const messages = [selected, { to: 'room', event: 'room:state', payload: roomStatePayload(room.state) }, ...(r.messages || [])];
     messages.push(...this.moduleViews(room, ctx));
     if (mod.isOver(room.game.state)) {
@@ -410,6 +429,7 @@ export class RoomManager {
     if (!host) return failure('BAD_REQUEST', 'Joueur inconnu.', now);
     if (!host.isHost) return failure('NOT_HOST', "Seul l'hôte peut faire cela.", now);
     const opened = { to: 'room', event: 'menu:opened', payload: { games: this.menuGames() } };
+    room.menuHighlight = null;
     if (room.game) {
       if (!room.game.module.isOver(room.game.state)) return failure('WRONG_PHASE', "La partie n'est pas terminée.", now);
       room.game = null;

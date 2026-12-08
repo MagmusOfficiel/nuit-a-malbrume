@@ -526,3 +526,104 @@ Pour un détenteur d'objet qui n'est pas connu d'avance (plusieurs `giveItem` po
 | Une énigme v2 sans aucun indice lié à un objet ou à un personnage (`item`, `about`, `holderOf` ou `for`), ou, hors type `code` (erreur dans ce cas), sans `reasoning` | Avertissement |
 | Une fin peut être atteinte sans avoir rencontré aucun danger | Erreur |
 | Un choix masqué pour tous les personnages | Erreur |
+
+## 20. Plateforme multi-jeux : registre, menu, scores, moteur de vote
+
+Une salle accueille plusieurs jeux à la suite avec les mêmes joueurs : menu → jeu → menu → autre jeu. Les événements sont décrits dans `docs/protocol.md` §16.
+
+### 20.1 Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `packages/games/<id>/index.js` | Un module de jeu par dossier (export par défaut). `aventure/` enveloppe le moteur `@malbrume/engine` |
+| `packages/server/src/games.js` | Contrat de module (`checkGameModule`), registre (`createRegistry`, `loadGameModules`), réglages de l'hôte (`resolveSettings`), entrée du menu (`menuEntry`) |
+| `packages/server/src/rooms.js` | `RoomManager` : menu, module actif, minuteur, scores cumulés, vues publiques et privées, garde-fou `PRIVATE_EVENTS` |
+| `packages/server/src/gateway.js` | Événements `menu:list`, `menu:select`, `menu:return`, `game:action` |
+| `packages/engine/src/vote.js` | Moteur de vote réutilisable, exporté par `@malbrume/engine` sous `vote` |
+
+Au démarrage, le serveur charge tous les dossiers de `packages/games/` (`await import`). Un module qui ne respecte pas le contrat, ou un identifiant en double, empêche le démarrage avec un message clair. Les tests ajoutent des modules par l'option `games` de `createGameServer` (module factice `packages/server/test/fixtures/sondage.js`).
+
+### 20.2 Contrat d'un module de jeu
+
+Toutes les fonctions sont **pures** : elles ne font aucune I/O et n'appellent ni `Date.now()` ni `Math.random()`. L'heure et l'aléa arrivent par `now` et `random`, ce qui rend les tests déterministes.
+
+| Membre | Forme | Rôle |
+|---|---|---|
+| `id` | `[a-z0-9-]{1,32}` | Identifiant unique |
+| `name`, `description` | texte | Affichés dans le menu |
+| `minPlayers`, `maxPlayers` | entiers | Nombre de joueurs accepté, vérifié à `menu:select` |
+| `settings` | tableau, ou `({ catalog }) => tableau` | Réglages de l'hôte : `{ id, label, type: 'integer'\|'select'\|'boolean', min, max, options, default, optional }` |
+| `createState({ players, settings, hostId, now, random, catalog })` | → `{ state, messages?, error? }` | Création de l'état d'une partie |
+| `actions` | `{ [type]: (state, action, ctx) => résultat }` | Actions joueur. `action = { type, playerId, data, now }` |
+| `onTimeout(state, timerId, ctx)` | facultatif | Minuteur échu |
+| `onPlayersChanged(state, ctx)` | facultatif | Connexion, absence, départ, changement d'hôte |
+| `publicView(state, ctx)` | → objet | Vue de la télé et de toute la salle, sans aucun secret |
+| `privateView(state, playerId, ctx)` | → objet ou `null` | Vue d'un seul joueur |
+| `isOver(state)` | → booléen | La partie est terminée |
+| `scores(state, ctx)` | → `{ [playerId]: points }` | Points gagnés pendant la partie |
+
+Un résultat a la forme `{ state, messages?, error?: { code, message }, ack? }`. En cas d'`error`, l'état est inchangé. Un message a la forme `{ to: 'room' | 'tv' | { playerId }, event, payload }`.
+
+Le contexte vaut `ctx = { players, settings, now, random, catalog }`. `players` est une copie de la liste de la salle : `{ id, name, connected, away, isHost }`.
+
+**Minuteur.** Le module pose `state.timer = { id, durationMs }` et `state.timerDeadline`, une échéance absolue. Le serveur arme un seul `setTimeout` par salle, puis appelle `onTimeout` avec cet `id`. Chaque nouveau minuteur doit avoir un `id` nouveau.
+
+**Diffusion.** Après chaque appel, le serveur envoie :
+
+1. les `messages` du module ;
+2. `game:state`, la vue publique, à la salle ;
+3. `game:private`, à chaque joueur dont la vue privée a changé, sur son seul salon.
+
+Quand `isOver` devient vrai, il ajoute une fois `scores:update`, puis `room:state`.
+
+### 20.3 Le module « aventure », module de base
+
+L'aventure garde toutes ses fonctions : votes, actions personnelles, énigmes, objets, secrets, son et image. Elle reste pilotée par ses événements dédiés et par le moteur `@malbrume/engine`, inchangé à part l'extraction du vote. Le module `packages/games/aventure` l'expose selon le contrat :
+
+- `createState` ouvre le choix d'aventure et applique les réglages ;
+- `actions` transmet chaque type au moteur ;
+- `publicView` et `privateView` renvoient `buildSync` pour la télé ou pour le joueur ;
+- `isOver` vaut vrai en phase `ending` ;
+- `scores` donne 10 points par joueur dont le personnage survit.
+
+**Choix de conception.** C'est le module de base (`base: true`) : son état porte aussi la **salle**, c'est-à-dire les joueurs, l'hôte, les connexions et l'absence. Le moteur gère déjà tout cela dans toutes ses phases, et des centaines de tests le couvrent. Sa phase `lobby` sert donc de menu. Pendant un autre module, le moteur reste au `lobby` et ne reçoit plus que la présence et le son (`ALWAYS_ALLOWED` dans `rooms.js`). Les autres modules lisent la liste des joueurs dans `ctx.players`.
+
+Le module de base fournit en plus `createRoomState`, `reduce`, `returnToMenu`, `isMenu` et `isActive`. Un seul module peut être de base, et c'est toujours `aventure`.
+
+### 20.4 Salle, menu et scores
+
+| État de la salle | `room.state.phase` | `room.game` | `room:state.phase` |
+|---|---|---|---|
+| Menu | `lobby` | `null` | `lobby` (`menu: true`) |
+| Aventure | `adventureSelect` … `ending` | `null` | phase de l'aventure |
+| Autre module | `lobby` | `{ id, module, state, settings, run, scored }` | `game` |
+
+- **Retour au menu.** Pour l'aventure, `menu:return` applique `RESTART` en fin de partie, ou `BACK` avant le lancement. Pour un autre module, il exige `isOver` et efface `room.game`. Les joueurs, les jetons et les `playerId` sont conservés.
+- **Scores.** `room.scores` (`playerId → points`) s'additionne à chaque fin de partie. `room.history` garde les points de chaque partie. Un joueur qui quitte la salle perd ses points.
+- **Arrivées et départs.** Pendant un autre module, `player:join` est refusé. `player:leave` n'est permis qu'une fois la partie terminée.
+- **Reprise.** `session:sync` contient l'état de la salle, la liste des jeux, le jeu en cours, les vues publique et privée du module et les scores. Une reprise rend donc l'état complet dans tous les cas.
+- **Nettoyage.** `reclaimRoom` ne sacrifie jamais une salle qui a un module en cours.
+
+### 20.5 Moteur de vote réutilisable (`vote.js`)
+
+Il applique les règles du cahier des charges (§2, « Votes ») :
+
+| Fonction | Rôle |
+|---|---|
+| `openVote({ voteId, choices, voterIds, durationMs = 120 000, now })` | Ouvre un vote. Le minuteur est réglable et l'échéance absolue |
+| `castVote(vote, voterId, choiceId)` | Enregistre un vote, qu'on peut changer tant que le vote est ouvert. Refuse avec `STALE` ou `NOT_ALLOWED` |
+| `isComplete(vote, expectedVoterIds)` et `allVoted` | Clôture dès que tous les votants vivants attendus ont voté |
+| `decideVote({ choiceIds, ballots, random, noVotePool })` | Majorité, égalité tirée au hasard (`tiebreak` : `coin` pour 2 choix, `roulette` pour 3 et plus), personne n'a voté → hasard |
+| `closeVote(vote, { random, reason })` | Dépouillement, répartition (`tally` avec `playerIds`) et raison |
+| `randomIndex`, `pickRandom`, `tiebreakFor`, `votedIds` | Outils communs |
+
+Le moteur de l'aventure s'en sert pour `decideVote`, `tiebreakFor`, `allVoted` et le tirage. L'aléa est consommé exactement comme avant, donc les parties simulées et les 7 fins restent identiques. Les règles propres à l'aventure restent dans `engine.js` : choix réservés, décision solitaire, choix imposé par l'histoire.
+
+### 20.6 Information secrète
+
+Une information privée ne part que vers le salon `player:<code>:<playerId>`. `attachPlayer` et `session:replaced` garantissent que ce salon ne contient que le socket courant du joueur. `route()` refuse tout événement de `PRIVATE_EVENTS` adressé à `room` ou `tv`, et le consigne en erreur.
+
+`packages/server/test/secrets-generiques.test.js` intercepte toutes les émissions d'une séquence aventure → module factice, reprise comprise. Il vérifie :
+
+- que chaque émission privée vise un salon qui ne contient que le socket de son joueur ;
+- qu'aucun secret n'apparaît chez un autre client ni sur la télé.
