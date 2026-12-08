@@ -335,10 +335,20 @@ export class RoomManager {
     return { error: null, messages, ack: r.ack ?? null, now };
   }
 
-  /** game:state pour toute la salle, game:private pour chaque joueur dont la vue a changé. */
+  /**
+   * game:state pour toute la salle si la vue publique a changé, game:private pour chaque joueur
+   * dont la vue a changé. Anti-triche : une action secrète (nuit des Loups, etc.) qui ne change
+   * pas la vue publique ne produit aucune émission vers la salle, donc aucun signal de timing.
+   */
   moduleViews(room, ctx) {
     const g = room.game;
-    const messages = [{ to: 'room', event: 'game:state', payload: { gameId: g.id, view: g.module.publicView(g.state, ctx) } }];
+    const messages = [];
+    const publicView = g.module.publicView(g.state, ctx);
+    const publicKey = JSON.stringify(publicView);
+    if (g.publicCache !== publicKey) {
+      g.publicCache = publicKey;
+      messages.push({ to: 'room', event: 'game:state', payload: { gameId: g.id, view: publicView } });
+    }
     for (const p of room.state.players) {
       const view = g.module.privateView(g.state, p.id, ctx) ?? null;
       const key = JSON.stringify(view);
