@@ -1104,3 +1104,68 @@ Elle contient `me` (`roleId`, `role` : nom, camp, description, but), puis selon 
 Les amoureux gagnent s'ils sont les deux seuls survivants. Les villageois gagnent quand plus aucun loup ne vit. Les loups gagnent quand ils sont au moins aussi nombreux que les autres vivants. Si les amoureux meurent, ils meurent ensemble (cause `chagrin`).
 
 Barème : 2 points par membre du camp vainqueur, 1 de plus s'il est vivant ; 3 points par amoureux vainqueur.
+
+## 18. Meurtre au manoir (module `manoir`)
+
+Le module est dans `packages/games/manoir/`. `moteur.js` est le moteur pur (horloge et aléa injectés), `index.js` est l'adaptateur au contrat de module, et `content/manoir.json` contient les 6 suspects, les 6 armes, les 9 pièces et le plan. Il se joue de 3 à 6 joueurs. Tests : `packages/games/test/manoir-moteur.test.js` et `packages/server/test/manoir-socket.test.js`.
+
+Au lancement, le serveur tire une solution secrète (un suspect, une arme, une pièce). Les 18 autres cartes sont distribuées une à une dans l'ordre de jeu, donc les mains diffèrent d'une carte au plus. Chaque joueur reçoit un pion (un suspect) posé sur sa case de départ. Le premier joueur est tiré au hasard.
+
+### Réglages (`menu:select`)
+
+| Réglage | Type | Défaut | Rôle |
+|---|---|---|---|
+| `des` | entier 1 à 2 | 1 | Nombre de dés lancés |
+| `tourSecondes` | 30 à 300 | 120 | Durée d'un tour ; à l'échéance, le joueur suivant prend la main |
+| `refutationSecondes` | 15 à 120 | 45 | Temps pour montrer une carte ; à l'échéance, une carte possible est tirée au hasard |
+
+### Phases et tour (`view.phase`, `view.tour.etape`)
+
+- `tour`, avec l'étape `debut` : `LANCER`, ou `PASSAGE` depuis une pièce qui a un passage secret, ou `HYPOTHESE` si le pion du joueur a été appelé dans sa pièce depuis son dernier tour.
+- `tour`, avec l'étape `deplacement` : `DEPLACER` vers une destination de `view.tour.destinations`.
+- `tour`, avec l'étape `hypothese` : le joueur vient d'entrer dans une pièce. Il peut faire une `HYPOTHESE` ou `FINIR_TOUR`.
+- `refutation` : le réfuteur choisit sa carte (`MONTRER`).
+- `tour`, avec l'étape `apres` : il ne reste que `FINIR_TOUR`.
+- `fin`.
+
+**Déplacement :** le dé donne un nombre de pas maximal (on peut s'arrêter avant). Les cases de couloir occupées par un autre pion bloquent le passage. Sortir d'une pièce par une porte coûte un pas. Entrer dans une pièce coûte un pas et termine le déplacement. On ne peut pas revenir dans la pièce qu'on vient de quitter. S'arrêter dans un couloir ne permet pas d'hypothèse.
+
+**Hypothèse :** elle désigne un suspect et une arme, dans la pièce où se trouve le pion. Le pion du suspect nommé est amené dans cette pièce ; si c'est le pion d'un joueur, celui-ci pourra y formuler une hypothèse à son prochain tour sans lancer le dé. On interroge ensuite les autres joueurs dans l'ordre de jeu, en partant de celui qui suit l'enquêteur. Le premier qui détient au moins une des trois cartes doit en choisir une. Les joueurs éliminés réfutent aussi. Si un joueur a quitté la salle, une de ses cartes est montrée pour lui.
+
+**Accusation :** elle est possible à tout moment, même hors de son tour, pour tout joueur encore en lice. Une accusation juste fait gagner son auteur et termine la partie. Une accusation fausse élimine son auteur de l'enquête : il ne joue plus et ne peut plus accuser, mais il garde ses cartes et continue à réfuter. La solution ne lui est pas révélée. Si c'était son tour, ce tour s'arrête, réfutation en cours comprise. Quand tous les joueurs sont éliminés, la partie se termine sans gagnant.
+
+### Actions (`game:action`)
+
+| `type` | `data` | Qui, quand |
+|---|---|---|
+| `LANCER` | `{}` | Joueur dont c'est le tour, étape `debut` |
+| `PASSAGE` | `{}` | Joueur dont c'est le tour, étape `debut`, dans une pièce reliée par un passage secret |
+| `DEPLACER` | `{ x, y }` ou `{ pieceId }` | Joueur dont c'est le tour, étape `deplacement`, vers une destination proposée |
+| `HYPOTHESE` | `{ suspectId, armeId }` | Joueur dont c'est le tour, dans une pièce (étape `hypothese`, ou `debut` s'il a été appelé) |
+| `MONTRER` | `{ carteId }` | Le réfuteur désigné, phase `refutation`, une de ses cartes citées |
+| `FINIR_TOUR` | `{}` | Joueur dont c'est le tour, hors réfutation |
+| `ACCUSER` | `{ suspectId, armeId, pieceId }` | Tout joueur non éliminé, à tout moment |
+
+Les refus possibles sont `WRONG_PHASE`, `NOT_ALLOWED` et `BAD_REQUEST`.
+
+### Vue publique (`game:state`, télé et salle)
+
+Elle contient :
+
+- `phase`, `deadline` (absolue), `numeroTour` et `annonce` (par exemple « Noé a montré une carte à Camille. » ou « Personne n'a pu réfuter. ») ;
+- `joueurs` : `{ id, name, pion, elimine, nbCartes }` ;
+- `pions` : les 6 suspects, avec leur `position` (`{ x, y }` ou `{ piece }`) et leur `joueurId` (`null` pour un pion sans joueur) ;
+- `tour` : `joueurId`, `etape`, `de` et `destinations` (`{ cases, pieces }`) ;
+- `refutation` : `enqueteurId`, `hypothese`, `refuteurId` et `statut` (`attente`, `montree` ou `personne`), **jamais la carte** ;
+- `historique` (hypothèses et accusations), `gagnantId`, `over` ;
+- `solution`, qui vaut `null` tant que la partie n'est pas finie.
+
+Les mains et la carte montrée n'y figurent jamais.
+
+### Vue privée (`game:private`, socket du joueur seul)
+
+Elle contient `me` (avec le pion), `main` (ses cartes), `elimine`, `monTour`, `actions` (les types d'action permis maintenant) et `piece` (la pièce où se trouve son pion). Elle contient aussi `notes`, les cartes qu'on lui a montrées, et `montrees`, celles qu'il a montrées. Le réfuteur désigné reçoit en plus `aRefuter` (`enqueteurId`, `hypothese`, `cartesPossibles`). L'enquêteur reçoit `carteMontree` (`parId` et `carte`) une fois la carte choisie. `solution` n'apparaît qu'à la fin.
+
+### Scores
+
+3 points pour l'enquêteur qui démasque le meurtrier, 0 pour les autres.
