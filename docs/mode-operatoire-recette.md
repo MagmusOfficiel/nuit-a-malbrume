@@ -87,7 +87,7 @@ Détails et pannes fréquentes : [`deploiement.md`](deploiement.md).
 2. Onglet **Actions → APK Android TV → Run workflow**. Ce lancement est nécessaire si la variable `SERVER_URL` a été créée après le push : le run du push initial a été construit sans elle. Un lancement manuel réussi (run `05a3b6e`, avec la variable) contient déjà l'adresse ; relancer seulement si la variable a changé.
 3. Cocher :
    - [ ] l'exécution finit avec une coche verte (sinon, copier les dernières lignes de l'étape en rouge et les transmettre) ;
-   - [ ] l'artefact **nuit-a-malbrume-tv** se télécharge et contient un fichier `.apk`.
+   - [ ] l'artefact **GameNight** se télécharge et contient un fichier `.apk`.
 
 ## Étape 5 : installer sur la télé
 

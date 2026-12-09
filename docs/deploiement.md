@@ -1,4 +1,4 @@
-# Déployer et installer « Nuit à Malbrume »
+# Déployer et installer GameNight
 
 Ce guide suit deux parcours :
 
@@ -7,9 +7,10 @@ Ce guide suit deux parcours :
 
 Les téléphones des joueurs n'ont rien à installer : ils ouvrent simplement l'adresse du jeu dans le navigateur.
 
-> **État réel au 4 décembre 2026.**
-> - **En ligne :** https://nuit-a-malbrume.onrender.com répond 200 sur `/health`, `/` et `/tv/` (contrôlé en production, T-21).
-> - **APK :** le workflow « APK Android TV » est vert sur `master` (run 47348293374, commit `05a3b6e`). La variable `SERVER_URL` pointe vers l'adresse ci-dessus. L'APK est de debug.
+> **État réel au 8 décembre 2026 (renommage GameNight, T-44).**
+> - **Nouvelle adresse :** https://game-night.onrender.com. Elle n'existe qu'une fois le service Render créé ou renommé à la main (section 1.8) : **non vérifiée en ligne** à ce jour.
+> - **Avant le renommage :** l'ancien service répondait 200 sur `/health`, `/` et `/tv/` (T-21), et le workflow « APK Android TV » était vert (run 47348293374, commit `05a3b6e`).
+> - **APK :** il s'appelle désormais GameNight (artefact `GameNight`). Il vise `https://game-night.onrender.com` par défaut, sauf si la variable GitHub `SERVER_URL` contient encore l'ancienne adresse (section 2.1).
 > - **Pas encore vérifié :** la durée du réveil à froid (estimée à environ 50 secondes, non mesurée), l'onglet Environment de Render, l'installation de l'APK sur une vraie télé, et une partie jouée avec de vrais téléphones. Voir [`recette.md`](recette.md).
 
 ## À quoi ça sert
@@ -22,13 +23,13 @@ Les téléphones des joueurs n'ont rien à installer : ils ouvrent simplement l'
 **Pour jouer avec ce serveur (télé seule) :**
 
 1. Télécharger l'APK (section 2.1) et l'installer sur la télé (section 2.3).
-2. Ouvrir l'appli. Si elle demande une adresse, taper `https://nuit-a-malbrume.onrender.com`.
+2. Ouvrir l'appli. Si elle demande une adresse, taper `https://game-night.onrender.com`.
 3. Ouvrir l'appli une minute avant la partie, à cause de la mise en veille (section 1.6).
 
 **Pour mettre le serveur en ligne sur un autre compte :**
 
 1. Pousser le dépôt sur GitHub, avec `package-lock.json` et le dossier `packages/client-tv/android/`.
-2. Sur Render : **New → Blueprint**, choisir le dépôt. Render lit `render.yaml` et crée le service `nuit-a-malbrume`.
+2. Sur Render : **New → Blueprint**, choisir le dépôt. Render lit `render.yaml` et crée le service `game-night`.
 3. Ouvrir `https://<nom>.onrender.com/health` : la page doit afficher `"status":"ok"`.
 4. Dans GitHub, définir la variable `SERVER_URL` puis lancer le workflow (section 2.1).
 
@@ -41,7 +42,8 @@ Un seul service web sert tout le jeu :
 | Adresse | Contenu |
 | --- | --- |
 | `/` | La manette des téléphones (navigateur). |
-| `/tv/` | Le client télé dans un navigateur. L'appli Android TV n'utilise que `/health` et `/socket.io/`. |
+| `/tv/` | Le client télé. L'appli Android TV le charge une fois le serveur réveillé ; un navigateur peut aussi l'ouvrir. |
+| `/download` | Page d'installation de l'appli télé GameNight (nom, adresse à saisir, artefact GitHub). |
 | `/socket.io/` | Le temps réel (Socket.IO, WebSocket avec repli en polling). |
 | `/health` | Contrôle de santé, en JSON. Code 200 quand le serveur tourne. |
 
@@ -60,14 +62,14 @@ Commandes utilisées par Render : build `npm run render:build`, démarrage `npm 
 
 ### 1.3 Liaison avec GitHub et déploiement automatique
 
-- Le service `nuit-a-malbrume` est créé à partir du Blueprint `render.yaml` et relié au dépôt GitHub du projet, branche `master`.
+- Le service `game-night` est créé à partir du Blueprint `render.yaml` et relié au dépôt GitHub du projet, branche `master`.
 - **Chaque push sur `master` déclenche un nouveau déploiement** de Render. Le réglage se lit dans l'onglet **Settings** du service. Cet onglet n'a pas été relu depuis Render pour ce guide.
 - Le déploiement de Render et la construction de l'APK sont indépendants : un push lance les deux, chacun de son côté.
 
 ### 1.4 Première mise en ligne (autre compte)
 
 1. Pousser le dépôt sur GitHub.
-2. Sur Render : **New → Blueprint**, puis choisir le dépôt. Render crée le service `nuit-a-malbrume` (plan `free`).
+2. Sur Render : **New → Blueprint**, puis choisir le dépôt. Render crée le service `game-night` (plan `free`).
 3. Attendre la fin du build. Les journaux affichent `[render-build] Construction terminée.`
 4. Ouvrir `https://<nom>.onrender.com/health`. La réponse doit avoir le code 200 et cette forme (`uptimeSeconds`, `adventures`, `rooms` et `players` varient) :
 
@@ -86,7 +88,7 @@ Le fichier `render.yaml` ne déclare que `NODE_VERSION` et `CORS_ORIGINS`. Les a
 | --- | --- | --- | --- |
 | `NODE_VERSION` | Déjà dans `render.yaml` | `20` | Version de Node.js. |
 | `PORT` | Non (fournie par Render) | fixée par Render | Port d'écoute. `3000` par défaut en local. |
-| `RENDER_EXTERNAL_URL` | Non (fournie par Render) | `https://<nom>.onrender.com` | Adresse publique : QR code et CORS. Constatée en production : le lien du QR code est `https://nuit-a-malbrume.onrender.com/?code=…`. |
+| `RENDER_EXTERNAL_URL` | Non (fournie par Render) | `https://<nom>.onrender.com` | Adresse publique : QR code et CORS. Attendu en production : `https://game-night.onrender.com/?code=…`. |
 | `CORS_ORIGINS` | Non | origines séparées par des virgules | Origines web supplémentaires. Déclarée `sync: false` : à renseigner dans le tableau de bord si besoin. Non renseignée pour ce projet. |
 | `PUBLIC_URL` | Non | adresse publique complète | Remplace `RENDER_EXTERNAL_URL`. Inutile sur Render. |
 | `ADVENTURES_DIR` | Non | chemin d'un dossier | Dossier des aventures (défaut : `adventures/catalog`). |
@@ -110,17 +112,41 @@ Conséquences :
 - Un message Socket.IO est limité à 16 Ko.
 - Dans un navigateur, `/` et `/tv/` partagent le même domaine : CORS n'intervient pas.
 
+### 1.8 Passer à GameNight : étapes manuelles sur Render
+
+Le dépôt nomme le service `game-night` (`render.yaml`), ce qui donne l'adresse **https://game-night.onrender.com** (sans `www`). Render ne renomme rien tout seul : il faut agir dans son tableau de bord. Ces étapes n'ont pas été faites ni vérifiées par l'équipe.
+
+**Option A (conseillée) : créer un nouveau service par Blueprint.**
+
+1. Pousser le dépôt sur GitHub (`render.yaml` à jour).
+2. Sur [dashboard.render.com](https://dashboard.render.com) : **New → Blueprint**, choisir le dépôt, valider. Render crée le service `game-night` (plan `free`).
+3. Si Render indique que le nom `game-night` est pris (les sous-domaines `onrender.com` sont uniques pour tous les comptes), il ajoute un suffixe (par exemple `game-night-ab12`). Noter l'adresse réelle, puis la mettre dans la variable GitHub `SERVER_URL` (section 2.1) et dans la documentation.
+4. Vérifier `https://game-night.onrender.com/health` (code 200, `"status":"ok"`), puis `/`, `/tv/` et `/download`. Ou, depuis la racine du dépôt : `node scripts/probe-join-url.js https://game-night.onrender.com` (le `joinUrl` affiché doit commencer par cette adresse).
+5. Supprimer l'ancien service quand le nouveau fonctionne (**Settings → Delete Web Service**), pour ne pas laisser deux services se réveiller.
+
+**Option B : renommer le service existant.**
+
+1. Ouvrir l'ancien service, onglet **Settings**, champ **Name** : taper `game-night`, enregistrer.
+2. Le nom affiché change, mais **le sous-domaine `onrender.com` reste en général l'ancien**. Si l'adresse affichée en haut de la page du service n'est pas `https://game-night.onrender.com`, revenir à l'option A.
+3. Le Blueprint relié au service peut aussi demander de synchroniser le nouveau nom : accepter.
+
+**Après l'une ou l'autre option :**
+
+- Sur GitHub : mettre `SERVER_URL` à `https://game-night.onrender.com` (ou la supprimer), puis relancer le workflow « APK Android TV » (section 2.1).
+- Sur chaque télé où l'ancienne appli est installée : installer le nouvel APK. Si l'appli a mémorisé l'ancienne adresse, l'écran « Réveil du serveur… » échouera : choisir **Changer l'adresse** et taper `https://game-night.onrender.com`.
+- Tout reste gratuit : plan `free`, aucun domaine personnalisé, aucune option payante.
+
 ## Partie 2 : Installer l'appli sur la télé
 
 ### 2.1 Récupérer l'APK depuis GitHub Actions
 
 Le workflow « APK Android TV » construit l'APK sur GitHub, sans rien installer sur votre ordinateur.
 
-1. **Vérifier l'adresse du serveur.** Sur GitHub : **Settings → Secrets and variables → Actions → Variables**. La variable `SERVER_URL` doit valoir `https://nuit-a-malbrume.onrender.com` (ou l'adresse de votre service). Elle doit être en **https**, sans chemin ni `/` final. Pour créer la variable : **New repository variable**.
+1. **Vérifier l'adresse du serveur.** Sur GitHub : **Settings → Secrets and variables → Actions → Variables**. La variable `SERVER_URL` doit valoir `https://game-night.onrender.com` (ou l'adresse de votre service), ou être absente : le workflow prend alors `https://game-night.onrender.com`. **Si elle contient l'ancienne adresse, la corriger** : elle l'emporte sur la valeur par défaut. Elle doit être en **https**, sans chemin ni `/` final. Pour créer la variable : **New repository variable**.
 2. **Lancer le workflow.** Onglet **Actions**, workflow **APK Android TV**, bouton **Run workflow**. Le workflow se lance aussi à chaque push sur `master` ou `main`. Il lance les tests puis construit l'APK.
-3. **Télécharger l'APK.** Être connecté à GitHub, ouvrir l'exécution terminée (coche verte), section **Artifacts**, télécharger **nuit-a-malbrume-tv**. GitHub livre un fichier `.zip` : l'extraire. L'APK s'y trouve, normalement dans un sous-dossier `debug` (ou `release`). Un artefact expire après un délai (90 jours par défaut) : relancer alors le workflow.
+3. **Télécharger l'APK.** Être connecté à GitHub, ouvrir l'exécution terminée (coche verte), section **Artifacts**, télécharger **GameNight**. GitHub livre un fichier `.zip` : l'extraire. L'APK s'y trouve, normalement dans un sous-dossier `debug` (ou `release`). Un artefact expire après un délai (90 jours par défaut) : relancer alors le workflow.
 
-Sans secret de signature, le fichier est `app-debug.apk`. La clé de debug change à chaque exécution du workflow : **désinstaller l'ancienne version** avant d'installer la nouvelle. Avec les secrets de signature, le fichier est `app-release.apk` : remplacer le nom dans les commandes ci-dessous.
+Sans secret de signature, le fichier est `GameNight-debug.apk`. La clé de debug change à chaque exécution du workflow : **désinstaller l'ancienne version** avant d'installer la nouvelle. Avec les secrets de signature, le fichier est `GameNight-release.apk` : remplacer le nom dans les commandes ci-dessous.
 
 Un APK signé avec une clé stable (mises à jour sans désinstaller) est décrit dans [`android-tv.md`](android-tv.md#3-construire-avec-github-actions).
 
@@ -135,7 +161,7 @@ Sur la télé, activer les **options pour les développeurs** :
 
 Trois moyens, du plus simple au plus technique.
 
-**A. Avec une clé USB** (Android TV, Google TV avec un port USB) : sur un ordinateur, copier `app-debug.apk` sur la clé. La brancher sur la télé et ouvrir l'APK avec un gestionnaire de fichiers gratuit (à installer depuis la boutique de la télé s'il n'y en a pas). Quand le système le demande, autoriser ce gestionnaire à installer des applis inconnues.
+**A. Avec une clé USB** (Android TV, Google TV avec un port USB) : sur un ordinateur, copier `GameNight-debug.apk` sur la clé. La brancher sur la télé et ouvrir l'APK avec un gestionnaire de fichiers gratuit (à installer depuis la boutique de la télé s'il n'y en a pas). Quand le système le demande, autoriser ce gestionnaire à installer des applis inconnues.
 
 **B. Avec Downloader** (Fire TV) : installer l'application gratuite **Downloader**, et l'autoriser dans les options développeur à installer des applis inconnues. Saisir un lien direct vers l'APK, puis installer. Le lien de l'artefact GitHub ne convient pas (il demande une connexion et livre un `.zip`) : il faut d'abord extraire l'APK et le mettre en ligne soi-même.
 
@@ -143,7 +169,7 @@ Trois moyens, du plus simple au plus technique.
 
 ```
 adb connect ADRESSE_IP_DE_LA_TELE
-adb install -r app-debug.apk
+adb install -r GameNight-debug.apk
 ```
 
 L'adresse IP de la télé se lit dans ses réglages réseau. Au premier `adb connect`, accepter la demande d'autorisation affichée sur la télé.
@@ -152,13 +178,13 @@ L'appli apparaît sur l'écran d'accueil avec sa bannière (Android TV et Google
 
 ### 2.4 Premier lancement
 
-1. Ouvrir « Nuit à Malbrume » sur la télé.
-2. Si l'adresse du serveur n'a pas été fixée à la construction, l'écran de saisie s'affiche : taper `https://nuit-a-malbrume.onrender.com` (ou l'adresse de votre service). L'adresse est mémorisée.
+1. Ouvrir « GameNight » sur la télé.
+2. Si l'adresse du serveur n'a pas été fixée à la construction, l'écran de saisie s'affiche : taper `https://game-night.onrender.com` (ou l'adresse de votre service). L'adresse est mémorisée.
 3. L'écran « Réveil du serveur… » interroge le serveur pendant 90 secondes au plus (réveil d'environ 50 secondes). « Réessayer maintenant » apparaît après 20 secondes.
-4. L'écran d'accueil apparaît, avec la mention « Serveur connecté. » Choisir **Créer une salle** : le code à 4 lettres et le QR code s'affichent.
+4. L'appli charge le client télé du serveur (`/tv/`), toujours à jour : les nouveaux jeux apparaissent sans réinstaller l'appli. L'écran d'accueil apparaît, avec la mention « Serveur connecté. » Choisir **Créer une salle** : le code à 4 lettres et le QR code s'affichent.
 5. Chaque joueur (2 à 6) scanne le QR code ou ouvre l'adresse du jeu, tape le code, puis son prénom. Le premier arrivé choisit l'aventure sur son téléphone et lance la partie. Règles : [`regles.md`](regles.md).
 
-Sans appli, la télé peut aussi être un navigateur ouvert sur `https://nuit-a-malbrume.onrender.com/tv/`.
+Sans appli, la télé peut aussi être un navigateur ouvert sur `https://game-night.onrender.com/tv/`. La page `https://game-night.onrender.com/download` résume l'installation.
 
 ### 2.5 Télécommande
 

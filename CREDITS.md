@@ -32,6 +32,8 @@ Les fichiers sont dans `assets/sounds/`.
 | `amb_cave.mp3` | Cave #1 | Joseph SARDIN | [page](https://bigsoundbank.com/cave-1-s2135.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, extrait de 45 s à partir de 3 s, boucle par fondu enchaîné de 3 s, marge de boucle ajoutée aux deux bouts, niveau moyen normalisé |
 | `amb_lac.mp3` | Pond in a Field | Joseph SARDIN | [page](https://bigsoundbank.com/pond-in-a-field-s0691.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, extrait de 45 s à partir de 15 s, boucle par fondu enchaîné de 3 s, marge de boucle ajoutée aux deux bouts, niveau moyen normalisé |
 | `amb_voiture.mp3` | Car interior, 50 km/h | Joseph SARDIN & Axeline T. | [page](https://bigsoundbank.com/car-interior-50-km-h-s3099.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, extrait de 45 s à partir de 40 s, boucle par fondu enchaîné de 3 s, marge de boucle ajoutée aux deux bouts, niveau moyen normalisé |
+| `amb_fete_rue.mp3` | Muixeranga | Joseph SARDIN | [page](https://bigsoundbank.com/muixeranga-s0828.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, extrait de 60 s à partir de 5 s, boucle par fondu enchaîné de 3 s, marge de boucle ajoutée aux deux bouts, niveau moyen normalisé |
+| `amb_nuit_campagne.mp3` | Campaign at night #4 | Joseph SARDIN | [page](https://bigsoundbank.com/campaign-at-night-4-s1880.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, extrait de 45 s à partir de 10 s, boucle par fondu enchaîné de 3 s, marge de boucle ajoutée aux deux bouts, niveau moyen normalisé |
 
 ### Musiques (boucles)
 
@@ -73,6 +75,7 @@ Les fichiers sont dans `assets/sounds/`.
 | `sfx_sys_cadenas.mp3` | Barn lock, unlocking | Joseph SARDIN | [page](https://bigsoundbank.com/barn-lock-unlocking-s1539.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, silences de début et de fin coupés, coupe à 4 s au plus, fondu de sortie, crête normalisée |
 | `sfx_sys_mort.mp3` | Gong, very strong | Joseph SARDIN | [page](https://bigsoundbank.com/gong-very-strong-s1485.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, silences de début et de fin coupés, coupe à 7 s au plus, fondu de sortie, crête normalisée |
 | `sfx_sys_revelation_vote.mp3` | Drum roll 1 S | Joseph SARDIN | [page](https://bigsoundbank.com/drum-roll-1-s-s2400.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, silences de début et de fin coupés, coupe à 4 s au plus, fondu de sortie, crête normalisée |
+| `sfx_de_lance.mp3` | Two dice on wooden table | Joseph SARDIN | [page](https://bigsoundbank.com/two-dice-on-wooden-table-s0581.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, silences de début et de fin coupés, coupe à 4 s au plus, fondu de sortie, crête normalisée |
 
 ## Notes sur les licences
 
