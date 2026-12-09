@@ -158,11 +158,18 @@ export function createGame({ players, settings = {}, now = 0, random, cartes = C
 // ---------------------------------------------------------------------------
 
 /** Tire les prénoms : joueur1 au hasard (pas le même que la carte précédente si possible), joueur2 différent. */
-function tirerJoueurs(state, random) {
+function tirerJoueurs(state, random, players) {
+  // Un joueur parti (coupé et déclaré absent) n'est pas désigné par une carte, tant qu'il reste du monde.
+  let candidats = state.playerIds;
+  if (Array.isArray(players)) {
+    const presents = new Set(players.filter((p) => p.connected || !p.away).map((p) => p.id));
+    const restants = state.playerIds.filter((id) => presents.has(id));
+    if (restants.length >= 1) candidats = restants;
+  }
   const previous = state.carte?.joueurs?.joueur1?.id ?? null;
-  const pool1 = state.playerIds.length > 1 ? state.playerIds.filter((id) => id !== previous) : state.playerIds;
+  const pool1 = candidats.length > 1 ? candidats.filter((id) => id !== previous) : candidats;
   const j1 = voteEngine.pickRandom(random, pool1);
-  const others = state.playerIds.filter((id) => id !== j1);
+  const others = candidats.filter((id) => id !== j1);
   const j2 = others.length ? voteEngine.pickRandom(random, others) : j1;
   return {
     joueur1: { id: j1, name: state.names[j1] },
@@ -171,8 +178,8 @@ function tirerJoueurs(state, random) {
 }
 
 /** Instance d'une carte tirée : prénoms insérés, conséquence selon le mode. */
-function instancier(state, carte, numero, random) {
-  const joueurs = tirerJoueurs(state, random);
+function instancier(state, carte, numero, random, players) {
+  const joueurs = tirerJoueurs(state, random, players);
   const usesJ2 = [carte.texte, carte.alcool, carte.sansAlcool].some((t) => t.includes('{joueur2}'));
   const noms = { joueur1: joueurs.joueur1.name, joueur2: joueurs.joueur2.name };
   return {
@@ -204,13 +211,13 @@ export function expectedVoters(state, players) {
 }
 
 /** Tire la carte suivante ; après la dernière, la partie se termine. */
-function tirer(state, now, random) {
+function tirer(state, now, random, players) {
   const numero = state.numero + 1;
   if (numero > state.deck.length) {
     return { ...sansMinuteur(state, 'fin'), carte: null, vote: null, resultat: null, viruses: [], over: true };
   }
   const source = state.cartes[state.deck[numero - 1]];
-  const carte = instancier(state, source, numero, random);
+  const carte = instancier(state, source, numero, random, players);
   let viruses = state.viruses.filter((v) => v.fin >= numero);
   if (carte.type === 'virus') {
     viruses = [...viruses, { carteId: carte.id, texte: carte.texte, consequence: carte.consequence, debut: numero, fin: numero + carte.duree }];
@@ -266,7 +273,7 @@ export function confirmer(state, playerId, data = {}, now = 0, random, players) 
   if (state.over || state.phase !== 'accueil') return fail(state, 'WRONG_PHASE', "Ce n'est pas le moment.");
   if (!isHost(players, playerId)) return fail(state, 'NOT_HOST', "Seul l'hôte peut confirmer l'âge des joueurs.");
   if (data?.majeurs !== true) return fail(state, 'BAD_REQUEST', 'Cochez « Tous les joueurs ont plus de 18 ans ».');
-  return { state: tirer({ ...state, confirmed: true }, now, random) };
+  return { state: tirer({ ...state, confirmed: true }, now, random, players) };
 }
 
 /**
@@ -281,7 +288,7 @@ export function suivante(state, playerId, now = 0, random, players, { fromTv = f
   if (Number.isInteger(numero) && numero !== state.numero) return fail(state, 'STALE', 'Cette carte est déjà passée.');
   if (state.phase === 'vote') return fail(state, 'WRONG_PHASE', 'Attendez la fin du vote.');
   if (state.phase !== 'carte' && state.phase !== 'resultat') return fail(state, 'WRONG_PHASE', "Ce n'est pas le moment.");
-  return { state: tirer(state, now, random) };
+  return { state: tirer(state, now, random, players) };
 }
 
 /** Réponse d'un joueur à un vote : un prénom, ou « déjà fait » / « jamais ». Modifiable tant que le vote est ouvert. */
