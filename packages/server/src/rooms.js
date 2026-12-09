@@ -103,6 +103,13 @@ export class RoomManager {
     return null;
   }
 
+  /** Capacité d'une salle au menu : le plus grand maxPlayers des modules (le menu filtre ensuite). */
+  roomCapacity() {
+    let cap = 0;
+    for (const mod of this.registry.values()) cap = Math.max(cap, mod.maxPlayers);
+    return cap;
+  }
+
   /** Crée une salle et renvoie l'enregistrement, ou null si le serveur est saturé. */
   createRoom() {
     if (this.rooms.size >= this.maxRooms) return null;
@@ -197,7 +204,7 @@ export class RoomManager {
     if (room.game && !ALWAYS_ALLOWED.has(action.type)) return failure('WRONG_PHASE', 'Un autre jeu est en cours.', now);
     let result;
     try {
-      result = this.base.reduce(room.state, { ...action, now }, { catalog: this.catalog, random: this.random, now });
+      result = this.base.reduce(room.state, { ...action, now }, { catalog: this.catalog, random: this.random, now, roomCapacity: this.roomCapacity() });
     } catch (e) {
       this.logger.error(`[salle ${room.code}] Erreur du moteur sur ${action.type} : ${e.stack || e.message}`);
       return failure('INTERNAL', 'Erreur interne du serveur.', now);

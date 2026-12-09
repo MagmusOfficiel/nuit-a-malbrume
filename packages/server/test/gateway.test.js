@@ -121,7 +121,8 @@ describe('Création de salle et arrivée des joueurs', () => {
   });
 
   it('refuse un 7e joueur (ROOM_FULL)', async () => {
-    const { code } = await setupRoom(t, ['A', 'B', 'C', 'D', 'E', 'F']);
+    const { code, players } = await setupRoom(t, ['A', 'B', 'C', 'D', 'E', 'F']);
+    expectOk(await send(players[0], 'menu:select', { gameId: 'aventure' }));
     const c = await t.connect();
     expect((await send(c, 'player:join', { code, name: 'G' })).error.code).toBe('ROOM_FULL');
   });

@@ -1,0 +1,433 @@
+{
+ "expiresAt": "2026-12-09T09:09:10Z",
+ "images": [
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/cabanon.jpg",
+   "url": "https://i2.anifusion.ai/HdZyCsRfhqWaSrkKq_gU9gx9izj9vUQOSzezR7E7OtY/exp:1796807350/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMmQ1ZDI2YzEtOWEyZC00YTc0LWI1YzQtZDcyOTU2YjZjMTk2LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/fenetre_givre.jpg",
+   "url": "https://i2.anifusion.ai/ZTj5GWb4FGjEj3rcwlXQHsq4pqh0UfNufmiSkj2U2fQ/exp:1796807350/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMGVkNTJjOGUtMTQxNy00MmJkLTg4NTMtYmY4ZThiNWZmZmJhLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/porte_entree.jpg",
+   "url": "https://i2.anifusion.ai/pxfOIWOUcsj-zntp3idVgnrYaDF2OiUZCItD4PqlulU/exp:1796807351/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMDA1NDdjNjQtZmNmMC00ZTg2LWEyY2YtNTA0OTVjOWQxOGI0LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/salon_noir.jpg",
+   "url": "https://i2.anifusion.ai/KD2EcxHiLj1UDp6OVV5BtmrBHn2qeoOVy8bO86Da0I8/exp:1796807351/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNDJiMjAwZjUtNGMwMi00MzgxLWEwMjMtMjlmODgwMDZhMjk3LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/boitier_electrique.jpg",
+   "url": "https://i2.anifusion.ai/iRvOceaFGoo92e1nR1vvwi9jzO7i9g03MaKR8yJ5A9U/exp:1796807352/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMmE2NTk2NDktZGJiMS00ODQ5LTljMDEtMzBkYmM1MWRiOTg3LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/couloir_lumiere.jpg",
+   "url": "https://i2.anifusion.ai/58jvYG06iq3mDYturC9_FQlJj3y7BjG-yF_6aL004_Y/exp:1796807352/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMjIyODhmNTUtNTUzMC00ZTU3LTg0NDQtZmE2NTY0NDg5NzY5LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/grenier_radio.jpg",
+   "url": "https://i2.anifusion.ai/f8KG2tKjI923Ckvgwsgm-m6C56Y7n9JF5WGHVaE1Ks8/exp:1796807353/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNGE1NGNkYjItZTQ0OS00OTU4LTkxMTctMzY2ZWEyNjFhMDVkLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/garage_4x4.jpg",
+   "url": "https://i2.anifusion.ai/pS20TenR-pXph_zR7J0KnNewvuH9n2gf-4UOwB7S-4A/exp:1796807353/raw:t/czM6Ly9hbmlmdXNpb25jZG4vODAxNGRmNmQtYTA1MS00OWRmLWJmYjYtOWEzYzc0NmI0YjM2LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/porte_derriere.jpg",
+   "url": "https://i2.anifusion.ai/uqhAA4AMAqirgrch9wTgsWP79sqZWkYgTRTNKgPXRto/exp:1796807354/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYjBhNzQwYzctNjJmYi00MDcwLThkNzYtNDE3MDJlNjlkNTY1LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/remise_bateaux.jpg",
+   "url": "https://i2.anifusion.ai/JZXcewTXHLAwuGvXo52gd0Qa6staIQGdS1d9FhGUVVA/exp:1796807354/raw:t/czM6Ly9hbmlmdXNpb25jZG4vY2FhNTdhMTAtMjM3MS00OTEzLThlNGYtNTFlMDliZWE0YTJhLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/armoire_remise.jpg",
+   "url": "https://i2.anifusion.ai/c44iJeubvUU0d0oyBy6FW4ens3fKHSNBROuuGNou1Sw/exp:1796807355/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZTUwNzgzZjYtN2Q0ZC00ZTQzLThhOTEtNDVkMjFmODliYjRmLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/poste_de_guet.jpg",
+   "url": "https://i2.anifusion.ai/oRdfEkkwW1uWkdz3_edEwiddTOq10pHitzCkf5xujxs/exp:1796807355/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNzZmNmNkN2YtMjUxYS00NzRmLWE2ZDctM2VjZjBmNDYzZTI5LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/salon_braises.jpg",
+   "url": "https://i2.anifusion.ai/o-ia-s2mioQPEa1t50Zg0fiKXBS1hij37DkewMBzOHE/exp:1796807356/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMWU4MmFmYjctM2IxNS00MTMyLThmMmItZTE4NjEwNWEwOWNiLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/salon_vitre_brisee.jpg",
+   "url": "https://i2.anifusion.ai/nJI83dMm0FemYG8hpx8D9Qi6pqUEqx_CpoNO-WhRYNw/exp:1796807356/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZjcxZDg4MzAtNTRiNy00ODEwLTg5ZjgtZGRhOTM3Y2NjMDhlLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/cuisine_soins.jpg",
+   "url": "https://i2.anifusion.ai/4DmSuPWgvCCHqMPKcBEcwogKQG_4BiCDeabPFbOHZ-8/exp:1796807357/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNzM0YTk2MTMtMmI0MS00ZDIxLWFhMzYtNDBlNmIxOTA0YzMyLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/cuisine_plan.jpg",
+   "url": "https://i2.anifusion.ai/GxhFjy_Sp6032BzCfNdV8uqLz1viz1aTDI9M_cMlsqA/exp:1796807357/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNTcyNzM4Y2EtZWNiOC00M2QwLTk2NGItOGFkZDUzOTE2NDZkLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/foret_brume.jpg",
+   "url": "https://i2.anifusion.ai/3mP1RTii2jsAX6fHiqYxTf8VMVhqCE7ZttcKcgF5YgY/exp:1796807358/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNmE3NWY3MWYtNzIyMi00MzExLWJkMDYtNWUzOTJjZDIxZGY1LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/neige_sang.jpg",
+   "url": "https://i2.anifusion.ai/dTfE-THq-y46TG7zTEdqmDiuB4cj6EGRLoFg8eHj_9Y/exp:1796807358/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMjM2NjdhNzItYjVmMS00ZjM5LTkzMDQtMmE1MzJkOTBmMTBhLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/ruisseau_gele.jpg",
+   "url": "https://i2.anifusion.ai/hp6LofvypU57NBUryH8BhggrnhuRJO950mQKoW0C1S8/exp:1796807359/raw:t/czM6Ly9hbmlmdXNpb25jZG4vY2Q2M2I2M2MtMGUzYy00ZWE1LThmYTQtYmNjMDQyODI4ZWRhLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/ravin_pont.jpg",
+   "url": "https://i2.anifusion.ai/AK-kFC8wOU763CVIakwrLaBTA0rizpCHwY0TQU7SGMs/exp:1796807359/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNmE0MjNlYWMtOTIxZi00MDdkLTg3ZmItMzAyOGQ2Yjg1YTI3LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/route_aube.jpg",
+   "url": "https://i2.anifusion.ai/5-JgEsY_pCJ0dJZWp7w4GRW0ixmEvIXJye_4Zg67O3k/exp:1796807360/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNmM3ZGIxM2MtYzQ5Yi00MDQ3LTgxOTUtOWIxMjcxNDE4MjUxLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/garage_phares.jpg",
+   "url": "https://i2.anifusion.ai/Zefu1Dl6EZC8SQvqzX_xJRogJyKMpEHV16TEz9e_UOY/exp:1796807360/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMzhlMDdiMGYtNzMzZC00OTVhLWE1Y2UtNTZkZTk3ZmJmNzRhLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/chemin_boue.jpg",
+   "url": "https://i2.anifusion.ai/brLZI8_b2mpeXI0gxIpG9at5dSkJg3rLZFEblL8_5YE/exp:1796807361/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZjJlYjhmZjYtY2MzZS00NGU2LTg0MjktMTBhOGU4MGY5MTljLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/route_4x4.jpg",
+   "url": "https://i2.anifusion.ai/9efZxOdM2-MFFbJ3zLNQE9wXHCYuYFi77norM23Mim8/exp:1796807361/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYWQ4MTk1MzgtNWVmYS00ZjgxLThmODYtZjE2YTZhNDlhZmFkLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/barriere_foret.jpg",
+   "url": "https://i2.anifusion.ai/ge2qCZfgfA4sDjo8IQavXHWefyuzyLN4ynnp49KOcFs/exp:1796807362/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZDc3NGUwMDAtMWJkYS00NTlhLWJlYzMtNDBjOWQ4MWM4YzZkLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/vallee_village.jpg",
+   "url": "https://i2.anifusion.ai/jTphXbF6AjPwb4dl9IdiIGpG8L0MtfxWJpji5G26sYM/exp:1796807362/raw:t/czM6Ly9hbmlmdXNpb25jZG4vY2E2ZTI5OWUtOTVmZS00NjgzLWI4NmMtNjBkMzkzYjg2N2VkLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/etage_barricade.jpg",
+   "url": "https://i2.anifusion.ai/GOj1T2b_cJRUVtuoH3eqvb2zWVVMa2s0R6SWnQ0I-xY/exp:1796807363/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZmMwYjk3ZDgtNTdiYy00MTc5LTkzNjktMTM1NzgxZjE5NzMxLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/etage_lampe.jpg",
+   "url": "https://i2.anifusion.ai/pTddXzQHuFymDpUpd79LhvxUDQr97ayVsTp_kirvI94/exp:1796807363/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZGQ2Y2I4MzktZTQ2NC00YjMyLWI2YTktMTdkZDIxMDdjMmM4LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/porte_chambre.jpg",
+   "url": "https://i2.anifusion.ai/EUurq1DZrRdLsuCVltuvcfER3MR_31Z1vLsU3uZvkL8/exp:1796807364/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZTQ3MzZlZDAtZmI5Zi00NGMzLThhNjQtNDA4ZjE4OTM1NWYyLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/aube_chalet.jpg",
+   "url": "https://i2.anifusion.ai/G50-_FiFJ-rQQhRNhQNYfdMnJb5mti-LTXIdFoxSrkY/exp:1796807364/raw:t/czM6Ly9hbmlmdXNpb25jZG4vOTVmYjY2NTctNTQzYi00ZmFmLWFlZTctOGU5NTM2ZWYwOTIzLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/trappe_cave.jpg",
+   "url": "https://i2.anifusion.ai/PDOcF__vj_iOg8cA1fVxy__-zaO5kodr3w6wVGupLsU/exp:1796807365/raw:t/czM6Ly9hbmlmdXNpb25jZG4vOGExZDRkNGUtNjZiZC00ZWQyLTliNTMtYjExMTYxYzAzM2RkLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/leviers_cave.jpg",
+   "url": "https://i2.anifusion.ai/S0zlSTgID-KqGB8VH6zC9o2TStpZinVyxj_iT5WkzVE/exp:1796807365/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZWU4ZTg0ODktMWU1Zi00NThiLTg5NjMtZWM0NWRhM2QzZDIyLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/cuisine_appat.jpg",
+   "url": "https://i2.anifusion.ai/4HECJFJHZgSnLnPD-ENFKMfxDWb5R770ebUJDfmz0ek/exp:1796807366/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYzFhZWZjNzktYzIwNS00MzVhLWI4MDgtNTA1ZTdhZTJhYjFjLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/escalier_cave.jpg",
+   "url": "https://i2.anifusion.ai/QHA6KQdCfgxsMI4_fjrXdpNuHusq3Vz_f2v3j4N7Avs/exp:1796807366/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNjEzMTgxMzItMDE3MS00ZTU4LTkzZmEtNmZhNGQwYTdjYWZiLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/salon_veilleur.jpg",
+   "url": "https://i2.anifusion.ai/AV8Hl1X8Crc6P_JPwUpGNVG2Txub8vtyi0bt_2LJNL4/exp:1796807367/raw:t/czM6Ly9hbmlmdXNpb25jZG4vOGQxOWRjMjctMjJiYS00ZTQ3LThkYjctNjVhZGMzMzE5YmM5LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/trappe_fermee.jpg",
+   "url": "https://i2.anifusion.ai/WNniUCV9ueeNA2RXwsMarSMs54F_FE_HykzGJiPLx1U/exp:1796807367/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMGU2YTk5OTQtZTg3YS00ZTViLTk2MjItMTY2ZmY3OGE4YTgyLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/fin-massacre.jpg",
+   "url": "https://i2.anifusion.ai/U9R9D4Ut68pjMbbGiS6PeC0bC5LNK-ZoM6RmbIO6p_A/exp:1796807399/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMTk4NzhlNzYtZTQxNy00N2M3LWI0OTUtYjg5MDVkM2EwZGY4LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/fin-dernier-temoin.jpg",
+   "url": "https://i2.anifusion.ai/kRTgiCELCJ56QMOed-TshxAlLSTBHd3dS64dKYaNM-E/exp:1796807399/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMTM4MmQ0NTgtZmZiNi00OWFmLWJjZGEtYjVkMjgwZDk3Mjk3LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/fin-visage-sous-le-masque.jpg",
+   "url": "https://i2.anifusion.ai/ivIT8b_OP8T98LMweUAYeUvylacMqw4q-IEQemxtJbs/exp:1796807399/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYTg1ZDIxMTItYmQ5NS00MzVkLTlhODMtNWM0NzFkMzYyZjdkLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/fin-route-de-brume.jpg",
+   "url": "https://i2.anifusion.ai/N12g9H40aGzjbKcq3t6Zv1e2RNsMla5pQpBper_r-Ec/exp:1796807400/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYzkxYmE3YzktYjY4My00NzgwLTgwYTYtZjMzMDBmZTVkYzVhLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/fin-aube-ensemble.jpg",
+   "url": "https://i2.anifusion.ai/RbeawJoj25Qa7D2WGzXTXhcNY4r1kugM1CqzTx64klE/exp:1796807401/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNjM5ZWE4NWMtZDJiNS00NjZmLTk3OWItNmY0YjQwZDY2NzVmLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/fin-veilleur-pris.jpg",
+   "url": "https://i2.anifusion.ai/b7XSV1TtT-MqqWhJvhqT8ey2nxC9cgMG2-39y6HbZIQ/exp:1796807401/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNjllM2FhMGQtMmQzYy00OTQ3LThiYTktZmYxZTY3YTEyMzAyLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/scenes/fin-aube-grise.jpg",
+   "url": "https://i2.anifusion.ai/buW4RPUgd9Y71e1jgc6zFtYax5crdldn-DPFcUauA3s/exp:1796807402/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZTM3Y2YwNDctYmUwNi00NTIzLThiMWYtZDRmMWYyNjE3MDk3LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/items/photo_anselme.png",
+   "url": "https://i2.anifusion.ai/BIxG_J0fUGs3vT77NFqlO6BXVjdDjZfRA8LOZbG5cIs/exp:1796807402/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZDM1YjNkMWUtMjM3Yy00OGYzLWE1MWYtMGVmMmQ0NDZlNDk4LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/items/appareil_photo.png",
+   "url": "https://i2.anifusion.ai/u6atxn9kZBbXEzS3faTdm7TWOsR_lUBuRiVNU45bgdE/exp:1796807403/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNTdlZTY3ZWMtZWM0OS00ZDU2LTg3ZDgtMjYzZjA5ZjUxZTgwLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/items/briquet_laque.png",
+   "url": "https://i2.anifusion.ai/S63DYhTf9IrHtsYFWflbllMpplWnCtCdjOXLEQUezsU/exp:1796807403/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNTRiNjhhYzItNzBmZi00YWQ2LTkwMjctNmQwOGUxMzFhYjg2LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/items/fusee_detresse.png",
+   "url": "https://i2.anifusion.ai/EwecRwtv3JgZuCpLSkMcWMTl3LPupcoIXJFrF4oamqg/exp:1796807404/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYTM1NDEwYTItNGQxYy00MTc0LWIxYzQtN2E5ZTQ0Yjg0YzVhLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/items/trousse_garde.png",
+   "url": "https://i2.anifusion.ai/wkZoZMlJ032a-LFHcxbx9lkAXQL__ZmtNlhFCAucT9w/exp:1796807404/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZGM0M2M4NGUtNWI1My00YTA2LThhMmQtNDU4OWQ1NGRmM2MzLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/items/carnet_anselme.png",
+   "url": "https://i2.anifusion.ai/qQaOc6q-ken6CAopcorSQEytzQTyxSklt54EpYgQyXU/exp:1796807405/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNDVkYWQxNjYtMDM4Ni00NjMyLTkwYzctMGI4YzJiMjY2MTc1LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/items/carte_routiere.png",
+   "url": "https://i2.anifusion.ai/KFJjwBN1qs7f8mRBZJbSQ1dbGwT0ctR0Rp2ZkOZwst4/exp:1796807405/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMWYzNzY2MWUtNDlmYy00YTkwLTg3N2MtYjVhMmI3MzRhNzAxLmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/items/corde.png",
+   "url": "https://i2.anifusion.ai/5F_2GwWMzCK-kOweJWvGLC2FAThk_pcn77P1VyRNiTg/exp:1796807406/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNzlhMTNhN2UtODFmYy00MjAzLTkwZDAtOTBiNjY2ZWQwODA3LmpwZWc"
+  },
+  {
+   "dest": "assets/images/nuit-a-malbrume/items/pistolet_fusee.png",
+   "url": "https://i2.anifusion.ai/tP1b_WMsaoaykkoJrH20-P_JjfkzttBkLV75Lg7Yu2I/exp:1796807406/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZTkyYzUzZjItNDFmZS00ZWNkLTgxZmQtZTNjOGQ3YjA4MmY5LmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/menu.jpg",
+   "url": "https://i2.anifusion.ai/OAFSFKI3s-O85JxXFKUHxcoGeAkMQ_Hfp2GmKPcuEsI/exp:1796807407/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNjgwZWIzM2QtMzA4ZS00N2Y0LThmYjctZTQ3ZTExY2U3ZTc2LmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/scenes/village.jpg",
+   "url": "https://i2.anifusion.ai/zu0EyqKq26SKS5ifoYoGHULu4NkkE0H2NVwtZprFJ_g/exp:1796807408/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMTRkY2U0MDgtZWQ1Yi00NjBlLWEyM2QtNWM0NTFiY2UzYTJlLmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/scenes/nuit.jpg",
+   "url": "https://i2.anifusion.ai/3uzISWtApqPAld3wFyaRDUgR9iVFJ642gV2Dc8C6LJs/exp:1796807408/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZDM3MDM2NGQtOTk4Ny00MzE1LTlkMWEtZGU2MWYwNTZlZjBkLmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/scenes/aube.jpg",
+   "url": "https://i2.anifusion.ai/jI9020uzEwBcPJf6JY6pGSumL0Ll9408ONslZmO-d2I/exp:1796807408/raw:t/czM6Ly9hbmlmdXNpb25jZG4vOTQyMGExMmEtYTI4YS00MzNjLWIxZjctODM1ODc5MmUzODdjLmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/scenes/place.jpg",
+   "url": "https://i2.anifusion.ai/iR9evv7HwcYEp53YD3csssI5-ir0T32tpsT_eUn4thc/exp:1796807409/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYzVkYmMyOTUtZWFkMS00OTBhLTgzYTgtNzA5OWE0OWU4ZjlkLmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/scenes/chasseur.jpg",
+   "url": "https://i2.anifusion.ai/ensMEcxdSN8tc2kh7jvTnFqWtdfuBtDnB1hkLkaXFAY/exp:1796807409/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNDZmYjlmNDQtNzViNi00NDI0LWI5MGItZTJhZDAzMGM0ZjM3LmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/scenes/fin-villageois.jpg",
+   "url": "https://i2.anifusion.ai/9OhdJs6ZyWUjsBFCP58B4_pWrWjmb0mq59dhuQFT8gU/exp:1796807410/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNGU3ZTJmMGYtOWUzYi00MjQyLWJmNmYtNjRiMTEyMjM5YjNkLmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/scenes/fin-loups.jpg",
+   "url": "https://i2.anifusion.ai/GOyYyUpSnCZBKcqprjIZgYi6t6VFzWDAo6DPjwAgl4E/exp:1796807410/raw:t/czM6Ly9hbmlmdXNpb25jZG4vOGNiOWM5NzktNmQyZC00MDczLTg1NTUtYzU2ZTMzZDdhNGE0LmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/scenes/fin-amoureux.jpg",
+   "url": "https://i2.anifusion.ai/anWkUio1PJZd6l-5BLUly1EUqKdVE1GIYwbzaWOCKQ4/exp:1796807411/raw:t/czM6Ly9hbmlmdXNpb25jZG4vODkwNTlmZGEtYTM0My00YzRjLWFhODEtYjE1NGFkZDBlOWFlLmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/scenes/fin-personne.jpg",
+   "url": "https://i2.anifusion.ai/JnVYSQxO0PsL7W5ZnVXg8QBxxRCcUpWvTNhbgDI_50Q/exp:1796807412/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYjRkYmQyMjQtZmIzNy00ZDhmLTliNzgtMzU2Mzc3NjQ5ZTUxLmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/roles/loup.jpg",
+   "url": "https://i2.anifusion.ai/fI4k8J1LhKHLZa9g1GCd35ZbaXppEVuPN2xSpPcYfdQ/exp:1796807412/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZGUwYzVmMDEtNTYzNC00NmQ4LThmM2YtODA4ODBkMzc4YTNiLmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/roles/villageois.jpg",
+   "url": "https://i2.anifusion.ai/JEaYuHa2Qn0PqPMUa8VNViyzPjvA-XztPV1iDdyZ3hg/exp:1796807413/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZDM2M2QxZTAtOGI1Yi00MmNjLTg3ODctZDU5NjMzMmEwZGRlLmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/roles/voyante.jpg",
+   "url": "https://i2.anifusion.ai/HVIHc-s8Yp57AAMXJOm-6h84D8Gn666gXZH-BtUJp2A/exp:1796807413/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYjM1NzJmNDYtOWJiYy00MDkyLThiMGYtODA3N2IxMWZjODQ4LmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/roles/sorciere.jpg",
+   "url": "https://i2.anifusion.ai/ndPfWaFOP02HQFe_RqibeU6Dk3drdNp56zXvVTqdttk/exp:1796807414/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYmEyODM0NTMtN2Y3NS00YmUwLWFjNDAtMTM2NzE0NjE4ZDU4LmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/roles/chasseur.jpg",
+   "url": "https://i2.anifusion.ai/S7whH7Lk8AXYGSWtsac8eIahmnvP72tJ47098LRnWFA/exp:1796807414/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMzY1OGIxNTYtZmZkZS00MTIxLWJkYzItYmRjNzliYTg0ODE5LmpwZWc"
+  },
+  {
+   "dest": "assets/images/loups/roles/cupidon.jpg",
+   "url": "https://i2.anifusion.ai/1GQ-LxNt1oWQGhqQ_nwLoT1zTkVZi9qph6dCYYi1eRE/exp:1796807415/raw:t/czM6Ly9hbmlmdXNpb25jZG4vOGIwNWQ4ODgtOTE3Mi00YjIzLThjZjUtNjJjZTEwZGYwODJhLmpwZWc"
+  },
+  {
+   "dest": "assets/images/gamenight/logo.png",
+   "url": "https://i2.anifusion.ai/WI2yOGVlVUkX5TV7s9QeEjPvTyFLk_612imI6FrGDbs/exp:1796807415/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNDczNDQxYTEtOTc3Ni00YjQ5LWEzM2QtZWY4NTZjMmFhMTVmLmpwZWc"
+  },
+  {
+   "dest": "packages/client-tv/branding/icon.png",
+   "url": "https://i2.anifusion.ai/jZYjJ3dIt9UOnOYr4EmgwyM5po4z5j6Fi_aIHgNMSyU/exp:1796807416/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNGM3MzgyYTEtNzIzZS00NDUwLWEzNjQtMTdiZDc3MWRjYjU1LmpwZWc"
+  },
+  {
+   "dest": "packages/client-tv/branding/icon-foreground.png",
+   "url": "https://i2.anifusion.ai/GsJbqwuuEv6P-qeYV--IrlyydsV_j-Tk4SadegJC5SQ/exp:1796807416/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYzkyMGYwODMtNTJhNi00YzlkLThkOGQtYjA5NjhhYjdiMWNjLmpwZWc"
+  },
+  {
+   "dest": "packages/client-tv/branding/icon-background.png",
+   "url": "https://i2.anifusion.ai/0m1w758k6pTakK99GVbuiqa8Py3L_Y95YZY_-P98PeM/exp:1796807417/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYzI1MDEyMzctMDM4Ny00NmNhLWI1YWUtMjFlZThlYjM0MmJmLmpwZWc"
+  },
+  {
+   "dest": "packages/client-tv/branding/banner-1280x720.png",
+   "url": "https://i2.anifusion.ai/BbVD5cROqqYae7mQzDBlhZO7hemdPRLVmhm37-BNa-E/exp:1796807444/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMGFkMjg1NmItZWM5MC00MzIxLTg5Y2EtOGE3ODM4NjBiOGE3LmpwZWc"
+  },
+  {
+   "dest": "assets/images/imposteur/menu.jpg",
+   "url": "https://i2.anifusion.ai/TkrHWJX_aW0aEi6C9p0HGlB4hZgO-x4h8nAXOj0vVII/exp:1796807445/raw:t/czM6Ly9hbmlmdXNpb25jZG4vOTJiZmYxNzMtM2FlMy00NjY5LTgyZmMtN2ZjZjMwZDdhMDRjLmpwZWc"
+  },
+  {
+   "dest": "assets/images/imposteur/fonds/accueil.jpg",
+   "url": "https://i2.anifusion.ai/RQ9Wa0mKa3s0Z01ob9XI1KZ2S2Qzw-iikIzWWY4YxlA/exp:1796807445/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNTZmM2UwNzAtNjFkOC00NWJjLWI5MzEtYjYzYjZhZWUwNzVlLmpwZWc"
+  },
+  {
+   "dest": "assets/images/imposteur/fonds/revelation.jpg",
+   "url": "https://i2.anifusion.ai/E20hKtHwfMFLaiR7ZbuNIM9maSbIJK5vtH34f3bJcIw/exp:1796807446/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMmQzYzc4YTItMjRkMy00ODI0LWI5MDUtZTU5ZTBmM2Y2OTU2LmpwZWc"
+  },
+  {
+   "dest": "assets/images/imposteur/fonds/vote.jpg",
+   "url": "https://i2.anifusion.ai/RnT9z9mlSgKfPRwXZXLo7nOMTDhtn_qhPQOKUHs_M9g/exp:1796807446/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMWUxMmM2ZWQtZDU5OC00YmNiLWI5NTQtNjc2NDVmMWViYmRlLmpwZWc"
+  },
+  {
+   "dest": "assets/images/tournee/menu.jpg",
+   "url": "https://i2.anifusion.ai/E6QIqFB70qheiIZquyXLEFyG6_pUKkwer-9W-nQSKxk/exp:1796807447/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMTNiMmM4NTEtZWYwMC00ZDI0LWI3MmQtODE1NGQ4NDlkZjgxLmpwZWc"
+  },
+  {
+   "dest": "assets/images/tournee/fonds/accueil.jpg",
+   "url": "https://i2.anifusion.ai/_1Szf0lU75tP4YVyyn6dJy-ssVCBnM-WyZuQ8o_ogPs/exp:1796807447/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYmYwMjA0OWEtZTZlZC00ZTFlLTk0ZTctMDJjZDI1N2ExYmNjLmpwZWc"
+  },
+  {
+   "dest": "assets/images/tournee/fonds/defi.jpg",
+   "url": "https://i2.anifusion.ai/_1nnQDWUwt3UeLUmu6PGNa-83gyk8pUqRgLgQlaaerA/exp:1796807448/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZGRmOGIxYzYtOGE5My00YjM2LTlmY2ItYWM1ZmVkMzFmZmM1LmpwZWc"
+  },
+  {
+   "dest": "assets/images/tournee/fonds/vote.jpg",
+   "url": "https://i2.anifusion.ai/LgTUZkTMyneDe_ahrGHCHBT3xKf6VxCGa-sJIahWPQs/exp:1796807448/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNGRhMmU2NGItZmEzNC00MGNhLTk4MDAtZDA4YjMwNDhmMzIyLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/menu.jpg",
+   "url": "https://i2.anifusion.ai/mdT_vw8NRsjEJmjm9IAc0ZFhnb1VDbML7Thdf1VViEM/exp:1796807449/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYWI3MDQyN2ItN2I3OS00N2EzLWI2MTktOGRmZTdmOGRlYTVjLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/scenes/manoir.jpg",
+   "url": "https://i2.anifusion.ai/ef0BmAirmgfgMARYh7fCzY7K_9bBaPy8mA678d7Ppp4/exp:1796807450/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNWU5YjhhMjctNzJkZi00YjQ4LWJjYzItMGFkMTFhNjA3Y2JjLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/scenes/fin-resolue.jpg",
+   "url": "https://i2.anifusion.ai/o66lBJe4HogtQ0jPodbCthNVoCoGlU3Z358_5qG_bsk/exp:1796807450/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNThhZjVlMWYtNjFkMy00NWU2LTgwY2YtMmIwYzc0ZTkyZTJjLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/scenes/fin-impunie.jpg",
+   "url": "https://i2.anifusion.ai/ZFgisk6SyWRHtsgC4hw5ChZh3oXQYGB2oAn36U7TU_0/exp:1796807451/raw:t/czM6Ly9hbmlmdXNpb25jZG4vM2NmM2RhNTMtYWMzZi00NjRjLTk5ODEtMGY5OTY4Y2EzMTQ0LmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/suspects/helene.jpg",
+   "url": "https://i2.anifusion.ai/mIVRhrljwQv3V_FC5DwUAcaP14ln9f1DwTpCcFYkafI/exp:1796807451/raw:t/czM6Ly9hbmlmdXNpb25jZG4vY2I1YzQyMTQtNzNmZC00ZTRhLTgxNDQtNzIwMDY1ZTU5NDQ0LmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/suspects/leon.jpg",
+   "url": "https://i2.anifusion.ai/Yc8l4q6TEmc8dLJX97vOI0nV4z8YmhmoQ7Durs_boMg/exp:1796807452/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZDRmODZhOTEtM2ExMC00NGQyLWJlNTMtNWQwODYyMTlhNGNjLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/suspects/bastien.jpg",
+   "url": "https://i2.anifusion.ai/fc68f7DSn3mSPPRZ4zb1d1_zOyRBwxPbNrGJBfDBVK8/exp:1796807452/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYmQ3NjBjYTYtYjE5My00MjNhLTlhMjgtOGRmYjY4M2M3MWQyLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/suspects/margaux.jpg",
+   "url": "https://i2.anifusion.ai/VOAMVtE-KAOScubNDgbLZWN4epitN9iedLECEJxMO6A/exp:1796807453/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYmRhZDM0YTgtYzFlNi00NmZjLWIwNzgtNWZmZjk0NWI1NjgzLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/suspects/florentin.jpg",
+   "url": "https://i2.anifusion.ai/johuYoSNs1hk0UTWZRjDPXbSgsyNQpODCDaE_ts8R1E/exp:1796807453/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNmEyNjI5ZTYtYjgwMi00NTU1LThiNzItYjlmNzgyYTFhNGM3LmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/suspects/capucine.jpg",
+   "url": "https://i2.anifusion.ai/CX7Wi-Y2PI78sacz2NHFEAkDO3onlAxjDCF06eOJo6M/exp:1796807454/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMTJlY2Y5NWItNjdmNy00OWQ2LWEyY2MtZDdmYjIzMDZiOGNlLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/armes/tisonnier.jpg",
+   "url": "https://i2.anifusion.ai/V-dCStJPtbMfsL09z5fF7qK_dSXzb6xhXATdKoYiaUs/exp:1796807454/raw:t/czM6Ly9hbmlmdXNpb25jZG4vZDJiODk4OWYtMTY1My00NmE3LWFjNDEtZDQyMDZiYTE4NjMxLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/armes/digitaline.jpg",
+   "url": "https://i2.anifusion.ai/1QZGKa92zmVt3x-fNnVKd1HsTwfq2BHDisjScZGACtk/exp:1796807455/raw:t/czM6Ly9hbmlmdXNpb25jZG4vOWI1YWVlMmUtYTNiYy00MWY3LWFmMTMtNzU3MTg4OGZkZmJlLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/armes/piolet.jpg",
+   "url": "https://i2.anifusion.ai/R4azTHAfBVs2mUypJ5XZjLxhBfhuH0-EPMdWkciM3EY/exp:1796807455/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYWY0MGE0MjktZGYwMS00ODA3LWIwNmQtMzY2ZDhhY2YzNDcyLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/armes/secateur.jpg",
+   "url": "https://i2.anifusion.ai/dNWXShJ-D2Lt96AFoHc8xET74-HOWWjAoFle7RfeB2E/exp:1796807456/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYjAzZDA0ODMtNDQyZS00MTg3LWI3YzgtZjhhMWUwNWI0YzlmLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/armes/carafe.jpg",
+   "url": "https://i2.anifusion.ai/qHOBNoH-1L0mP_9OBX3z7e69Cqy1OFfpDQ4jjeeFhFk/exp:1796807456/raw:t/czM6Ly9hbmlmdXNpb25jZG4vODQ1NTg0NTctOWVlYS00NDZmLTkxMTEtZDU2YWY0OTViMDM3LmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/armes/presse-papier.jpg",
+   "url": "https://i2.anifusion.ai/d_wAEyVbZUQi704jtX8DbL9788Sl9IwhrzgKsQFIM5k/exp:1796807457/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMTM5MDg1YzMtNzIxMC00NjFkLWFlNGMtMjJiN2Q4NzBhOGQ0LmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/pieces/cuisine.jpg",
+   "url": "https://i2.anifusion.ai/6f3KexPtO6pR6ZVA7r8bkOg7qk57yBIUtviQBM8XvTw/exp:1796807457/raw:t/czM6Ly9hbmlmdXNpb25jZG4vOTFlNTk1OGQtYmMxZi00YWQ2LTg1MDEtZjRjM2IyOTRjNTgxLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/pieces/bibliotheque.jpg",
+   "url": "https://i2.anifusion.ai/PjKmrP8RW-x7uBGWrefZJVmfE_PfDAVrRk3udOvLR8E/exp:1796807458/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNDdjNmUyOWQtODQ0MS00NmNkLTg2ZDEtMTM3YjVjY2FjZWUzLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/pieces/observatoire.jpg",
+   "url": "https://i2.anifusion.ai/MekvVU5TRIzGdzmw11Z5oX9HL_t4mWoIhlSzzFVisJA/exp:1796807458/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYTQxMWVmMTctZTI5NC00NmQwLWE5ZGItNjNmMmI2OGRiNDljLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/pieces/serre.jpg",
+   "url": "https://i2.anifusion.ai/3ro-b1pOXCdeC222HTD_PJozap-fxmYM0DjZQyEA4Ng/exp:1796807459/raw:t/czM6Ly9hbmlmdXNpb25jZG4vYTA2MWQ2ZTItMDc3OS00M2ZiLTlhZDAtYzBlZmY2OWQ2MDczLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/pieces/grand-hall.jpg",
+   "url": "https://i2.anifusion.ai/z0AI_uae7ZXkkzeP1PpjRRPEWmk6o-f9JbxPWiAEqNs/exp:1796807459/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNmQzOTlmMTEtMzcxZi00NWE0LWFmOTktM2FiMDhlMzU5NTVmLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/pieces/salon-musique.jpg",
+   "url": "https://i2.anifusion.ai/E5enXRElzq8ADpV3OBBNuf-JGqGBGDQuBAbJXwJ2wxA/exp:1796807460/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNmRkMDY5M2YtMzFiMS00Y2ZjLTkzNzUtODFjMjI1ZDc4ODgzLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/pieces/cave.jpg",
+   "url": "https://i2.anifusion.ai/Sv6vaBRx3YkreCgskLtA0pyZzY9HzOh1dEWRUnt5tns/exp:1796807460/raw:t/czM6Ly9hbmlmdXNpb25jZG4vMmE1ZmY1NjYtNzBhYi00YTkzLWEzY2MtMTNlNTI3MTQyZDExLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/pieces/chapelle.jpg",
+   "url": "https://i2.anifusion.ai/vd9kcMkJajmEH57f7NSuQEmV7x8YztWD0JXxohoprfo/exp:1796807461/raw:t/czM6Ly9hbmlmdXNpb25jZG4vNzFjOGQ4M2QtYWVmNi00M2VmLTgxYmYtMjUzMmI0NTdlZTkzLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/pieces/trophees.jpg",
+   "url": "https://i2.anifusion.ai/ikeqlVyyEbAkfgWgefDrh-fE3qDClXppUOOzYqNUVXM/exp:1796807461/raw:t/czM6Ly9hbmlmdXNpb25jZG4vOTZjYmIwMTMtNTk0ZS00MWU3LTlkYjctNTY5ZDFhODc2ZjliLmpwZWc"
+  },
+  {
+   "dest": "assets/images/manoir/plan.jpg",
+   "url": "https://i2.anifusion.ai/j53E6YCQEr8Oq-1QrmQEAMkuYm-ZePp26wdjdjSwBV0/exp:1796807462/raw:t/czM6Ly9hbmlmdXNpb25jZG4vM2FjZDU0YjQtMjc2MS00OWY1LWJiZTAtZTI2ZDE3MjAwMGRmLmpwZWc"
+  }
+ ]
+}

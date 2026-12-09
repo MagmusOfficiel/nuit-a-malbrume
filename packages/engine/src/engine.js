@@ -1049,7 +1049,14 @@ function validName(name) {
   return trimmed;
 }
 
+/**
+ * Capacité de la salle. Au menu (lobby), aucun jeu n'est encore choisi : le serveur fournit
+ * env.roomCapacity (plus grand maxPlayers des modules), et le menu refuse ensuite le jeu dont
+ * les bornes ne conviennent pas. Dès qu'une aventure est ouverte, la règle de 6 s'applique.
+ */
 function roomCapacity(ctx) {
+  const menuCap = ctx.env?.roomCapacity;
+  if (ctx.state.phase === PHASES.LOBBY && Number.isInteger(menuCap) && menuCap >= RULES.MAX_PLAYERS) return menuCap;
   const advMax = ctx.adv && ctx.state.phase === PHASES.CHARACTER_ASSIGN ? ctx.adv.players.max : RULES.MAX_PLAYERS;
   return Math.min(RULES.MAX_PLAYERS, advMax);
 }
@@ -1139,6 +1146,7 @@ const HANDLERS = {
     requireHost(ctx, action);
     requirePhase(ctx, PHASES.LOBBY);
     if (s.players.length < RULES.MIN_PLAYERS) fail('NOT_ENOUGH_PLAYERS');
+    if (s.players.length > RULES.MAX_PLAYERS) fail('ROOM_FULL');
     setPhase(ctx, PHASES.ADVENTURE_SELECT);
     emit(ctx, 'room', 'adventure:list', adventureListPayload(ctx.env.catalog));
   },
