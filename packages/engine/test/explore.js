@@ -173,10 +173,13 @@ const STRATEGIES = [
  * @param {object} adventure aventure déjà validée
  * @param {string[]} characters personnages joués (un par joueur)
  * @param {{ wanted?: string[], maxStates?: number }} [opts] maxStates : limite par ordre de recherche
- * @returns {{ endings: Set<string>, missing: string[], states: number, complete: boolean, violations: Set<string> }}
+ * @returns {Promise<{ endings: Set<string>, missing: string[], states: number, complete: boolean, violations: Set<string> }>}
  *   complete : false si toutes les recherches ont été interrompues par maxStates alors qu'il manque une fin.
+ *
+ * Asynchrone : la recherche rend la main tous les 250 états. Un calcul synchrone de plus de 60 s
+ * empêche le worker Vitest de lire les réponses du processus principal (« Timeout calling onTaskUpdate »).
  */
-export function explore(adventure, characters, opts = {}) {
+export async function explore(adventure, characters, opts = {}) {
   const wanted = opts.wanted ?? adventure.endings.map((e) => e.id);
   const maxStates = opts.maxStates ?? 20_000;
   const catalog = new Map([[adventure.id, adventure]]);
@@ -204,6 +207,7 @@ export function explore(adventure, characters, opts = {}) {
       if (buckets.get(best).length === 0) buckets.delete(best);
       pending -= 1;
       visited += 1;
+      if (visited % 250 === 0) await new Promise((resolve) => setImmediate(resolve));
       if (state.phase === PHASES.ENDING) {
         endings.add(state.endingId);
         missing.delete(state.endingId);

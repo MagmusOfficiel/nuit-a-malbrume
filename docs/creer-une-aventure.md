@@ -57,7 +57,7 @@ Le serveur et les tests n'ont pas la même sévérité.
 | --- | --- |
 | Erreur de validation | Le serveur ne charge pas l'aventure (`[catalogue] Aventure ignorée` dans ses journaux) et les tests échouent. |
 | Avertissement de validation | Le serveur charge l'aventure, mais **`npm test` échoue** (`adventures/test/impasses.test.js`). |
-| Fin jamais atteignable | **`npm test` échoue** (`packages/engine/test/endings.test.js`). |
+| Fin jamais atteignable | **`npm test` échoue** (`packages/engine/test/endings*.test.js`). |
 
 Le test des fins joue l'aventure avec le nombre minimal puis maximal de joueurs, en prenant les premiers personnages du tableau `characters`. Il n'essaie ni les mauvaises réponses ni les indices payants : une fin accessible uniquement par ces moyens est signalée comme inatteignable.
 

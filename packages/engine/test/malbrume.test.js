@@ -298,16 +298,19 @@ function playRandom(n, seed) {
 }
 
 describe('Nuit à Malbrume : parties au hasard de 2 à 6 joueurs', () => {
-  it('chaque partie se termine sur une des 7 fins, sans scène bloquante', () => {
+  it('chaque partie se termine sur une des 7 fins, sans scène bloquante', async () => {
     const endingIds = new Set(ADVENTURE.endings.map((e) => e.id));
     const reached = new Set();
     for (let n = 2; n <= 6; n += 1) {
       for (let seed = 1; seed <= 60; seed += 1) {
+        // Rend la main entre deux parties : un bloc synchrone de plus de 60 s empêche le worker
+        // Vitest de lire les réponses du processus principal (« Timeout calling onTaskUpdate »).
+        await new Promise((resolve) => setImmediate(resolve));
         const g = playRandom(n, seed * 100 + n);
         expect(endingIds.has(g.state.endingId)).toBe(true);
         reached.add(g.state.endingId);
       }
     }
     expect(reached.size).toBeGreaterThanOrEqual(4);
-  }, 60_000); // 300 parties, en parallèle de la simulation de endings.test.js
+  }, 180_000); // 300 parties (≈ 50 s seul), plus lentes en parallèle des simulations endings*.test.js
 });

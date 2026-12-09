@@ -4,3 +4,5 @@ __pycache__/
 dist/
 .env
 .env.*
+# Rapport JSON de Vitest, généré à la demande
+test-results.json

@@ -505,7 +505,7 @@ Contrôles appliqués par `validateAdventure()`. Les références inconnues, les
 | `risque` | Une action risquée (`moyen`, `eleve`, ou dont une issue nuit) a un `riskHint` non vide, différent du libellé | Erreur |
 | `contexte` | `context.tv` et `context.phone` non vides sur chaque vote | Erreur |
 | `duree` | Voir le tableau suivant | |
-| `fins` | Aucune fin n'est impossible (non citée sans `autoEnding`, masquée par une fin sans condition, survivants impossibles, drapeau jamais posé). La preuve d'atteignabilité reste la simulation (`packages/engine/test/endings.test.js`) | Erreur |
+| `fins` | Aucune fin n'est impossible (non citée sans `autoEnding`, masquée par une fin sans condition, survivants impossibles, drapeau jamais posé). La preuve d'atteignabilité reste la simulation (`packages/engine/test/endings*.test.js`) | Erreur |
 
 Pour un détenteur d'objet qui n'est pas connu d'avance (plusieurs `giveItem` possibles, `@actor`…), la règle `code` le compte comme un détenteur à part.
 

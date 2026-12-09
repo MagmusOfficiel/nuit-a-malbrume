@@ -9,17 +9,17 @@ const fixture = fileURLToPath(new URL('../../../adventures/test/fixtures/v2-comp
 const players = ['ines', 'tom'];
 
 describe('fins d’une aventure v2', () => {
-  it('devrait atteindre toutes les fins quand l’aventure est valide', () => {
+  it('devrait atteindre toutes les fins quand l’aventure est valide', async () => {
     const adv = loadAdventureFile(fixture);
-    const result = explore(adv, players);
+    const result = await explore(adv, players);
     expect(result.missing).toEqual([]);
     expect([...result.violations]).toEqual([]);
   });
 
-  it('devrait signaler la fin quand elle devient impossible, à la validation comme en jeu', () => {
+  it('devrait signaler la fin quand elle devient impossible, à la validation comme en jeu', async () => {
     const adv = loadAdventureFile(fixture);
     adv.endings[0].survivors = { gte: 4 };
     expect(validateAdventure(adv).errors.map((e) => e.rule)).toEqual(['fins']);
-    expect(explore(adv, players).missing).toEqual(['radio']);
+    expect((await explore(adv, players)).missing).toEqual(['radio']);
   });
 });
