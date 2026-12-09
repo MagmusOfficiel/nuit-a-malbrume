@@ -540,6 +540,10 @@ describe('Malbrume en réseau : pause', () => {
   });
 });
 
+// Une partie complète en réseau prend 1 à 3 s seule, mais dépasse les 5 s par défaut
+// quand toute la suite (72 fichiers) tourne en parallèle sur la même machine.
+const FULL_GAME_TIMEOUT = 30_000;
+
 describe('Malbrume en réseau : parties complètes', () => {
   it('devrait mener 6 téléphones à « L’aube, tous ensemble » quand le groupe survit', async () => {
     const game = await openGame(SIX);
@@ -597,7 +601,7 @@ describe('Malbrume en réseau : parties complètes', () => {
     await game.flush();
     expect(last(game.tv, 'room:state')).toMatchObject({ phase: 'lobby', adventureId: null });
     expect(last(game.tv, 'room:state').players).toHaveLength(6);
-  });
+  }, FULL_GAME_TIMEOUT);
 
   it('devrait mener 2 téléphones à « La route de brume » quand ils fuient en 4x4', async () => {
     const game = await openGame(['nora', 'theo']);
@@ -654,5 +658,5 @@ describe('Malbrume en réseau : parties complètes', () => {
     expect(dump(game.tv)).toContain(inJson(clue('s07_compteur', 'camille')));
     for (const phone of game.phones) expect(privateTexts(phone)).not.toContain(clue('s07_compteur', 'camille'));
     auditClients(game);
-  });
+  }, FULL_GAME_TIMEOUT);
 });
