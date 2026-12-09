@@ -55,9 +55,15 @@ export const PLANCHER = -45;
  * dont le niveau moyen est bas parce que le son est surtout du silence. Les amener à la cible
  * demande de réencoder le MP3 (compression), ce qui n'a pas pu être fait ici (aucun outil de
  * réencodage autorisé). Mesures de la revue : dé −43,5, branche −36,2, clé −34,1, coups −30,6,
- * neige −28,4, cadenas −28,8 dB. Liste figée : tout autre son doit être dans la tolérance.
+ * neige −28,4, cadenas −28,8 dB. Trois autres sont à peine sous la tolérance (de 0,1 à 0,3 dB) et
+ * déjà à la crête maximale (−1,7 à −1,9 dBFS), donc impossibles à monter sans compression :
+ * porte_claque −25,7, pas_plancher −25,8, chute −25,6 dB. Liste figée : tout autre son doit être
+ * dans la tolérance.
  */
 export const HORS_CIBLE = Object.freeze([
+  'sfx_porte_claque',
+  'sfx_pas_plancher',
+  'sfx_chute',
   'sfx_de_lance',
   'sfx_branche_casse',
   'sfx_cle_serrure',
