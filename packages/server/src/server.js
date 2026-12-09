@@ -97,6 +97,8 @@ export function createGameServer(options = {}) {
       uptimeSeconds: Math.round((Date.now() - startedAt) / 1000),
       adventures: catalog.size,
       games: registry.size,
+      // Commit déployé (variable fournie par Render) : permet de prouver un redéploiement.
+      commit: (process.env.RENDER_GIT_COMMIT || 'inconnu').slice(0, 7),
       ...manager.stats()
     });
   });

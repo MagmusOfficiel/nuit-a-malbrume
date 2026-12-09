@@ -2,7 +2,7 @@
 // HTML statique, sans script ni ressource externe.
 
 export const APP_NAME = 'GameNight';
-export const DEFAULT_PUBLIC_URL = 'https://game-night.onrender.com';
+export const DEFAULT_PUBLIC_URL = 'https://game-night-qnj2.onrender.com';
 export const APK_ARTIFACT = 'GameNight';
 
 const escapeHtml = (text) =>

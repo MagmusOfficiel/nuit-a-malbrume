@@ -1,6 +1,6 @@
 // Adresse du serveur de jeu.
 // APK : adresse saisie sur la télé (mémorisée), sinon variable de build VITE_SERVER_URL
-// (https://game-night.onrender.com par défaut dans le workflow GitHub Actions).
+// (https://game-night-qnj2.onrender.com par défaut dans le workflow GitHub Actions).
 // Une fois le serveur réveillé, l'APK charge le client télé distant (« <serveur>/tv/ »).
 // Navigateur (/tv/) : variable de build, sinon l'origine de la page.
 
@@ -52,7 +52,7 @@ export function isEmbeddedShell(pageOrigin) {
  * Hôtes que la WebView peut charger : même liste que server.allowNavigation de capacitor.config.json.
  * Pour un autre hôte, l'APK garde le client embarqué (sinon Android ouvrirait le navigateur).
  */
-export const REMOTE_HOSTS = ['game-night.onrender.com', '*.onrender.com'];
+export const REMOTE_HOSTS = ['game-night-qnj2.onrender.com', '*.onrender.com'];
 
 export function canOpenRemote(serverUrl) {
   let host;

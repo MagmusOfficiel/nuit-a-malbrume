@@ -27,7 +27,7 @@ describe('render.yaml et scripts de déploiement', () => {
     expect(yaml).toMatch(/^\s*healthCheckPath: \/health$/m);
   });
 
-  it('le service s\'appelle game-night (https://game-night.onrender.com)', () => {
+  it('le service s\'appelle game-night (https://game-night-qnj2.onrender.com)', () => {
     expect(yaml).toMatch(/^\s*name: game-night$/m);
   });
 
@@ -130,8 +130,8 @@ describe('serveur tel que déployé', () => {
 });
 
 // Adresse de production réelle (service Render « game-night ») : tests purs, sans serveur.
-describe('origine et QR en production (https://game-night.onrender.com)', () => {
-  const PROD = 'https://game-night.onrender.com';
+describe('origine et QR en production (https://game-night-qnj2.onrender.com)', () => {
+  const PROD = 'https://game-night-qnj2.onrender.com';
   const verdict = (check, origin) => {
     let allowed;
     check(origin, (_err, ok) => {
@@ -147,17 +147,17 @@ describe('origine et QR en production (https://game-night.onrender.com)', () => 
     expect(verdict(check, 'https://site-inconnu.example.org')).toBe(false);
   });
 
-  it('QR : avec RENDER_EXTERNAL_URL (PUBLIC_URL absente), joinUrl commence par https://game-night.onrender.com/?code=', () => {
+  it('QR : avec RENDER_EXTERNAL_URL (PUBLIC_URL absente), joinUrl commence par https://game-night-qnj2.onrender.com/?code=', () => {
     const base = publicBaseUrl(PROD, {});
     expect(base).toBe(PROD);
     const joinUrl = `${base}/?code=KFTR`;
-    expect(joinUrl).toBe('https://game-night.onrender.com/?code=KFTR');
+    expect(joinUrl).toBe('https://game-night-qnj2.onrender.com/?code=KFTR');
     expect(joinUrl).not.toMatch(/localhost|127\.0\.0\.1|192\.168\./);
   });
 
   it('QR : sans variable, l\'hôte transmis par Render (x-forwarded-host, https) donne la même adresse', () => {
     const handshake = {
-      headers: { host: 'game-night.onrender.com', 'x-forwarded-host': 'game-night.onrender.com', 'x-forwarded-proto': 'https' }
+      headers: { host: 'game-night-qnj2.onrender.com', 'x-forwarded-host': 'game-night-qnj2.onrender.com', 'x-forwarded-proto': 'https' }
     };
     expect(publicBaseUrl(null, handshake)).toBe(PROD);
   });

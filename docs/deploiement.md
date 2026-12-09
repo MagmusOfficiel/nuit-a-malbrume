@@ -8,9 +8,9 @@ Ce guide suit deux parcours :
 Les téléphones des joueurs n'ont rien à installer : ils ouvrent simplement l'adresse du jeu dans le navigateur.
 
 > **État réel au 8 décembre 2026 (renommage GameNight, T-44).**
-> - **Nouvelle adresse :** https://game-night.onrender.com. Elle n'existe qu'une fois le service Render créé ou renommé à la main (section 1.8) : **non vérifiée en ligne** à ce jour.
+> - **Nouvelle adresse :** https://game-night-qnj2.onrender.com. Elle n'existe qu'une fois le service Render créé ou renommé à la main (section 1.8) : **non vérifiée en ligne** à ce jour.
 > - **Avant le renommage :** l'ancien service répondait 200 sur `/health`, `/` et `/tv/` (T-21), et le workflow « APK Android TV » était vert (run 47348293374, commit `05a3b6e`).
-> - **APK :** il s'appelle désormais GameNight (artefact `GameNight`). Il vise `https://game-night.onrender.com` par défaut, sauf si la variable GitHub `SERVER_URL` contient encore l'ancienne adresse (section 2.1).
+> - **APK :** il s'appelle désormais GameNight (artefact `GameNight`). Il vise `https://game-night-qnj2.onrender.com` par défaut, sauf si la variable GitHub `SERVER_URL` contient encore l'ancienne adresse (section 2.1).
 > - **Pas encore vérifié :** la durée du réveil à froid (estimée à environ 50 secondes, non mesurée), l'onglet Environment de Render, l'installation de l'APK sur une vraie télé, et une partie jouée avec de vrais téléphones. Voir [`recette.md`](recette.md).
 
 ## À quoi ça sert
@@ -23,7 +23,7 @@ Les téléphones des joueurs n'ont rien à installer : ils ouvrent simplement l'
 **Pour jouer avec ce serveur (télé seule) :**
 
 1. Télécharger l'APK (section 2.1) et l'installer sur la télé (section 2.3).
-2. Ouvrir l'appli. Si elle demande une adresse, taper `https://game-night.onrender.com`.
+2. Ouvrir l'appli. Si elle demande une adresse, taper `https://game-night-qnj2.onrender.com`.
 3. Ouvrir l'appli une minute avant la partie, à cause de la mise en veille (section 1.6).
 
 **Pour mettre le serveur en ligne sur un autre compte :**
@@ -88,7 +88,7 @@ Le fichier `render.yaml` ne déclare que `NODE_VERSION` et `CORS_ORIGINS`. Les a
 | --- | --- | --- | --- |
 | `NODE_VERSION` | Déjà dans `render.yaml` | `20` | Version de Node.js. |
 | `PORT` | Non (fournie par Render) | fixée par Render | Port d'écoute. `3000` par défaut en local. |
-| `RENDER_EXTERNAL_URL` | Non (fournie par Render) | `https://<nom>.onrender.com` | Adresse publique : QR code et CORS. Attendu en production : `https://game-night.onrender.com/?code=…`. |
+| `RENDER_EXTERNAL_URL` | Non (fournie par Render) | `https://<nom>.onrender.com` | Adresse publique : QR code et CORS. Attendu en production : `https://game-night-qnj2.onrender.com/?code=…`. |
 | `CORS_ORIGINS` | Non | origines séparées par des virgules | Origines web supplémentaires. Déclarée `sync: false` : à renseigner dans le tableau de bord si besoin. Non renseignée pour ce projet. |
 | `PUBLIC_URL` | Non | adresse publique complète | Remplace `RENDER_EXTERNAL_URL`. Inutile sur Render. |
 | `ADVENTURES_DIR` | Non | chemin d'un dossier | Dossier des aventures (défaut : `adventures/catalog`). |
@@ -114,26 +114,26 @@ Conséquences :
 
 ### 1.8 Passer à GameNight : étapes manuelles sur Render
 
-Le dépôt nomme le service `game-night` (`render.yaml`), ce qui donne l'adresse **https://game-night.onrender.com** (sans `www`). Render ne renomme rien tout seul : il faut agir dans son tableau de bord. Ces étapes n'ont pas été faites ni vérifiées par l'équipe.
+Le dépôt nomme le service `game-night` (`render.yaml`), ce qui donne l'adresse **https://game-night-qnj2.onrender.com** (sans `www`). Render ne renomme rien tout seul : il faut agir dans son tableau de bord. Ces étapes n'ont pas été faites ni vérifiées par l'équipe.
 
 **Option A (conseillée) : créer un nouveau service par Blueprint.**
 
 1. Pousser le dépôt sur GitHub (`render.yaml` à jour).
 2. Sur [dashboard.render.com](https://dashboard.render.com) : **New → Blueprint**, choisir le dépôt, valider. Render crée le service `game-night` (plan `free`).
 3. Si Render indique que le nom `game-night` est pris (les sous-domaines `onrender.com` sont uniques pour tous les comptes), il ajoute un suffixe (par exemple `game-night-ab12`). Noter l'adresse réelle, puis la mettre dans la variable GitHub `SERVER_URL` (section 2.1) et dans la documentation.
-4. Vérifier `https://game-night.onrender.com/health` (code 200, `"status":"ok"`), puis `/`, `/tv/` et `/download`. Ou, depuis la racine du dépôt : `node scripts/probe-join-url.js https://game-night.onrender.com` (le `joinUrl` affiché doit commencer par cette adresse).
+4. Vérifier `https://game-night-qnj2.onrender.com/health` (code 200, `"status":"ok"`), puis `/`, `/tv/` et `/download`. Ou, depuis la racine du dépôt : `node scripts/probe-join-url.js https://game-night-qnj2.onrender.com` (le `joinUrl` affiché doit commencer par cette adresse).
 5. Supprimer l'ancien service quand le nouveau fonctionne (**Settings → Delete Web Service**), pour ne pas laisser deux services se réveiller.
 
 **Option B : renommer le service existant.**
 
 1. Ouvrir l'ancien service, onglet **Settings**, champ **Name** : taper `game-night`, enregistrer.
-2. Le nom affiché change, mais **le sous-domaine `onrender.com` reste en général l'ancien**. Si l'adresse affichée en haut de la page du service n'est pas `https://game-night.onrender.com`, revenir à l'option A.
+2. Le nom affiché change, mais **le sous-domaine `onrender.com` reste en général l'ancien**. Si l'adresse affichée en haut de la page du service n'est pas `https://game-night-qnj2.onrender.com`, revenir à l'option A.
 3. Le Blueprint relié au service peut aussi demander de synchroniser le nouveau nom : accepter.
 
 **Après l'une ou l'autre option :**
 
-- Sur GitHub : mettre `SERVER_URL` à `https://game-night.onrender.com` (ou la supprimer), puis relancer le workflow « APK Android TV » (section 2.1).
-- Sur chaque télé où l'ancienne appli est installée : installer le nouvel APK. Si l'appli a mémorisé l'ancienne adresse, l'écran « Réveil du serveur… » échouera : choisir **Changer l'adresse** et taper `https://game-night.onrender.com`.
+- Sur GitHub : mettre `SERVER_URL` à `https://game-night-qnj2.onrender.com` (ou la supprimer), puis relancer le workflow « APK Android TV » (section 2.1).
+- Sur chaque télé où l'ancienne appli est installée : installer le nouvel APK. Si l'appli a mémorisé l'ancienne adresse, l'écran « Réveil du serveur… » échouera : choisir **Changer l'adresse** et taper `https://game-night-qnj2.onrender.com`.
 - Tout reste gratuit : plan `free`, aucun domaine personnalisé, aucune option payante.
 
 ## Partie 2 : Installer l'appli sur la télé
@@ -142,7 +142,7 @@ Le dépôt nomme le service `game-night` (`render.yaml`), ce qui donne l'adresse
 
 Le workflow « APK Android TV » construit l'APK sur GitHub, sans rien installer sur votre ordinateur.
 
-1. **Vérifier l'adresse du serveur.** Sur GitHub : **Settings → Secrets and variables → Actions → Variables**. La variable `SERVER_URL` doit valoir `https://game-night.onrender.com` (ou l'adresse de votre service), ou être absente : le workflow prend alors `https://game-night.onrender.com`. **Si elle contient l'ancienne adresse, la corriger** : elle l'emporte sur la valeur par défaut. Elle doit être en **https**, sans chemin ni `/` final. Pour créer la variable : **New repository variable**.
+1. **Vérifier l'adresse du serveur.** Sur GitHub : **Settings → Secrets and variables → Actions → Variables**. La variable `SERVER_URL` doit valoir `https://game-night-qnj2.onrender.com` (ou l'adresse de votre service), ou être absente : le workflow prend alors `https://game-night-qnj2.onrender.com`. **Si elle contient l'ancienne adresse, la corriger** : elle l'emporte sur la valeur par défaut. Elle doit être en **https**, sans chemin ni `/` final. Pour créer la variable : **New repository variable**.
 2. **Lancer le workflow.** Onglet **Actions**, workflow **APK Android TV**, bouton **Run workflow**. Le workflow se lance aussi à chaque push sur `master` ou `main`. Il lance les tests puis construit l'APK.
 3. **Télécharger l'APK.** Être connecté à GitHub, ouvrir l'exécution terminée (coche verte), section **Artifacts**, télécharger **GameNight**. GitHub livre un fichier `.zip` : l'extraire. L'APK s'y trouve, normalement dans un sous-dossier `debug` (ou `release`). Un artefact expire après un délai (90 jours par défaut) : relancer alors le workflow.
 
@@ -179,12 +179,12 @@ L'appli apparaît sur l'écran d'accueil avec sa bannière (Android TV et Google
 ### 2.4 Premier lancement
 
 1. Ouvrir « GameNight » sur la télé.
-2. Si l'adresse du serveur n'a pas été fixée à la construction, l'écran de saisie s'affiche : taper `https://game-night.onrender.com` (ou l'adresse de votre service). L'adresse est mémorisée.
+2. Si l'adresse du serveur n'a pas été fixée à la construction, l'écran de saisie s'affiche : taper `https://game-night-qnj2.onrender.com` (ou l'adresse de votre service). L'adresse est mémorisée.
 3. L'écran « Réveil du serveur… » interroge le serveur pendant 90 secondes au plus (réveil d'environ 50 secondes). « Réessayer maintenant » apparaît après 20 secondes.
 4. L'appli charge le client télé du serveur (`/tv/`), toujours à jour : les nouveaux jeux apparaissent sans réinstaller l'appli. L'écran d'accueil apparaît, avec la mention « Serveur connecté. » Choisir **Créer une salle** : le code à 4 lettres et le QR code s'affichent.
 5. Chaque joueur (2 à 6) scanne le QR code ou ouvre l'adresse du jeu, tape le code, puis son prénom. Le premier arrivé choisit l'aventure sur son téléphone et lance la partie. Règles : [`regles.md`](regles.md).
 
-Sans appli, la télé peut aussi être un navigateur ouvert sur `https://game-night.onrender.com/tv/`. La page `https://game-night.onrender.com/download` résume l'installation.
+Sans appli, la télé peut aussi être un navigateur ouvert sur `https://game-night-qnj2.onrender.com/tv/`. La page `https://game-night-qnj2.onrender.com/download` résume l'installation.
 
 ### 2.5 Télécommande
 

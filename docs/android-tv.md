@@ -26,7 +26,7 @@ Ordre de priorité dans l'APK :
 2. la variable de build `VITE_SERVER_URL` ;
 3. sinon, l'écran de saisie s'affiche au démarrage.
 
-Le workflow GitHub Actions remplit `VITE_SERVER_URL` dans cet ordre : adresse saisie dans « Run workflow », sinon variable de dépôt `SERVER_URL`, sinon **`https://game-night.onrender.com`** (adresse par défaut de GameNight). Si la variable `SERVER_URL` existe encore avec une ancienne adresse, elle l'emporte : la mettre à jour ou la supprimer (**Settings → Secrets and variables → Actions → Variables**).
+Le workflow GitHub Actions remplit `VITE_SERVER_URL` dans cet ordre : adresse saisie dans « Run workflow », sinon variable de dépôt `SERVER_URL`, sinon **`https://game-night-qnj2.onrender.com`** (adresse par défaut de GameNight). Si la variable `SERVER_URL` existe encore avec une ancienne adresse, elle l'emporte : la mettre à jour ou la supprimer (**Settings → Secrets and variables → Actions → Variables**).
 
 L'application exige `https`. Un chemin éventuel (`/tv/`) est ignoré.
 
@@ -36,7 +36,7 @@ Dans un navigateur (`/tv/` sur le serveur), l'adresse est celle de la page.
 
 L'APK embarque une petite coquille (saisie de l'adresse, écran « Réveil du serveur… »). Dès que `/health` répond, elle charge **`<adresse>/tv/`**, le client télé servi par le serveur. Les nouveaux jeux déployés sur Render apparaissent donc sans réinstaller l'appli.
 
-- Les hôtes autorisés sont listés dans `server.allowNavigation` de `packages/client-tv/capacitor.config.json` (`game-night.onrender.com` et `*.onrender.com`) et, à l'identique, dans `REMOTE_HOSTS` de `packages/client-tv/src/serverUrl.js`.
+- Les hôtes autorisés sont listés dans `server.allowNavigation` de `packages/client-tv/capacitor.config.json` (`game-night-qnj2.onrender.com` et `*.onrender.com`) et, à l'identique, dans `REMOTE_HOSTS` de `packages/client-tv/src/serverUrl.js`.
 - Pour un serveur hors de `onrender.com`, l'APK garde le client embarqué (sinon Android ouvrirait le navigateur). Ajouter l'hôte aux deux listes, puis reconstruire l'APK.
 - Une fois sur la page distante, l'adresse du serveur est celle de la page.
 - Non vérifié sur une vraie télé : le chargement distant et la touche Retour sur la page distante.
@@ -66,7 +66,7 @@ Le premier run du dépôt `<compte>/<dépôt>` (remplacer par le compte GitHub e
 
 Pour télécharger l'APK : se connecter à GitHub, ouvrir le lien du run, puis cliquer sur **GameNight** dans la section « Artifacts » en bas de page. Après expiration, relancer le workflow avec **Run workflow**. Les runs sont listés dans l'onglet **Actions** du dépôt sur GitHub.
 
-**Adresse du serveur dans cet APK :** la variable `SERVER_URL` visait l'ancien service Render au moment du run `05a3b6e` (contrôle de la valeur par comparaison, T-22). Pour GameNight, mettre `SERVER_URL` à `https://game-night.onrender.com` (ou la supprimer) avant le prochain run. Si la télé demande quand même l'adresse au démarrage, la saisir, puis vérifier la variable (§ 2) et relancer le workflow. L'APK n'a pas encore été installé ni essayé sur un appareil.
+**Adresse du serveur dans cet APK :** la variable `SERVER_URL` visait l'ancien service Render au moment du run `05a3b6e` (contrôle de la valeur par comparaison, T-22). Pour GameNight, mettre `SERVER_URL` à `https://game-night-qnj2.onrender.com` (ou la supprimer) avant le prochain run. Si la télé demande quand même l'adresse au démarrage, la saisir, puis vérifier la variable (§ 2) et relancer le workflow. L'APK n'a pas encore été installé ni essayé sur un appareil.
 
 ### Première publication
 
@@ -96,7 +96,7 @@ Remplacer `<compte>` et `<depot>` par les valeurs du dépôt créé.
 L'outil en ligne de commande `gh` est facultatif : tout se fait avec `git` et le site GitHub. Il n'était pas installé sur le poste de développement au 4 décembre 2026. S'il est installé et connecté (`gh auth login`) :
 
 ```
-gh variable set SERVER_URL --body https://game-night.onrender.com
+gh variable set SERVER_URL --body https://game-night-qnj2.onrender.com
 ```
 
 **4. Pousser.** Le push de `master` lance le workflow :

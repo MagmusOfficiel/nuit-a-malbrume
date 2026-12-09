@@ -33,7 +33,7 @@ describe('projet Android TV', () => {
     expect(config.server.url).toBeUndefined();
   });
 
-  it('s\'appelle GameNight et peut charger le client télé de game-night.onrender.com', async () => {
+  it('s\'appelle GameNight et peut charger le client télé de game-night-qnj2.onrender.com', async () => {
     const config = JSON.parse(read(pkgDir, 'capacitor.config.json'));
     expect(config.appName).toBe('GameNight');
     const strings = read(main, 'res', 'values', 'strings.xml');
@@ -41,7 +41,7 @@ describe('projet Android TV', () => {
     expect(strings).toContain('<string name="title_activity_main">GameNight</string>');
     const { REMOTE_HOSTS } = await import('../src/serverUrl.js');
     expect(config.server.allowNavigation).toEqual(REMOTE_HOSTS);
-    expect(REMOTE_HOSTS).toContain('game-night.onrender.com');
+    expect(REMOTE_HOSTS).toContain('game-night-qnj2.onrender.com');
   });
 
   it('produit un APK nommé GameNight', () => {
@@ -65,9 +65,9 @@ describe('workflow android-tv.yml', () => {
     }
   });
 
-  it('artefact GameNight et adresse par défaut https://game-night.onrender.com', () => {
+  it('artefact GameNight et adresse par défaut https://game-night-qnj2.onrender.com', () => {
     expect(yaml).toMatch(/^\s*name: GameNight$/m);
-    expect(yaml).toContain("vars.SERVER_URL || 'https://game-night.onrender.com'");
+    expect(yaml).toContain("vars.SERVER_URL || 'https://game-night-qnj2.onrender.com'");
     expect(yaml).not.toMatch(/www\.game-night/);
   });
 

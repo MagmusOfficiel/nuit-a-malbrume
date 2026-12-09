@@ -3,7 +3,7 @@
 # Documentation : docs/deploiement.md
 services:
   - type: web
-    # Adresse publique : https://game-night.onrender.com (étapes manuelles : docs/deploiement.md, § 1.8).
+    # Adresse publique : https://game-night-qnj2.onrender.com (étapes manuelles : docs/deploiement.md, § 1.8).
     name: game-night
     runtime: node
     plan: free

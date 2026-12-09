@@ -5,6 +5,6 @@
   "backgroundColor": "#07090c",
   "server": {
     "androidScheme": "https",
-    "allowNavigation": ["game-night.onrender.com", "*.onrender.com"]
+    "allowNavigation": ["game-night-qnj2.onrender.com", "*.onrender.com"]
   }
 }

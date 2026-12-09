@@ -48,9 +48,9 @@ describe('connexion de la télé', () => {
     vi.stubGlobal('fetch', async () => ({ ok: true, json: async () => ({ status: 'ok' }) }));
     const opened = [];
     render(
-      <App native buildUrl="https://game-night.onrender.com" pageOrigin="https://localhost" openRemote={(url) => opened.push(url)} />
+      <App native buildUrl="https://game-night-qnj2.onrender.com" pageOrigin="https://localhost" openRemote={(url) => opened.push(url)} />
     );
-    await vi.waitFor(() => expect(opened).toEqual(['https://game-night.onrender.com/tv/']));
+    await vi.waitFor(() => expect(opened).toEqual(['https://game-night-qnj2.onrender.com/tv/']));
     expect(screen.queryByText('Serveur connecté.')).toBeNull();
   });
 

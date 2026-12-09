@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { io } = require('socket.io-client');
 
-const server = (process.argv[2] ?? 'https://game-night.onrender.com').replace(/\/+$/, '');
+const server = (process.argv[2] ?? 'https://game-night-qnj2.onrender.com').replace(/\/+$/, '');
 // Le délai couvre le réveil de l'offre gratuite de Render.
 const TIMEOUT_MS = 90000;
 const startedAt = Date.now();
