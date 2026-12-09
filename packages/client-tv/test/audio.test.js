@@ -6,7 +6,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createAudioManager, FADE } from '../src/audio/audioManager.js';
 import { connectGameSound } from '../src/audio/gameSound.js';
-import { SoundBadge } from '../src/audio/SoundBadge.jsx';
+import { SoundBadge, MuteButton } from '../src/audio/SoundBadge.jsx';
 
 const manifest = JSON.parse(readFileSync(new URL('../../../assets/sounds/sounds.json', import.meta.url), 'utf8'));
 const meta = (id) => manifest.sons.find((s) => s.id === id);
@@ -111,13 +111,19 @@ afterEach(() => {
   managers = [];
 });
 
-function setup({ audio: audioOptions, files, target, doc } = {}) {
+const memoryStorage = (initial = {}) => {
+  const data = new Map(Object.entries(initial));
+  return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) };
+};
+
+function setup({ audio: audioOptions, files, target, doc, storage = memoryStorage() } = {}) {
   const { FakeContext, contexts } = fakeAudio(audioOptions);
   const { fetch, urls } = fakeFetch(files);
   const audio = createAudioManager({
     AudioContextClass: FakeContext,
     fetch,
     baseUrl: './sounds/',
+    storage,
     target: target ?? new EventTarget(),
     doc: doc ?? Object.assign(new EventTarget(), { hidden: false })
   });
@@ -129,6 +135,89 @@ function setup({ audio: audioOptions, files, target, doc } = {}) {
   const find = (name) => context.sources.find((s) => s.buffer.name === name && s.stoppedAt === null);
   return { audio, context, master, urls, playing, names, find };
 }
+
+describe('moteur audio : boucles et bouton « Couper le son » (T-78)', () => {
+  it('seules les ambiances sont en boucle dans le manifeste', () => {
+    for (const s of manifest.sons) {
+      expect(s.boucle, s.id).toBe(s.type === 'ambiance');
+      if (s.id.startsWith('sfx_')) expect(s.type, s.id).toBe('effet');
+    }
+  });
+
+  it('une musique se joue une seule fois, une ambiance boucle', async () => {
+    const t = setup();
+    await t.audio.setScene({ ambience: 'amb_pluie', music: 'mus_calme' });
+    expect(t.find('mus_calme').loop).toBe(false);
+    expect(t.find('amb_pluie').loop).toBe(true);
+  });
+
+  it('un effet ne boucle jamais, même demandé comme ambiance', async () => {
+    const t = setup();
+    await t.audio.setScene({ ambience: 'sfx_cri' });
+    expect(t.playing()).toHaveLength(0);
+    await t.audio.playEffect('sfx_cri');
+    expect(t.find('sfx_cri').loop).toBe(false);
+  });
+
+  it("toute ambiance s'arrête à l'arrêt de la scène, du jeu ou au retour au menu", async () => {
+    const t = setup();
+    await t.audio.setScene({ ambience: 'amb_pluie', music: 'mus_calme' });
+    expect(t.playing()).toHaveLength(2);
+    await t.audio.setScene({ ambience: 'amb_aucune', music: 'mus_aucune' });
+    expect(t.playing()).toHaveLength(0);
+    await t.audio.setScene({ ambience: 'amb_vent' });
+    t.audio.stopAll();
+    expect(t.playing()).toHaveLength(0);
+  });
+
+  it("le changement de jeu et le retour au menu coupent l'ambiance des Loups", async () => {
+    const t = setup();
+    const handlers = {};
+    const socket = { on: (e, h) => (handlers[e] = h), off() {} };
+    const controller = { getSnapshot: () => ({ screen: 'room' }), subscribe: () => () => {} };
+    connectGameSound({ socket, controller, audio: t.audio });
+    handlers['game:state']({ gameId: 'loups', view: { phase: 'nuit', step: 'loups', deadline: 1 } });
+    await tick();
+    expect(t.names().length).toBeGreaterThan(0);
+    handlers['game:state']({ gameId: 'manoir', view: { phase: 'jeu' } });
+    expect(t.playing()).toHaveLength(0);
+
+    handlers['game:state']({ gameId: 'loups', view: { phase: 'nuit', step: 'loups', deadline: 1 } });
+    await tick();
+    expect(t.names().length).toBeGreaterThan(0);
+    handlers['room:state']({ phase: 'lobby' });
+    expect(t.playing()).toHaveLength(0);
+  });
+
+  it('couper le son met le volume à 0, est conservé, et survit aux réglages et au reset', async () => {
+    const storage = memoryStorage();
+    const t = setup({ storage });
+    await t.audio.setScene({ ambience: 'amb_pluie' });
+    t.audio.setLocalMuted(true);
+    expect(t.master.value).toBe(0);
+    expect(t.audio.getSnapshot().localMuted).toBe(true);
+    expect(storage.getItem('gamenight.son-coupe')).toBe('1');
+
+    t.audio.setSettings({ volume: 90, muted: false }); // l'hôte ne rétablit pas le son
+    expect(t.master.value).toBe(0);
+    t.audio.reset();
+    expect(t.master.value).toBe(0);
+
+    const t2 = setup({ storage }); // rechargement de l'appli
+    expect(t2.master.value).toBe(0);
+    t2.audio.setLocalMuted(false);
+    expect(t2.master.value).toBe(0.8);
+    expect(storage.getItem('gamenight.son-coupe')).toBe('0');
+  });
+
+  it('le bouton est présent et reflète son état', () => {
+    const t = setup();
+    const html = () => renderToStaticMarkup(createElement(MuteButton, { audio: t.audio }));
+    expect(html()).toContain('Couper le son');
+    t.audio.setLocalMuted(true);
+    expect(html()).toContain('Rétablir le son');
+  });
+});
 
 describe('moteur audio : ambiances', () => {
   it('boucle entre les points du manifeste et monte en fondu', async () => {
@@ -212,7 +301,7 @@ describe('moteur audio : volume et coupure de l’hôte', () => {
     expect(t.playing()).toHaveLength(2);
     t.audio.setSettings({ muted: false });
     expect(t.master.value).toBe(0.3);
-    expect(t.audio.getSnapshot()).toEqual({ volume: 30, muted: false, blocked: false });
+    expect(t.audio.getSnapshot()).toEqual({ volume: 30, muted: false, localMuted: false, blocked: false });
   });
 });
 

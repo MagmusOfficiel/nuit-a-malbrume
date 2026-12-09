@@ -39,7 +39,8 @@ describe('manifeste des sons', () => {
     for (const sound of manifest.sons) {
       expect(sound.fichier).toBe(`${sound.id}.mp3`);
       expect(sound.type).toBe(TYPE_OF[sound.id.slice(0, 3)]);
-      expect(sound.boucle).toBe(sound.type !== 'effet');
+      // Seules les ambiances sont jouées en boucle (T-78).
+      expect(sound.boucle).toBe(sound.type === 'ambiance');
       expect(sound.volume).toBeGreaterThan(0);
       expect(sound.volume).toBeLessThanOrEqual(100);
       expect(existsSync(dir + sound.fichier), sound.fichier).toBe(true);
@@ -73,19 +74,19 @@ describe('fichiers audio', () => {
     for (const sound of manifest.sons) {
       const bytes = readFileSync(dir + sound.fichier);
       total += bytes.length;
-      expect(bytes.length, sound.fichier).toBeLessThan(sound.boucle ? 1_500_000 : 300_000);
+      expect(bytes.length, sound.fichier).toBeLessThan(sound.type !== 'effet' ? 1_500_000 : 300_000);
       // En-tête de la première trame : synchronisation, puis mode de canal 3 = mono.
       expect(bytes[0], sound.fichier).toBe(0xff);
       expect(bytes[3] >> 6, sound.fichier).toBe(3);
       const { channelData, sampleRate, samplesDecoded } = await decode(sound.fichier);
-      expect(samplesDecoded / sampleRate, sound.fichier).toBeGreaterThan(sound.boucle ? 30 : 0.2);
+      expect(samplesDecoded / sampleRate, sound.fichier).toBeGreaterThan(sound.type !== 'effet' ? 30 : 0.2);
       expect(channelData[0].some((value) => Math.abs(value) > 0.02), sound.fichier).toBe(true);
     }
     expect(total).toBeLessThan(16_000_000);
   }, 60_000);
 
   it('donnent des points de bouclage compris dans le fichier, avec une marge périodique', async () => {
-    for (const sound of manifest.sons.filter((entry) => entry.boucle)) {
+    for (const sound of manifest.sons.filter((entry) => entry.type !== 'effet')) {
       const { channelData, sampleRate, samplesDecoded } = await decode(sound.fichier);
       const start = Math.round(sound.debutBoucle * sampleRate);
       const end = Math.round(sound.finBoucle * sampleRate);

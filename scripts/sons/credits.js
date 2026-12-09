@@ -1,13 +1,14 @@
 // Construit CREDITS.md à partir de assets/sounds/sounds.json (seule source des attributions).
 
-const TYPES = { ambiance: 'Ambiances (boucles)', musique: 'Musiques (boucles)', effet: 'Effets' };
+const TYPES = { ambiance: 'Ambiances (boucles)', musique: 'Musiques (lecture unique)', effet: 'Effets' };
 
 const seconds = (value) => `${String(value).replace('.', ',')} s`;
 
 export function modifications(sound) {
   const { montage } = sound;
   const steps = ['mono', 'MP3 96 kbit/s'];
-  if (sound.boucle) {
+  // Ambiances et musiques sont montées en boucle ; seule l'ambiance est jouée en boucle.
+  if (sound.type !== 'effet') {
     steps.push(
       `extrait de ${seconds(montage.duree)} à partir de ${seconds(montage.debut)}`,
       `boucle par fondu enchaîné de ${seconds(montage.fondu)}`,

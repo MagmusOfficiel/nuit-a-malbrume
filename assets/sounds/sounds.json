@@ -412,7 +412,7 @@
       "fichier": "amb_pluie.mp3",
       "type": "ambiance",
       "boucle": true,
-      "volume": 45,
+      "volume": 55,
       "couches": [
         {
           "source": "bsb-1289"
@@ -477,7 +477,7 @@
       "fichier": "amb_cheminee.mp3",
       "type": "ambiance",
       "boucle": true,
-      "volume": 45,
+      "volume": 100,
       "couches": [
         {
           "source": "bsb-2855"
@@ -516,7 +516,7 @@
       "fichier": "amb_lac.mp3",
       "type": "ambiance",
       "boucle": true,
-      "volume": 45,
+      "volume": 50,
       "couches": [
         {
           "source": "bsb-0691"
@@ -553,7 +553,7 @@
       "id": "mus_accueil",
       "fichier": "mus_accueil.mp3",
       "type": "musique",
-      "boucle": true,
+      "boucle": false,
       "volume": 40,
       "couches": [
         {
@@ -572,8 +572,8 @@
       "id": "mus_calme",
       "fichier": "mus_calme.mp3",
       "type": "musique",
-      "boucle": true,
-      "volume": 30,
+      "boucle": false,
+      "volume": 40,
       "couches": [
         {
           "source": "km-calme"
@@ -591,7 +591,7 @@
       "id": "mus_tension",
       "fichier": "mus_tension.mp3",
       "type": "musique",
-      "boucle": true,
+      "boucle": false,
       "volume": 35,
       "couches": [
         {
@@ -610,7 +610,7 @@
       "id": "mus_danger",
       "fichier": "mus_danger.mp3",
       "type": "musique",
-      "boucle": true,
+      "boucle": false,
       "volume": 40,
       "couches": [
         {
@@ -629,7 +629,7 @@
       "id": "mus_poursuite",
       "fichier": "mus_poursuite.mp3",
       "type": "musique",
-      "boucle": true,
+      "boucle": false,
       "volume": 45,
       "couches": [
         {
@@ -648,7 +648,7 @@
       "id": "mus_fin_victoire",
       "fichier": "mus_fin_victoire.mp3",
       "type": "musique",
-      "boucle": true,
+      "boucle": false,
       "volume": 45,
       "couches": [
         {
@@ -667,7 +667,7 @@
       "id": "mus_fin_amere",
       "fichier": "mus_fin_amere.mp3",
       "type": "musique",
-      "boucle": true,
+      "boucle": false,
       "volume": 45,
       "couches": [
         {
@@ -686,7 +686,7 @@
       "id": "mus_fin_tragique",
       "fichier": "mus_fin_tragique.mp3",
       "type": "musique",
-      "boucle": true,
+      "boucle": false,
       "volume": 45,
       "couches": [
         {
@@ -705,7 +705,7 @@
       "id": "mus_fin_mystere",
       "fichier": "mus_fin_mystere.mp3",
       "type": "musique",
-      "boucle": true,
+      "boucle": false,
       "volume": 45,
       "couches": [
         {
@@ -741,7 +741,7 @@
       "fichier": "sfx_porte_claque.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 80,
+      "volume": 100,
       "couches": [
         {
           "source": "bsb-0103"
@@ -757,7 +757,7 @@
       "fichier": "sfx_coups_porte.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 90,
+      "volume": 100,
       "couches": [
         {
           "source": "bsb-0095"
@@ -773,7 +773,7 @@
       "fichier": "sfx_verre_brise.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 85,
+      "volume": 45,
       "couches": [
         {
           "source": "bsb-0148"
@@ -789,7 +789,7 @@
       "fichier": "sfx_pas_neige.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 75,
+      "volume": 100,
       "couches": [
         {
           "source": "bsb-0208"
@@ -805,7 +805,7 @@
       "fichier": "sfx_pas_plancher.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 75,
+      "volume": 100,
       "couches": [
         {
           "source": "bsb-0165"
@@ -821,7 +821,7 @@
       "fichier": "sfx_branche_casse.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 80,
+      "volume": 100,
       "couches": [
         {
           "source": "bsb-1300"
@@ -837,7 +837,7 @@
       "fichier": "sfx_cri.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 80,
+      "volume": 45,
       "couches": [
         {
           "source": "bsb-1662"
@@ -853,7 +853,7 @@
       "fichier": "sfx_respiration.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 70,
+      "volume": 50,
       "couches": [
         {
           "source": "bsb-1345"
@@ -885,7 +885,7 @@
       "fichier": "sfx_telephone.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 70,
+      "volume": 30,
       "couches": [
         {
           "source": "bsb-0063"
@@ -901,7 +901,7 @@
       "fichier": "sfx_radio.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 70,
+      "volume": 85,
       "couches": [
         {
           "source": "bsb-0312"
@@ -933,7 +933,7 @@
       "fichier": "sfx_moteur_demarre.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 80,
+      "volume": 100,
       "couches": [
         {
           "source": "bsb-0189"
@@ -949,7 +949,7 @@
       "fichier": "sfx_cle_serrure.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 80,
+      "volume": 100,
       "couches": [
         {
           "source": "bsb-1320"
@@ -981,7 +981,7 @@
       "fichier": "sfx_chute.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 85,
+      "volume": 100,
       "couches": [
         {
           "source": "bsb-2452"
@@ -997,7 +997,7 @@
       "fichier": "sfx_loup.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 65,
+      "volume": 45,
       "couches": [
         {
           "source": "fws-loup"
@@ -1013,7 +1013,7 @@
       "fichier": "sfx_coeur.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 80,
+      "volume": 65,
       "couches": [
         {
           "source": "bsb-0218"
@@ -1029,7 +1029,7 @@
       "fichier": "sfx_sys_cadenas.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 85,
+      "volume": 100,
       "couches": [
         {
           "source": "bsb-1539"
@@ -1045,7 +1045,7 @@
       "fichier": "sfx_sys_mort.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 85,
+      "volume": 60,
       "couches": [
         {
           "source": "bsb-1485"
@@ -1061,7 +1061,7 @@
       "fichier": "sfx_sys_revelation_vote.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 75,
+      "volume": 100,
       "couches": [
         {
           "source": "bsb-2400"
@@ -1077,7 +1077,7 @@
       "fichier": "sfx_de_lance.mp3",
       "type": "effet",
       "boucle": false,
-      "volume": 75,
+      "volume": 100,
       "couches": [
         {
           "source": "bsb-0581"

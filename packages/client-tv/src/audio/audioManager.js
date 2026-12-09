@@ -14,6 +14,8 @@ const TIER_LEVELS = [0.7, 0.8, 0.9, 1];
 const FALLBACK_VOLUME = { ambience: 45, music: 35, effect: 80 };
 /** Boucles décodées gardées en mémoire (environ 10 Mo chacune). */
 const MAX_LOOP_BUFFERS = 4;
+/** Clé de stockage de la coupure locale. */
+export const MUTE_KEY = 'gamenight.son-coupe';
 const UNLOCK_EVENTS = ['keydown', 'pointerdown', 'touchend'];
 
 const isSilence = (cue) => !cue || cue.endsWith('_aucune');
@@ -29,7 +31,8 @@ export function createAudioManager({
   fetch: fetchFile = (url) => globalThis.fetch(url),
   baseUrl = `${import.meta.env.BASE_URL}sounds/`,
   target = globalThis.window,
-  doc = globalThis.document
+  doc = globalThis.document,
+  storage = globalThis.localStorage
 } = {}) {
   let context = null;
   let master = null;
@@ -55,14 +58,29 @@ export function createAudioManager({
   let generation = 0; // change à chaque arrêt complet : les chargements en cours sont abandonnés
   let tier = null;
   let destroyed = false;
-  let snapshot = { ...settings, blocked: false };
+  // Coupure locale (bouton « Couper le son » de la télé) : conservée dans le stockage, et jamais
+  // écrasée par les réglages de l'hôte ni par le retour au menu.
+  let localMuted = false;
+  try {
+    localMuted = storage?.getItem(MUTE_KEY) === '1';
+  } catch {
+    localMuted = false;
+  }
+  let snapshot = { ...settings, localMuted, blocked: false };
 
-  const masterLevel = () => (settings.muted ? 0 : settings.volume / 100);
+  const masterLevel = () => (settings.muted || localMuted ? 0 : settings.volume / 100);
 
   function refresh() {
     const blocked = Boolean(context) && context.state !== 'running' && !doc?.hidden && masterLevel() > 0;
-    if (blocked === snapshot.blocked && settings.volume === snapshot.volume && settings.muted === snapshot.muted) return;
-    snapshot = { ...settings, blocked };
+    if (
+      blocked === snapshot.blocked &&
+      settings.volume === snapshot.volume &&
+      settings.muted === snapshot.muted &&
+      localMuted === snapshot.localMuted
+    ) {
+      return;
+    }
+    snapshot = { ...settings, localMuted, blocked };
     listeners.forEach((l) => l());
   }
 
@@ -172,13 +190,19 @@ export function createAudioManager({
     }
 
     const { buffer, meta } = sound;
+    if (meta.type === 'effet') {
+      channel.cue = null; // un effet ne se joue jamais comme ambiance ou musique
+      return;
+    }
     const voice = createVoice(buffer, 0);
     voice.cue = wanted;
     voice.base = (meta.volume ?? FALLBACK_VOLUME[name]) / 100;
     voice.level = level(voice);
-    voice.source.loop = true;
-    const start = meta.debutBoucle ?? 0;
-    if (meta.finBoucle > start) {
+    // Seules les ambiances bouclent : une musique ou un jingle se joue une fois, puis se tait.
+    const loops = meta.boucle !== false && meta.type !== 'musique';
+    voice.source.loop = loops;
+    const start = loops ? (meta.debutBoucle ?? 0) : 0;
+    if (loops && meta.finBoucle > start) {
       voice.source.loopStart = start;
       voice.source.loopEnd = meta.finBoucle;
     }
@@ -230,6 +254,17 @@ export function createAudioManager({
     refresh();
   }
 
+  function setLocalMuted(value) {
+    localMuted = Boolean(value);
+    try {
+      storage?.setItem(MUTE_KEY, localMuted ? '1' : '0');
+    } catch {
+      // stockage indisponible : la coupure vaut pour la session
+    }
+    if (context && !destroyed) ramp(master.gain, masterLevel(), FADE.volume);
+    refresh();
+  }
+
   function stopAll() {
     generation += 1;
     tier = null;
@@ -274,6 +309,7 @@ export function createAudioManager({
     setScene,
     playEffect,
     setSettings,
+    setLocalMuted,
     stopAll,
     unlock,
     /** Nouvelle salle : silence et réglage par défaut. */

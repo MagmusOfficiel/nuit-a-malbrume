@@ -75,7 +75,7 @@ async function render(sound) {
   const base = resample(raw, sourceRate, rate);
   const { debut = 0, duree, fondu } = sound.montage;
 
-  if (!sound.boucle) {
+  if (sound.type === 'effet') {
     const cut = trimSilence(base.subarray(Math.round(debut * rate)));
     const short = cut.subarray(0, Math.round(duree * rate));
     return { samples: normalize(fade(short, rate, 0.005, fondu), { peakDb: -1.5 }), rate };
@@ -118,10 +118,10 @@ if (!creditsOnly) {
     try {
       const { samples, rate, loopStart, loopEnd } = await render(sound);
       const mp3 = encode(samples, rate);
-      const limit = sound.boucle ? 1_500_000 : 300_000;
+      const limit = sound.type !== 'effet' ? 1_500_000 : 300_000;
       if (mp3.length > limit) throw new Error(`${mp3.length} octets, limite ${limit}`);
       await writeFile(join(soundsDir, sound.fichier), mp3);
-      if (sound.boucle) {
+      if (sound.type !== 'effet') {
         sound.debutBoucle = Number(loopStart.toFixed(6));
         sound.finBoucle = Number(loopEnd.toFixed(6));
       }

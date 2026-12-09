@@ -35,7 +35,7 @@ Les fichiers sont dans `assets/sounds/`.
 | `amb_fete_rue.mp3` | Muixeranga | Joseph SARDIN | [page](https://bigsoundbank.com/muixeranga-s0828.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, extrait de 60 s à partir de 5 s, boucle par fondu enchaîné de 3 s, marge de boucle ajoutée aux deux bouts, niveau moyen normalisé |
 | `amb_nuit_campagne.mp3` | Campaign at night #4 | Joseph SARDIN | [page](https://bigsoundbank.com/campaign-at-night-4-s1880.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, extrait de 45 s à partir de 10 s, boucle par fondu enchaîné de 3 s, marge de boucle ajoutée aux deux bouts, niveau moyen normalisé |
 
-### Musiques (boucles)
+### Musiques (lecture unique)
 
 | Fichier | Titre d’origine | Auteur | Source | Licence | Modifications |
 |---|---|---|---|---|---|
