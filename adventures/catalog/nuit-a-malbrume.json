@@ -2126,7 +2126,7 @@
         "answerType": "combination",
         "answers": ["ROUGE-VERT-NOIR"],
         "tvClues": [
-          { "text": "Trois leviers de fonte : un rouge, un vert, un noir." },
+          { "text": "Trois leviers de fonte : un noir, un rouge, un vert." },
           { "text": "Gravé sur la trappe : « Mes leviers suivent ma journée. »" }
         ],
         "privateClues": [
@@ -2137,7 +2137,7 @@
           },
           {
             "for": "camille",
-            "text": "À lire à voix haute : chaque levier porte un petit symbole gravé. Le rouge, une flamme. Le vert, un sapin. Le noir, une lune.",
+            "text": "À lire à voix haute : chaque levier porte un petit symbole gravé. Le noir, une lune. Le rouge, une flamme. Le vert, un sapin.",
             "fallback": "randomPlayer"
           }
         ],
