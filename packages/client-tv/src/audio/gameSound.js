@@ -54,6 +54,8 @@ export function connectGameSound({ socket, controller, audio, narrator = null })
   let lastModuleView = null;
   const applyModuleView = (gameId, view, { resumed = false } = {}) => {
     if (gameId !== 'loups' || !view) {
+      // Autre jeu (ou plus de vue) : aucune ambiance ne doit survivre au jeu précédent.
+      if (lastModuleView) audio.stopAll();
       lastModuleView = null;
       return;
     }

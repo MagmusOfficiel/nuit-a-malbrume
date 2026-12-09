@@ -7,7 +7,7 @@ import { GameScreen } from './game/GameScreen.jsx';
 import { createAudioManager } from './audio/audioManager.js';
 import { connectGameSound } from './audio/gameSound.js';
 import { createNarrator } from './audio/loupsSound.js';
-import { SoundBadge } from './audio/SoundBadge.jsx';
+import { SoundBadge, MuteButton } from './audio/SoundBadge.jsx';
 
 function Help({ onBack }) {
   return (
@@ -102,7 +102,11 @@ export function GameRoot({ serverUrl, native, onChangeUrl, onQuit }) {
     // Créé dès l'accueil : le premier appui sur la télécommande débloque le son.
     const audio = createAudioManager();
     // Voix off des modules (Loups de Malbrume) : synthèse vocale du navigateur, au volume de l'hôte.
-    const narrator = createNarrator({ getSettings: audio.getSnapshot });
+    const narrator = createNarrator({ getSettings: () => {
+        const s = audio.getSnapshot();
+        return { volume: s.volume, muted: s.muted || s.localMuted };
+      }
+    });
     const disconnectSound = connectGameSound({ socket, controller, audio, narrator });
     setSession({ controller, audio });
     controller.start();
@@ -124,6 +128,7 @@ export function GameRoot({ serverUrl, native, onChangeUrl, onQuit }) {
         onQuit={onQuit}
       />
       <SoundBadge audio={session.audio} />
+      <MuteButton audio={session.audio} />
     </>
   );
 }
