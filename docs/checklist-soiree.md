@@ -45,4 +45,11 @@ Depuis un ordinateur avec le projet : `node scripts/smoke-prod.js https://game-n
 
 ## Temps de réveil mesuré
 
-Mesure du 2026-12-09 : après 17 minutes sans aucune requête, `GET /health` a répondu en **16,4 s** (`uptimeSeconds` à 4, donc le serveur venait bien de redémarrer), sur le commit `67f4d63`. C'est une seule mesure. La documentation de l'offre gratuite annonce plutôt environ 50 s : prévoir large et réveiller le serveur au moins 5 minutes avant.
+Mesures du 2026-12-09 (heure de Paris), sur le commit `67f4d63` :
+
+| Mesure | Dernière requête | Premier appel à `/health` | Durée de la réponse | `uptimeSeconds` juste après |
+|---|---|---|---|---|
+| 1 | avant 21:57:24 | 22:15:46 (plus de 18 min après) | **16,4 s** | 7 |
+| 2 | avant 22:16:44 | 22:34:46 (plus de 18 min après) | **16,3 s** | 3 |
+
+Un `uptimeSeconds` de quelques secondes confirme que le serveur venait de redémarrer. La documentation de l'offre gratuite annonce plutôt environ 50 s : prévoir large et réveiller le serveur au moins 5 minutes avant.
