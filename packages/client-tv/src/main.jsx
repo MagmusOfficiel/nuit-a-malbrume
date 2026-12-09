@@ -13,6 +13,7 @@ import './game/game.css';
 import '../../ui-commun/src/commun.css';
 import '../../ui-commun/src/loups.css';
 import '../../ui-commun/src/manoir.css';
+import '../../ui-commun/src/jeux.css';
 import './game/menu.css';
 import { App } from './App.jsx';
 

@@ -6,10 +6,14 @@
 import LoupsPhone from './loups/LoupsPhone.jsx';
 import { loupsSettings } from './loups/LoupsSettings.jsx';
 import ManoirPhone from './manoir/ManoirPhone.jsx';
+import ImposteurPhone from './imposteur/ImposteurPhone.jsx';
+import TourneePhone from './tournee/TourneePhone.jsx';
 
 export const PHONE_SCREENS = Object.freeze({
   loups: LoupsPhone,
-  manoir: ManoirPhone
+  manoir: ManoirPhone,
+  imposteur: ImposteurPhone,
+  tournee: TourneePhone
 });
 
 // Compléments facultatifs du formulaire de réglages (GameSettings.jsx) : { [gameId]: { Panel, isVisible } }.
