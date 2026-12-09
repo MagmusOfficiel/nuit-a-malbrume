@@ -406,7 +406,15 @@ export class RoomManager {
     const ctx = { players: this.roster(room), settings: { ...settings }, now, random: this.random, catalog: this.catalog };
     let r;
     try {
-      r = mod.createState({ players: ctx.players, settings: { ...settings }, hostId: playerId, now, random: this.random, catalog: this.catalog });
+      r = mod.createState({
+        players: ctx.players,
+        settings: { ...settings },
+        hostId: playerId,
+        now,
+        random: this.random,
+        catalog: this.catalog,
+        memory: room.gameMemory?.[mod.id] ?? null
+      });
     } catch (e) {
       this.logger.error(`[salle ${room.code}] Erreur du module ${mod.id} : ${e.stack || e.message}`);
       return failure('INTERNAL', 'Erreur interne du serveur.', now);
@@ -463,6 +471,10 @@ export class RoomManager {
     room.menuHighlight = null;
     if (room.game) {
       if (!room.game.module.isOver(room.game.state)) return failure('WRONG_PHASE', "La partie n'est pas terminée.", now);
+      // Mémoire de salle : ce que le module veut retenir d'une partie à l'autre (ex. paires déjà jouées).
+      if (typeof room.game.module.remember === 'function') {
+        room.gameMemory = { ...(room.gameMemory ?? {}), [room.game.id]: room.game.module.remember(room.game.state) };
+      }
       room.game = null;
       this.clearGameTimer(room);
       return { error: null, messages: [{ to: 'room', event: 'room:state', payload: roomStatePayload(room.state) }, opened], ack: null, now };

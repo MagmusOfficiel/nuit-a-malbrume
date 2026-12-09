@@ -170,7 +170,7 @@ export function pickPair(settings = {}, usedIds = [], random, paires = CONTENT.p
  * @param {{id?: string, civil: string, imposteur: string}} [p.pair] paire imposée pour la 1re partie (tests)
  * @param {Record<string, string>} [p.roles] distribution imposée pour la 1re partie (tests)
  */
-export function createGame({ players, settings = {}, now = 0, random, pair, roles }) {
+export function createGame({ players, settings = {}, now = 0, random, pair, roles, usedPairIds = [] }) {
   const ids = players.map((p) => p.id);
   const built = buildComposition(settings, ids.length);
   if (built.error) return { error: built.error };
@@ -185,7 +185,7 @@ export function createGame({ players, settings = {}, now = 0, random, pair, role
       parties: settings.parties ?? 1
     },
     partie: 0,
-    usedPairIds: [],
+    usedPairIds: [...usedPairIds],
     points: Object.fromEntries(ids.map((id) => [id, 0])),
     history: [],
     seq: 0,
@@ -403,9 +403,11 @@ export function deviner(state, playerId, data = {}, now = 0, random) {
 }
 
 /** L'hôte passe l'étape en cours (découverte, parole, révélation, bilan). */
-export function passer(state, playerId, now = 0, random, players) {
+export function passer(state, playerId, now = 0, random, players, data = {}) {
   if (state.over) return fail(state, 'WRONG_PHASE', 'La partie est terminée.');
   if (!isHost(players, playerId)) return fail(state, 'NOT_HOST', "Seul l'hôte peut passer cette étape.");
+  // Double appui ou requête renvoyée : l'étape vue par l'hôte est déjà passée, on ne saute pas la suivante.
+  if (typeof data?.phase === 'string' && data.phase !== state.phase) return fail(state, 'STALE', 'Cette étape est déjà passée.');
   switch (state.phase) {
     case 'decouverte':
       return { state: startParole(state, now, random) };

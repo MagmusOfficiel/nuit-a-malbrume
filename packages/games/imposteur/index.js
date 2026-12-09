@@ -39,15 +39,18 @@ const imposteur = {
   maxPlayers: moteur.MAX_PLAYERS,
   settings,
 
-  createState({ players, settings: chosen, now, random }) {
-    return moteur.createGame({ players, settings: chosen, now, random });
+  createState({ players, settings: chosen, now, random, memory }) {
+    return moteur.createGame({ players, settings: chosen, now, random, usedPairIds: memory?.usedPairIds ?? [] });
   },
+
+  /** Ce que la salle retient entre deux jeux : les paires déjà jouées (pas de répétition immédiate). */
+  remember: (state) => ({ usedPairIds: [...state.usedPairIds] }),
 
   actions: {
     PRET: (state, action, ctx) => moteur.pret(state, action.playerId, ctx.now, ctx.random, ctx.players),
     VOTE: (state, action, ctx) => moteur.voter(state, action.playerId, action.data, ctx.now, ctx.random, ctx.players),
     DEVINER: (state, action, ctx) => moteur.deviner(state, action.playerId, action.data, ctx.now, ctx.random),
-    PASSER: (state, action, ctx) => moteur.passer(state, action.playerId, ctx.now, ctx.random, ctx.players)
+    PASSER: (state, action, ctx) => moteur.passer(state, action.playerId, ctx.now, ctx.random, ctx.players, action.data)
   },
 
   onTimeout(state, timerId, ctx) {
