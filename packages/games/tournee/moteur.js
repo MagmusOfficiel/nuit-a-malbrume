@@ -273,10 +273,12 @@ export function confirmer(state, playerId, data = {}, now = 0, random, players) 
  * Carte suivante : l'hôte (téléphone) ou la télé (`fromTv`). Pendant un vote, il faut attendre
  * la clôture (tout le monde a répondu, ou minuteur).
  */
-export function suivante(state, playerId, now = 0, random, players, { fromTv = false } = {}) {
+export function suivante(state, playerId, now = 0, random, players, { fromTv = false, numero } = {}) {
   if (state.over) return fail(state, 'WRONG_PHASE', 'La partie est terminée.');
   if (!state.confirmed) return fail(state, 'AGE_NOT_CONFIRMED', AGE_REQUIS);
   if (!fromTv && !isHost(players, playerId)) return fail(state, 'NOT_HOST', "Seul l'hôte passe à la carte suivante.");
+  // Double appui ou requête renvoyée : la carte affichée a déjà été passée, on n'en saute pas une autre.
+  if (Number.isInteger(numero) && numero !== state.numero) return fail(state, 'STALE', 'Cette carte est déjà passée.');
   if (state.phase === 'vote') return fail(state, 'WRONG_PHASE', 'Attendez la fin du vote.');
   if (state.phase !== 'carte' && state.phase !== 'resultat') return fail(state, 'WRONG_PHASE', "Ce n'est pas le moment.");
   return { state: tirer(state, now, random) };

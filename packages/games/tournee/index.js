@@ -35,7 +35,8 @@ const tournee = {
 
   actions: {
     CONFIRMER: (state, action, ctx) => moteur.confirmer(state, action.playerId, action.data, ctx.now, ctx.random, ctx.players),
-    SUIVANTE: (state, action, ctx) => moteur.suivante(state, action.playerId, ctx.now, ctx.random, ctx.players),
+    SUIVANTE: (state, action, ctx) =>
+      moteur.suivante(state, action.playerId, ctx.now, ctx.random, ctx.players, { numero: action.data?.numero }),
     REPONSE: (state, action, ctx) => moteur.repondre(state, action.playerId, action.data, ctx.now, ctx.random, ctx.players),
     POINTS: (state, action, ctx) => moteur.ajusterPoints(state, action.playerId, action.data, ctx.players),
     ARRETER: (state, action, ctx) => moteur.arreter(state, action.playerId, ctx.players)
@@ -43,7 +44,8 @@ const tournee = {
 
   // Actions permises à la télé (événement tv:action) : un appui sur la télécommande passe la carte.
   tvActions: {
-    SUIVANTE: (state, action, ctx) => moteur.suivante(state, null, ctx.now, ctx.random, ctx.players, { fromTv: true })
+    SUIVANTE: (state, action, ctx) =>
+      moteur.suivante(state, null, ctx.now, ctx.random, ctx.players, { fromTv: true, numero: action.data?.numero })
   },
 
   onTimeout(state, timerId, ctx) {

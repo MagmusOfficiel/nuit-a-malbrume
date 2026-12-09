@@ -373,6 +373,25 @@ describe('Meurtre au manoir : minuteurs, départs et secrets', () => {
     expect(moteur.playersChanged(s, 100, () => 0, joueurs(['p1', 'p2', 'p4']))).toBeNull();
   });
 
+  it('un joueur coupé au-delà du délai de grâce (away) : son tour passe tout de suite ; il reprend sa place à son retour', () => {
+    let s = partie();
+    expect(s.tour.joueurId).toBe('p1');
+    const coupe = joueurs(['p1', 'p2', 'p3', 'p4']).map((p) => (p.id === 'p1' ? { ...p, connected: false, away: true } : p));
+    // Coupé mais encore dans le délai de grâce : rien ne change.
+    const enGrace = joueurs(['p1', 'p2', 'p3', 'p4']).map((p) => (p.id === 'p1' ? { ...p, connected: false } : p));
+    expect(moteur.playersChanged(s, 100, () => 0, enGrace)).toBeNull();
+    s = moteur.playersChanged(s, 100, () => 0, coupe);
+    expect(s.partis).toEqual({ p1: true });
+    expect(s.tour.joueurId).toBe('p2');
+    // De retour : il n'est plus sauté.
+    s = moteur.playersChanged(s, 200, () => 0, joueurs(['p1', 'p2', 'p3', 'p4']));
+    expect(s.partis).toEqual({});
+    s = ok(moteur.finirTour(s, 'p2'));
+    s = ok(moteur.finirTour(s, 'p3'));
+    s = ok(moteur.finirTour(s, 'p4'));
+    expect(s.tour.joueurId).toBe('p1');
+  });
+
   it("la vue publique ne contient jamais la solution ni les mains avant la fin ; chaque vue privée ne contient que la main de son joueur", () => {
     let s = dansPiece(partie(), 'p1', 'cuisine');
     const etats = [s];

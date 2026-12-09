@@ -148,7 +148,7 @@ function Waiting({ pv, view, isHost, act, clockOffset }) {
       </Screen>
       {canSkip || (isHost && ['decouverte', 'bilan'].includes(phase)) ? (
         <Footer>
-          <button type="button" className="btn" disabled={busy} onClick={() => send('PASSER')}>
+          <button type="button" className="btn" disabled={busy} onClick={() => send('PASSER', { phase })}>
             Passer l’étape
           </button>
         </Footer>

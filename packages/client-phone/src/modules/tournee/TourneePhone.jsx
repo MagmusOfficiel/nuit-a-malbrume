@@ -118,7 +118,7 @@ function Carte({ view, isHost, act }) {
       </Screen>
       {isHost ? (
         <Footer>
-          <button type="button" className="btn primary" disabled={busy} onClick={() => send('SUIVANTE')}>
+          <button type="button" className="btn primary" disabled={busy} onClick={() => send('SUIVANTE', { numero: view.numero })}>
             Carte suivante
           </button>
           <button type="button" className="btn" disabled={busy} onClick={() => send('ARRETER')}>

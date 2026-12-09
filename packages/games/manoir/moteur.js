@@ -501,10 +501,13 @@ export function timeout(state, timerId, now, random) {
   return null;
 }
 
-/** Joueur parti : son tour passe, et s'il doit réfuter, une carte est montrée pour lui. */
+/**
+ * Joueur parti, ou coupé depuis plus que le délai de grâce (`away`) : son tour passe, et s'il doit
+ * réfuter, une carte est montrée pour lui. S'il revient, il reprend sa place au tour suivant.
+ */
 export function playersChanged(state, now, random, players) {
   if (state.over || !Array.isArray(players)) return null;
-  const presents = new Set(players.map((p) => p.id));
+  const presents = new Set(players.filter((p) => p.connected !== false || !p.away).map((p) => p.id));
   const partis = Object.fromEntries(state.playerIds.filter((id) => !presents.has(id)).map((id) => [id, true]));
   const avant = JSON.stringify(state.partis);
   if (JSON.stringify(partis) === avant) return null;
