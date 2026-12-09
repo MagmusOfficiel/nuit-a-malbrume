@@ -1716,7 +1716,7 @@
         { "text": "Nora sort des arbres, à bout de souffle. Elle l'a semé.", "condition": { "all": [{ "flag": "nora_appat" }, { "alive": "nora" }] } },
         { "text": "Nora ne sort jamais des arbres. Grâce à elle, vous avez gagné de précieuses minutes.", "mood": "peur", "condition": { "all": [{ "flag": "nora_appat" }, { "dead": "nora" }] } },
         { "text": "Des gyrophares bleus clignotent dans la brume. Les gendarmes sont là.", "condition": { "flag": "secours_appeles" } },
-        { "text": "Personne. Vous marchez sur la route jusqu'au lever du jour.", "condition": { "flag": "secours_appeles", "is": false } },
+        { "text": "Personne ne vient. Vous marchez sur la route jusqu'au lever du jour.", "condition": { "flag": "secours_appeles", "is": false } },
         { "text": "Derrière vous, la forêt de Malbrume reste silencieuse." },
         { "text": "Vos jambes tremblent. Personne ne parle avant d'avoir quitté l'ombre des arbres." },
         { "text": "Une dernière fois, vous vous retournez. Entre deux sapins, rien ne bouge." }
