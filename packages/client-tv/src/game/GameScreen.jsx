@@ -6,6 +6,7 @@ import { Reveal, Vote } from './screens/Decision.jsx';
 import { Death, Ending, Narration, Puzzle } from './screens/Story.jsx';
 import { Backdrop } from './media.jsx';
 import { ItemSpotlight } from './overlays.jsx';
+import { HowToPlay, useHowToPlay } from './HowToPlay.jsx';
 import { MenuLobby, ModuleScreen } from './screens/Menu.jsx';
 
 function Phase({ game, phase, paused, joinUrl, onCloseRoom }) {
@@ -27,6 +28,8 @@ function Phase({ game, phase, paused, joinUrl, onCloseRoom }) {
 
 export function GameScreen({ game, joinUrl, onCloseRoom }) {
   const phase = shownPhase(game);
+  const howToId = game.room?.game?.id ?? 'aventure';
+  const howTo = useHowToPlay(phase && !isPreGame(phase) && game.room?.code ? `${game.room.code}:${howToId}` : null);
   if (!phase) return <main className="screen"><p role="status">Ouverture de la salle…</p></main>;
   const paused = game.room.phase === 'paused';
   // Un module autre que l'aventure n'a ni HUD de Menace, ni décor, ni objets montrés.
@@ -47,6 +50,7 @@ export function GameScreen({ game, joinUrl, onCloseRoom }) {
         </aside>
       )}
       {inGame && <ItemSpotlight game={game} />}
+      {howTo.visible && !paused && <HowToPlay gameId={howToId} onClose={howTo.close} />}
       {paused && (
         <div className="pause" role="status">
           <h1>PAUSE</h1>
