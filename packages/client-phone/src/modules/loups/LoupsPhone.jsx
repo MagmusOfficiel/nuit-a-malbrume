@@ -9,7 +9,7 @@ import { SecretCard } from '../../../../ui-commun/src/SecretCard.jsx';
 import { FallbackImage } from '../../../../ui-commun/src/FallbackImage.jsx';
 import { Countdown } from '../../../../ui-commun/src/Countdown.jsx';
 import { campName, phaseTitle, roleImagePath, roleName } from '../../../../ui-commun/src/loups.js';
-import { Footer, Screen } from '../../components/ui.jsx';
+import { Footer, Screen, Turn } from '../../components/ui.jsx';
 
 /** Adresse d'une image du dossier assets/ (servi à la racine par le serveur). */
 const imageUrl = (path) => (path ? `${import.meta.env?.BASE_URL ?? '/'}${path}` : null);
@@ -299,7 +299,9 @@ function DayVote({ pv, act, clockOffset }) {
   return (
     <Screen className="vote">
       <Countdown deadline={pv.deadline} clockOffset={clockOffset} label="Temps de vote" />
+      <Turn>votez pour éliminer un habitant</Turn>
       <h1 className="ph-h2">Qui le village élimine-t-il ?</h1>
+      <p className="muted">Choisissez l’habitant que vous soupçonnez d’être un loup.</p>
       <TargetList
         label="Habitants"
         targets={vote.choices.map((c) => ({ id: c.id, name: c.id === pv.me.id ? `${c.label} (vous)` : c.label }))}
@@ -321,6 +323,7 @@ function Day({ pv, view, isHost, act, clockOffset }) {
   return (
     <>
       <Screen center>
+        {pv.me.alive && pv.phase === 'debat' ? <Turn who="tout le village">discutez à voix haute</Turn> : null}
         <p className="ph-kicker">{phaseTitle(phaseView)}</p>
         <h1 className="ph-h1">{pv.phase === 'prelude' ? 'Découvrez votre rôle en secret' : 'Regardez la télé'}</h1>
         {view?.narration ? <p className="muted">{view.narration}</p> : null}
@@ -392,6 +395,7 @@ export default function LoupsPhone({ view, privateView: pv, isHost, act, returnT
       if (!Action) return <NeutralNight deadline={pv.deadline} clockOffset={clockOffset} />;
       return (
         <Screen className="lg-action">
+          <Turn>c’est votre étape de la nuit, agissez en silence</Turn>
           <Countdown deadline={pv.deadline} clockOffset={clockOffset} label="Fin de l'étape" />
           <Action action={pv.action} act={act} meId={pv.me.id} />
           <RoleCard pv={pv} />

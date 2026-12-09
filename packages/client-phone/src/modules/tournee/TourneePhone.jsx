@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { Countdown } from '../../../../ui-commun/src/Countdown.jsx';
 import { carteAVote } from '../../../../ui-commun/src/jeux.js';
-import { Footer, Screen } from '../../components/ui.jsx';
+import { Footer, Screen, Turn } from '../../components/ui.jsx';
 
 function useAct(act) {
   const [busy, setBusy] = useState(false);
@@ -63,8 +63,12 @@ function Vote({ view, pv, act, clockOffset }) {
   return (
     <Screen className="vote">
       <Countdown deadline={view.deadline} durationMs={view.durationMs} clockOffset={clockOffset} label="Temps de vote" />
+      <Turn>{jamais ? 'choisissez votre réponse' : 'choisissez un joueur'}</Turn>
       <p className="ph-kicker">Carte {view.numero}/{view.total}</p>
       <h1 className="ph-h2">{view.carte?.texte}</h1>
+      <p className="muted">
+        {jamais ? 'Répondez à la carte ci-dessus. Personne ne voit votre choix avant la fin.' : 'Choisissez le joueur qui correspond le mieux à la carte ci-dessus. Personne ne voit votre choix avant la fin.'}
+      </p>
       <ul className="lg-targets" aria-label={jamais ? 'Réponses' : 'Joueurs'}>
         {view.vote.choices.map((c) => (
           <li key={c.id}>
@@ -103,12 +107,15 @@ function Points({ view, act }) {
   );
 }
 
-function Carte({ view, isHost, act }) {
+function Carte({ view, isHost, act, players = [], clockOffset = 0 }) {
   const [send, busy] = useAct(act);
   const enVote = view.phase === 'resultat' && carteAVote(view.carte);
+  const hote = players.find((p) => p.isHost)?.name ?? 'l’hôte';
   return (
     <>
       <Screen center>
+        {isHost ? <Turn>passez à la carte suivante quand le groupe est prêt</Turn> : <Turn who={hote}>il passe à la carte suivante</Turn>}
+        <Countdown deadline={view.deadline} durationMs={view.durationMs} clockOffset={clockOffset} label="Temps restant" />
         <p className="ph-kicker">
           Carte {view.numero}/{view.total}
         </p>
@@ -160,7 +167,7 @@ function Fin({ view, isHost, returnToMenu }) {
 /**
  * @param {object} props propriétés de ModuleSlot (src/screens/ModuleScreen.jsx)
  */
-export default function TourneePhone({ view, privateView: pv, isHost, act, returnToMenu, clockOffset = 0 }) {
+export default function TourneePhone({ view, privateView: pv, isHost, act, returnToMenu, players = [], clockOffset = 0 }) {
   if (!view) {
     return (
       <Screen center>
@@ -176,6 +183,6 @@ export default function TourneePhone({ view, privateView: pv, isHost, act, retur
     case 'fin':
       return <Fin view={view} isHost={isHost} returnToMenu={returnToMenu} />;
     default:
-      return <Carte view={view} isHost={isHost} act={act} />;
+      return <Carte view={view} isHost={isHost} act={act} players={players} clockOffset={clockOffset} />;
   }
 }

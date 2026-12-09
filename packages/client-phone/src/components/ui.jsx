@@ -6,6 +6,20 @@ export function Screen({ children, center = false, className = '' }) {
   return <div className={`ph-body${center ? ' center' : ''} ${className}`}>{children}</div>;
 }
 
+/**
+ * Indique toujours à qui c'est de jouer : « À toi : … » quand c'est ce joueur,
+ * sinon « Au tour de X : … » (`who` : prénom de la personne attendue).
+ */
+export function Turn({ who = null, children }) {
+  const mine = who === null;
+  return (
+    <p className={`ph-turn${mine ? ' mine' : ''}`} role="status" data-turn={mine ? 'mine' : 'other'}>
+      <b>{mine ? 'À toi' : `Au tour de ${who}`}</b>
+      {children ? ` : ${children}` : ''}
+    </p>
+  );
+}
+
 export function Footer({ children }) {
   return <div className="ph-foot">{children}</div>;
 }

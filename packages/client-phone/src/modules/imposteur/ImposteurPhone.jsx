@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { SecretCard } from '../../../../ui-commun/src/SecretCard.jsx';
 import { Countdown } from '../../../../ui-commun/src/Countdown.jsx';
 import { imposteurRole, imposteurTitre, nomDe } from '../../../../ui-commun/src/jeux.js';
-import { Footer, Screen } from '../../components/ui.jsx';
+import { Footer, Screen, Turn } from '../../components/ui.jsx';
 
 /** Envoie une action et garde le bouton occupé jusqu'à l'accusé du serveur. */
 function useAct(act) {
@@ -58,7 +58,9 @@ function Vote({ pv, act, clockOffset }) {
   return (
     <Screen className="vote">
       <Countdown deadline={pv.deadline} clockOffset={clockOffset} label="Temps de vote" />
+      <Turn>votez pour éliminer un joueur</Turn>
       <h1 className="ph-h2">Qui éliminez-vous ?</h1>
+      <p className="muted">Choisissez la personne que vous soupçonnez d’être l’imposteur.</p>
       <ul className="lg-targets" aria-label="Joueurs à éliminer">
         {pv.vote.choices.map((c) => {
           const selected = pv.vote.myChoiceId === c.id;
@@ -86,6 +88,7 @@ function Guess({ pv, act, clockOffset }) {
   return (
     <Screen>
       <Countdown deadline={pv.deadline} clockOffset={clockOffset} label="Temps pour deviner" />
+      <Turn>devinez le mot des civils</Turn>
       <h1 className="ph-h2">Dernière chance !</h1>
       <p className="muted">Vous êtes éliminé. Si vous trouvez le mot des civils, vous gagnez la partie.</p>
       <form
@@ -115,6 +118,13 @@ function Waiting({ pv, view, isHost, act, clockOffset }) {
       <Screen center>
         <p className="ph-kicker">{imposteurTitre(phase)}</p>
         {!pv.me.alive ? <p className="lg-danger">Vous êtes éliminé : regardez la suite sur la télé.</p> : null}
+        {phase === 'decouverte' ? <Turn>lisez votre mot en secret</Turn> : null}
+        {phase === 'parole' ? (
+          <Turn>
+            {view?.ordre?.includes(pv.me.id) ? `donnez un indice, vous parlez en position ${view.ordre.indexOf(pv.me.id) + 1} sur ${view.ordre.length}` : 'écoutez les indices'}
+          </Turn>
+        ) : null}
+        {phase === 'mrwhite' ? <Turn who="Mr. White">il tente de deviner le mot</Turn> : null}
         {phase === 'decouverte' ? (
           <>
             <h1 className="ph-h1">Lisez votre mot en secret</h1>
@@ -123,8 +133,8 @@ function Waiting({ pv, view, isHost, act, clockOffset }) {
         ) : null}
         {phase === 'parole' ? (
           <>
-            <h1 className="ph-h1">À vous de parler</h1>
-            <p className="muted">Donnez un indice sans dire le mot.</p>
+            <h1 className="ph-h1">Chacun son tour de parole</h1>
+            <p className="muted">Donnez un indice sans dire le mot, dans l’ordre ci-dessous.</p>
             {view?.ordre?.length ? (
               <ol className="ij-order" aria-label="Ordre de parole">
                 {view.ordre.map((id) => (

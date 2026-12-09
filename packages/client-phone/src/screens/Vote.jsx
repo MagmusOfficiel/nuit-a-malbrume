@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { findMe } from '../state/reducer.js';
 import { characterById, playerBadge } from '../characters.js';
 import { vibrate } from '../hooks.js';
-import { Footer, Screen, Timer, TvIcon } from '../components/ui.jsx';
+import { Footer, Screen, Timer, Turn, TvIcon } from '../components/ui.jsx';
 import { SecretsButton } from '../components/Secrets.jsx';
 import PersonalActions from './PersonalActions.jsx';
 
@@ -36,6 +36,8 @@ export function Vote({ game, actions, frozenMs = null }) {
     const name = character?.name ?? decider?.name;
     return (
       <Screen center>
+        {solo && !iDecide ? <Turn who={name}>il décide seul(e)</Turn> : null}
+        {iDecide ? <Turn>décide seul(e)</Turn> : null}
         {solo ? (
           <>
             <div className="portrait" style={{ '--c': badge?.color }} aria-hidden="true">
@@ -77,6 +79,7 @@ export function Vote({ game, actions, frozenMs = null }) {
   return (
     <>
       <Screen className="vote">
+        {!vote.closed ? <Turn>{iDecide ? 'décidez seul(e)' : 'votez pour la suite de l’histoire'}</Turn> : null}
         {iDecide ? (
           <div className="pill solo" style={{ '--c': mine?.color }}>
             🔒 Vous décidez seul(e)
@@ -98,7 +101,7 @@ export function Vote({ game, actions, frozenMs = null }) {
               key={c.id}
               className={`choice${selected === c.id ? ' selected' : ''}${c.reserved ? ' reserved' : ''}${vote.closed ? ' closed' : ''}`}
               style={c.reserved ? { '--c': mine?.color } : undefined}
-              disabled={vote.closed}
+              disabled={vote.closed || pending !== null}
               aria-pressed={selected === c.id}
               onClick={() => cast(c.id)}
             >

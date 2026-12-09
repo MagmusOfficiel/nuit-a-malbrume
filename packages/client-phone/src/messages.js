@@ -18,6 +18,8 @@ const MESSAGES = {
   ALREADY_DONE: 'Vous avez déjà agi pendant ce vote.',
   HINT_UNAVAILABLE: 'L’indice n’est pas disponible.',
   RATE_LIMITED: 'Doucement ! Attendez 2 secondes.',
+  BAD_REQUEST: 'Cette action n’est pas possible pour le moment.',
+  INTERNAL: 'Le serveur a rencontré un problème. Réessayez.',
   OFFLINE: 'Pas de connexion. Patientez un instant.',
   TIMEOUT: 'Le serveur ne répond pas. Réessayez.'
 };

@@ -1,6 +1,10 @@
 /* Composants du téléphone, repris de docs/design/maquettes-telephone.html.
    Les couleurs, polices, rayons et animations viennent de docs/design/tokens.css. */
 
+/* T-75 : indication du tour (« À toi » / « Au tour de X ») */
+.ph-turn { margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; border: 1px solid currentColor; font-size: 1rem; }
+.ph-turn.mine { font-weight: 600; }
+
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { margin: 0; height: 100%; }
 body { overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }

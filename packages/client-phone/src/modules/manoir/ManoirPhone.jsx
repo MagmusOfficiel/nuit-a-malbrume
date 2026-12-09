@@ -32,7 +32,7 @@ import {
   saveNotebook,
   who
 } from '../../../../ui-commun/src/manoir.js';
-import { Footer, Screen, Sheet } from '../../components/ui.jsx';
+import { Footer, Screen, Sheet, Turn } from '../../components/ui.jsx';
 
 /** Adresse d'une image du dossier assets/ (servi à la racine par le serveur). */
 const imageUrl = (path) => (path ? `${import.meta.env?.BASE_URL ?? '/'}${path}` : null);
@@ -539,6 +539,7 @@ export default function ManoirPhone({ view, privateView: pv, isHost, act, return
         ) : lastLine ? (
           <p className="muted">{lastLine}</p>
         ) : null}
+        {pv.aRefuter ? <Turn>montrez une carte à l’enquêteur</Turn> : pv.monTour ? <Turn>c’est votre tour d’enquêter</Turn> : null}
         {pv.aRefuter ? <Refute key={`refute-${view?.refutation?.numero ?? ''}`} aRefuter={pv.aRefuter} names={names} act={act} /> : null}
         {pv.monTour ? <MyTurn view={view} pv={pv} names={names} act={act} /> : pv.aRefuter ? null : <OtherTurn view={view} pv={pv} names={names} />}
         <SecretCard title="Vos cartes">
