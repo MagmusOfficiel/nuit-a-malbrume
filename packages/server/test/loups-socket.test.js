@@ -178,4 +178,23 @@ describe('Loups de Malbrume : partie complète par Socket.IO', () => {
       error: { code: 'PLAYER_COUNT_MISMATCH' }
     });
   });
+
+  it('12 joueurs : la salle les accepte, le menu filtre les jeux et la partie démarre', async () => {
+    const noms = Array.from({ length: 12 }, (_, i) => `Joueur${i + 1}`);
+    const { tv, code, players } = await setupRoom(t, noms);
+    expect(t.room(code).state.players).toHaveLength(12);
+
+    // Les jeux limités à 6 joueurs sont refusés au menu.
+    expect(await send(players[0], 'menu:select', { gameId: 'manoir' })).toMatchObject({ ok: false, error: { code: 'PLAYER_COUNT_MISMATCH' } });
+    expect(await send(players[0], 'menu:select', { gameId: 'aventure' })).toMatchObject({ ok: false, error: { code: 'PLAYER_COUNT_MISMATCH' } });
+
+    expectOk(await send(players[0], 'menu:select', { gameId: 'loups', settings: REGLAGES }));
+    await waitFor(tv, 'game:state', (s) => s.gameId === 'loups' && s.view.phase === 'prelude');
+    const roles = t.room(code).game.state.roles;
+    expect(Object.keys(roles)).toHaveLength(12);
+    for (const p of players) {
+      const view = await waitFor(p, 'game:private', (g) => g.gameId === 'loups');
+      expect(view.view.me).toMatchObject({ id: p.playerId, roleId: roles[p.playerId] });
+    }
+  });
 });
