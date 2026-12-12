@@ -50,7 +50,7 @@ jobs:
         run: npm run build -w @malbrume/client-tv
 
       - name: Afficher l'adresse du serveur retenue
-        run: echo "SERVER_URL utilisée pour le build de l'APK : $VITE_SERVER_URL"
+        run: echo "SERVER_URL utilisée pour le build de l'APK = $VITE_SERVER_URL"
 
       - name: Vérifier l'adresse du serveur dans le build
         run: grep -r -o -F "$VITE_SERVER_URL" packages/client-tv/dist
