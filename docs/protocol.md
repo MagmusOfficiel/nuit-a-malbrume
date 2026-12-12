@@ -894,7 +894,7 @@ Fichier attendu : `assets/sounds/<repère>.mp3`. La liste fermée fait foi dans 
 
 | Type | Repères |
 |---|---|
-| Ambiances | `amb_aucune`, `amb_foret_nuit`, `amb_vent`, `amb_pluie`, `amb_orage`, `amb_chalet`, `amb_cheminee`, `amb_cave`, `amb_lac`, `amb_voiture` |
+| Ambiances | `amb_aucune`, `amb_vent`, `amb_pluie`, `amb_orage`, `amb_chalet`, `amb_cheminee`, `amb_cave`, `amb_lac`, `amb_voiture` |
 | Musiques | `mus_aucune`, `mus_accueil`, `mus_calme`, `mus_tension`, `mus_danger`, `mus_poursuite`, `mus_fin_victoire`, `mus_fin_amere`, `mus_fin_tragique`, `mus_fin_mystere` |
 | Effets d'histoire | `sfx_porte_grince`, `sfx_porte_claque`, `sfx_coups_porte`, `sfx_verre_brise`, `sfx_pas_neige`, `sfx_pas_plancher`, `sfx_branche_casse`, `sfx_cri`, `sfx_respiration`, `sfx_tonnerre`, `sfx_telephone`, `sfx_radio`, `sfx_moteur_refuse`, `sfx_moteur_demarre`, `sfx_cle_serrure`, `sfx_lame`, `sfx_chute`, `sfx_loup`, `sfx_coeur` |
 

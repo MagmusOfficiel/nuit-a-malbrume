@@ -161,7 +161,6 @@
       "type": "string",
       "enum": [
         "amb_aucune",
-        "amb_foret_nuit",
         "amb_vent",
         "amb_pluie",
         "amb_orage",

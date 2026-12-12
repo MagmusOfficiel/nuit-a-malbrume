@@ -22,7 +22,6 @@ Les fichiers sont dans `assets/sounds/`.
 
 | Fichier | Titre d’origine | Auteur | Source | Licence | Modifications |
 |---|---|---|---|---|---|
-| `amb_foret_nuit.mp3` | Campaign at night #3 | Joseph SARDIN | [page](https://bigsoundbank.com/campaign-at-night-3-s1469.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, extrait de 45 s à partir de 10 s, boucle par fondu enchaîné de 3 s, marge de boucle ajoutée aux deux bouts, niveau moyen normalisé |
 | `amb_vent.mp3` | Wind in the Trees | Joseph SARDIN | [page](https://bigsoundbank.com/forest-wind-in-the-trees-s0904.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, extrait de 45 s à partir de 20 s, boucle par fondu enchaîné de 3 s, marge de boucle ajoutée aux deux bouts, niveau moyen normalisé |
 | `amb_pluie.mp3` | Rain on concrete | Joseph SARDIN | [page](https://bigsoundbank.com/rain-on-concrete-s1289.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, extrait de 45 s à partir de 5 s, boucle par fondu enchaîné de 3 s, marge de boucle ajoutée aux deux bouts, niveau moyen normalisé |
 | `amb_orage.mp3` | Rain and Thunder #2 | Joseph SARDIN | [page](https://bigsoundbank.com/rain-and-storm-2-s0740.html) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, MP3 96 kbit/s, extrait de 60 s à partir de 20 s, boucle par fondu enchaîné de 3 s, marge de boucle ajoutée aux deux bouts, niveau moyen normalisé |

@@ -39,14 +39,6 @@
       "licence": "CC0-1.0",
       "format": "mp3"
     },
-    "bsb-1469": {
-      "titre": "Campaign at night #3",
-      "auteur": "Joseph SARDIN",
-      "page": "https://bigsoundbank.com/campaign-at-night-3-s1469.html",
-      "url": "https://bigsoundbank.com/UPLOAD/mp3/1469.mp3",
-      "licence": "CC0-1.0",
-      "format": "mp3"
-    },
     "bsb-0904": {
       "titre": "Wind in the Trees",
       "auteur": "Joseph SARDIN",
@@ -369,25 +361,6 @@
     }
   },
   "sons": [
-    {
-      "id": "amb_foret_nuit",
-      "fichier": "amb_foret_nuit.mp3",
-      "type": "ambiance",
-      "boucle": true,
-      "volume": 50,
-      "couches": [
-        {
-          "source": "bsb-1469"
-        }
-      ],
-      "montage": {
-        "debut": 10,
-        "duree": 45,
-        "fondu": 3
-      },
-      "debutBoucle": 0.5,
-      "finBoucle": 45.5
-    },
     {
       "id": "amb_vent",
       "fichier": "amb_vent.mp3",

@@ -18,7 +18,7 @@ export function loupsLoops(view) {
     case 'prelude':
       return { ambience: 'amb_vent', music: 'mus_calme' };
     case 'nuit':
-      return { ambience: 'amb_foret_nuit', music: 'mus_tension' };
+      return { ambience: 'amb_nuit_campagne', music: 'mus_tension' };
     case 'aube':
     case 'debat':
       return { ambience: 'amb_vent', music: 'mus_calme' };

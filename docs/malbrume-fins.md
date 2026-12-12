@@ -210,7 +210,7 @@ Chemins relatifs à `assets/` : décor `images/nuit-a-malbrume/scenes/<clé>.jpg
 |---|---|---|---|---|---|
 | `s01_arrivee` | `chemin_chalet` | `amb_voiture` | `mus_calme` | | radio, branche qui casse |
 | `s02_soiree` | `salon_cheminee` | `amb_cheminee` | | | porte qui grince |
-| `s03_cabanon` | `cabanon` | `amb_foret_nuit` | | `sfx_porte_grince` | lame |
+| `s03_cabanon` | `cabanon` | `amb_vent` | | `sfx_porte_grince` | lame |
 | `s03c_vitre` | `fenetre_givre` | `amb_vent` | | | coups, pas dehors |
 | `s03b_veillee` | `salon_cheminee` | `amb_cheminee` | | | |
 | `s04_coupure` | `porte_entree` | `amb_chalet` | | | coups à la porte |
@@ -222,19 +222,19 @@ Chemins relatifs à `assets/` : décor `images/nuit-a-malbrume/scenes/<clé>.jpg
 | `s10_radio` | `grenier_radio` | `amb_vent` | | | radio, respiration |
 | `s12_garage` | `garage_4x4` | `amb_vent` | | | |
 | `s13_cles` | `garage_4x4` | `amb_vent` | | | clé, moteur, cri |
-| `s11_dehors` | `porte_derriere` | `amb_foret_nuit` | | | loup, pas dehors |
+| `s11_dehors` | `porte_derriere` | `amb_vent` | | | loup, pas dehors |
 | `s11a_remise` | `remise_bateaux` | `amb_lac` | | `sfx_porte_grince` | |
 | `s11b_barques` | `armoire_remise` | `amb_lac` | | | clé, cri |
-| `s11c_lisiere` | `lisiere_masques` | `amb_foret_nuit` | | | branche |
-| `s11d_cache` | `poste_de_guet` | `amb_foret_nuit` | | | clé, porte qui claque |
+| `s11c_lisiere` | `lisiere_masques` | `amb_vent` | | | branche |
+| `s11d_cache` | `poste_de_guet` | `amb_vent` | | | clé, porte qui claque |
 | `s14_guet` | `salon_cheminee` | `amb_cheminee` | | | cœur, pas dehors |
 | `s14b_sommeil` | `salon_braises` | `amb_vent` | | `sfx_porte_claque` | |
 | `s15_assaut` | `salon_vitre_brisee` | `amb_vent` | `mus_danger` | | vitre brisée |
 | `s16_blessure` | `cuisine_soins` | `amb_chalet` | | | pas dehors |
 | `s17_plan` | `cuisine_plan` | `amb_chalet` | | | pas dehors |
-| `s18_foret` | `foret_brume` | `amb_foret_nuit` | `mus_poursuite` | `sfx_porte_claque` | branche |
-| `s18b_malo` | `neige_sang` | `amb_foret_nuit` | | `sfx_chute` | |
-| `s18c_sentier` | `ruisseau_gele` | `amb_foret_nuit` | `mus_poursuite` | | pas dehors, chute |
+| `s18_foret` | `foret_brume` | `amb_vent` | `mus_poursuite` | `sfx_porte_claque` | branche |
+| `s18b_malo` | `neige_sang` | `amb_vent` | | `sfx_chute` | |
+| `s18c_sentier` | `ruisseau_gele` | `amb_vent` | `mus_poursuite` | | pas dehors, chute |
 | `s19_ravin` | `ravin_pont` | `amb_vent` | `mus_poursuite` | | pas dehors, chute, cri |
 | `s21_route` | `route_aube` | `amb_vent` | `mus_calme` | | |
 | `s20_voiture` | `garage_phares` | `amb_voiture` | `mus_poursuite` | | moteur, chute |
