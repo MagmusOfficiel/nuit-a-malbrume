@@ -210,3 +210,67 @@ describe('menu de la télé : télécommande (flèches gauche/droite, OK)', () =
     expect(hint.querySelector('.dpad-keys').getAttribute('aria-hidden')).toBe('true');
   });
 });
+
+describe('salon d’attente : compte en grand et bouton Lancer (T-89)', () => {
+  const joueurs = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, name: `J${i}`, isHost: i === 0, connected: true, alive: true }));
+  const monter = (n, id) => (
+    <MenuLobby game={makeGame({ players: joueurs(n), menuHighlight: id })} joinUrl={null} onCloseRoom={() => {}} onSelectGame={vi.fn(async () => ({ ok: true }))} />
+  );
+  const lobby = (n, id = 'aventure') => {
+    render(monter(n, id));
+    return { compte: screen.getByTestId('lobby-count'), lancer: screen.getByRole('button', { name: 'Lancer' }) };
+  };
+
+  it('Malbrume à 5 joueurs : 5/6, il manque 1 joueur, Lancer grisé', () => {
+    const { compte, lancer } = lobby(5);
+    expect(compte.textContent).toBe('5/6 joueurs');
+    expect(document.querySelector('.lobby-count-message').textContent).toBe('Il manque 1 joueur');
+    expect(lancer.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('Malbrume à 6 joueurs : 6/6, Lancer actif', () => {
+    const { compte, lancer } = lobby(6);
+    expect(compte.textContent).toBe('6/6 joueurs');
+    expect(document.querySelector('.lobby-count-message')).toBeNull();
+    expect(lancer.getAttribute('aria-disabled')).toBeNull();
+  });
+
+  it('Malbrume à 7 joueurs : 1 joueur en trop, Lancer grisé', () => {
+    const { lancer } = lobby(7);
+    expect(document.querySelector('.lobby-count-message').textContent).toBe('1 joueur en trop');
+    expect(lancer.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('autre jeu : dans la plage 3–8 actif, hors plage grisé', () => {
+    const dans = lobby(4, 'imposteur');
+    expect(dans.compte.textContent).toBe('3–8 joueurs');
+    expect(dans.lancer.getAttribute('aria-disabled')).toBeNull();
+    cleanup();
+    const hors = lobby(2, 'imposteur');
+    expect(document.querySelector('.lobby-count-message').textContent).toBe('Il manque 1 joueur');
+    expect(hors.lancer.getAttribute('aria-disabled')).toBe('true');
+    cleanup();
+    lobby(9, 'imposteur');
+    expect(document.querySelector('.lobby-count-message').textContent).toBe('1 joueur en trop');
+  });
+
+  it('aucun jeu choisi : pas de salon d’attente ni de bouton Lancer', () => {
+    render(monter(5, null));
+    expect(screen.queryByTestId('lobby-count')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Lancer' })).toBeNull();
+  });
+
+  it('se met à jour en direct à l’arrivée d’un joueur ; un clic grisé ne lance rien', () => {
+    const onSelect = vi.fn(async () => ({ ok: true }));
+    const vue = (n) => <MenuLobby game={makeGame({ players: joueurs(n), menuHighlight: 'aventure' })} joinUrl={null} onCloseRoom={() => {}} onSelectGame={onSelect} />;
+    const { rerender } = render(vue(5));
+    fireEvent.click(screen.getByRole('button', { name: 'Lancer' }));
+    expect(onSelect).not.toHaveBeenCalled();
+    rerender(vue(6));
+    expect(screen.getByTestId('lobby-count').textContent).toBe('6/6 joueurs');
+    fireEvent.click(screen.getByRole('button', { name: 'Lancer' }));
+    expect(onSelect).toHaveBeenCalledWith('aventure');
+    rerender(vue(5));
+    expect(screen.getByTestId('lobby-count').textContent).toBe('5/6 joueurs');
+  });
+});

@@ -84,6 +84,14 @@
 }
 .game-card-launch.is-blocked { color: var(--mb-text); background: var(--mb-border); }
 
+/* T-89 : salon d'attente, compte en grand et bouton Lancer grisé. */
+.lobby-count { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 32px; margin: 16px 0; }
+.lobby-count-game { margin: 0; }
+.lobby-count-number { margin: 0; font-size: 4rem; font-weight: var(--mb-weight-semibold); color: var(--mb-ember-300); }
+.lobby-count-number.is-ok { color: inherit; }
+.lobby-count-message { margin: 0; font-size: 1.75rem; color: var(--mb-ember-300); }
+.lobby-launch.is-disabled { opacity: 0.45; cursor: not-allowed; }
+
 .scoreboard {
   width: 400px;
   flex: none;

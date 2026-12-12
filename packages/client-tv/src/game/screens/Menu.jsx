@@ -70,6 +70,28 @@ function GameCard({ entry, count, highlighted, host, focused, cardRef, onFocus, 
   );
 }
 
+/** Salon d'attente : compte en grand, bouton Lancer grisé tant que le nombre n'est pas bon (compteJoueurs). */
+export function LobbyCount({ entry, count, sending, onLaunch }) {
+  const compte = compteJoueurs({ actuel: count, min: entry.minPlayers, max: entry.maxPlayers });
+  return (
+    <section className="lobby-count" aria-label={`Salon d'attente : ${entry.name}`}>
+      <p className="lobby-count-game">{entry.name}</p>
+      <p className={`lobby-count-number${compte.peutLancer ? ' is-ok' : ''}`} role="status" data-testid="lobby-count">
+        {compte.libelle}
+      </p>
+      {compte.message ? <p className="lobby-count-message">{compte.message}</p> : null}
+      <button
+        type="button"
+        className={`mb-focusable lobby-launch${compte.peutLancer ? '' : ' is-disabled'}`}
+        aria-disabled={compte.peutLancer && !sending ? undefined : 'true'}
+        onClick={onLaunch}
+      >
+        Lancer
+      </button>
+    </section>
+  );
+}
+
 /**
  * Choix du jeu à la télécommande : ◀ ▶ déplacent le focus d'une carte à l'autre (bloqué aux
  * extrémités, sans boucle), OK / Entrée lance le jeu sous focus (menu:select).
@@ -83,6 +105,8 @@ export function GameMenu({ game, onSelectGame }) {
   const [index, setIndex] = useState(0);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
+  // Salon d'attente : seulement une fois un jeu réellement choisi par l'hôte (menuHighlight).
+  const target = highlight ? (games.find((g) => g.id === highlight) ?? null) : null;
 
   // Focus de départ sur la première carte (et non sur « Fermer la salle »).
   useEffect(() => {
@@ -124,6 +148,7 @@ export function GameMenu({ game, onSelectGame }) {
   return (
     <section className="menu-games" aria-labelledby="menu-games-title">
       <h2 id="menu-games-title">Les jeux</h2>
+      {target ? <LobbyCount entry={target} count={count} sending={sending} onLaunch={() => launch(target)} /> : null}
       <ul className="game-cards" role="list" onKeyDown={onKeyDown}>
         {games.map((entry, i) => (
           <GameCard
