@@ -406,6 +406,9 @@ describe('recette : les 7 fins avec la télé et les téléphones', () => {
       expect(menu).toContain('Les jeux');
       expect(menu).toContain('Scores de la salle');
       expect(menu).toContain('OK pour lancer');
+      // La télé indique quoi faire (remplace « … choisit le jeu sur son téléphone », retiré par T-88) :
+      // indication de télécommande DpadHint de Menu.jsx (ligne 228).
+      expect(menu).toContain('Flèches : choisir un jeu · OK : lancer');
       expect(menu).not.toContain(ending.title);
       expect(menu).not.toContain('Rejoignez la partie');
     },
