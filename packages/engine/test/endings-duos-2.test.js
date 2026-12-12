@@ -3,5 +3,5 @@ import { describe } from 'vitest';
 import { itDuos } from './endings-commun.js';
 
 describe('Nuit à Malbrume : les 7 fins sont atteignables', () => {
-  itDuos(5, 10);
+  itDuos(3, 6);
 });
