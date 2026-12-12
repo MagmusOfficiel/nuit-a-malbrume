@@ -37,6 +37,8 @@ const imposteur = {
   description: 'Chacun reçoit un mot secret… sauf que certains ont un mot différent. Démasquez-les !',
   minPlayers: moteur.MIN_PLAYERS,
   maxPlayers: moteur.MAX_PLAYERS,
+  durationMinutes: { min: 10, max: 25 },
+  menuImage: 'images/imposteur/menu.jpg',
   settings,
 
   createState({ players, settings: chosen, now, random, memory }) {

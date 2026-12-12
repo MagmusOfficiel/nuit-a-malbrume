@@ -11,7 +11,7 @@ const server = (process.argv[2] ?? 'https://game-night-qnj2.onrender.com').repla
 const nombre = Number(process.argv[3] ?? 3);
 const NOMS = ['Camille', 'Sacha', 'Noé', 'Inès', 'Tom', 'Léa'];
 
-const MINIMUM = { aventure: 2, imposteur: 3, loups: 5, manoir: 3, tournee: 2 };
+const MINIMUM = { aventure: 6, imposteur: 3, loups: 5, manoir: 3, tournee: 2 };
 const REGLAGES = {
   aventure: { adventureId: 'nuit-a-malbrume', assignMode: 'choice' },
   imposteur: { imposteurs: 1, parties: 1 },
@@ -99,17 +99,20 @@ async function main() {
   // Personnages de l'aventure, lus sur la salle (liste fournie par la télé).
   const tv = await connecter();
   const cree = await envoyer(tv, 'tv:create', { protocol: 1 });
-  const hote = await connecter();
-  const second = await connecter();
-  await envoyer(hote, 'player:join', { protocol: 1, code: cree.code.toLowerCase(), name: 'Sonde' });
-  await envoyer(second, 'player:join', { protocol: 1, code: cree.code.toLowerCase(), name: 'Relais' });
+  // Nuit à Malbrume exige exactement 6 joueurs : la sonde en fait entrer 6.
+  const sondes = [];
+  for (const name of NOMS) {
+    const c = await connecter();
+    await envoyer(c, 'player:join', { protocol: 1, code: cree.code.toLowerCase(), name });
+    sondes.push(c);
+  }
+  const hote = sondes[0];
   const ack = await envoyer(hote, 'menu:select', { gameId: 'aventure', settings: REGLAGES.aventure });
   await pause(1000);
   const evenement = tv.events.find((e) => e.event === 'adventure:selected');
   const ids = (evenement?.payload?.characters ?? evenement?.payload?.adventure?.characters ?? []).map((c) => c.id);
   tv.disconnect();
-  hote.disconnect();
-  second.disconnect();
+  for (const c of sondes) c.disconnect();
   if (!ack?.ok || ids.length === 0) throw new Error(`liste des personnages introuvable : ${JSON.stringify(ack)}`);
 
   let echecs = 0;

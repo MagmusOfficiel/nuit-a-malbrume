@@ -31,9 +31,10 @@ import { randomIndex as voteRandomIndex, tiebreakFor, allVoted, decideVote as de
 
 /** Erreur métier : refus d'une action, renvoyé au client dans l'accusé. */
 class GameError extends Error {
-  constructor(code, message) {
+  constructor(code, message, details) {
     super(message);
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -57,8 +58,18 @@ const MESSAGES = {
   ALREADY_DONE: 'Vous avez déjà agi pendant ce vote.'
 };
 
-function fail(code, message) {
-  throw new GameError(code, message ?? MESSAGES[code] ?? code);
+function fail(code, message, details) {
+  throw new GameError(code, message ?? MESSAGES[code] ?? code, details);
+}
+
+/** Refus « nombre de joueurs » : même erreur pour tous les jeux, avec { actuel, min, max }. */
+function failPlayerCount(actuel, { min, max }) {
+  fail('PLAYER_COUNT_MISMATCH', MESSAGES.PLAYER_COUNT_MISMATCH, { actuel, min, max });
+}
+
+/** Joueurs réellement connectés (un joueur absent ne compte pas pour lancer la partie). */
+function connectedCount(players) {
+  return players.filter((p) => p.connected !== false).length;
 }
 
 // ---------------------------------------------------------------------------
@@ -151,7 +162,9 @@ export function applyAction(state, action, env = {}) {
 }
 
 function refusal(state, e) {
-  return { state, messages: [], error: { code: e.code, message: e.message }, ack: null };
+  const error = { code: e.code, message: e.message };
+  if (e.details !== undefined) error.details = e.details;
+  return { state, messages: [], error, ack: null };
 }
 
 // ---------------------------------------------------------------------------
@@ -1174,7 +1187,8 @@ const HANDLERS = {
     requirePhase(ctx, PHASES.ADVENTURE_SELECT);
     const adv = getAdventure(ctx.env.catalog, action.adventureId);
     if (!adv) fail('UNKNOWN_ADVENTURE');
-    if (s.players.length < adv.players.min || s.players.length > adv.players.max) fail('PLAYER_COUNT_MISMATCH');
+    const count = connectedCount(s.players);
+    if (count < adv.players.min || count > adv.players.max) failPlayerCount(count, adv.players);
     ctx.adv = adv;
     s.adventureId = adv.id;
     s.assignMode = assignmentModes(adv).includes('choice') ? 'choice' : 'random';
@@ -1223,8 +1237,8 @@ const HANDLERS = {
     requireHost(ctx, action);
     requirePhase(ctx, PHASES.CHARACTER_ASSIGN);
     const adv = requireAdventure(ctx);
-    if (s.players.length < RULES.MIN_PLAYERS) fail('NOT_ENOUGH_PLAYERS');
-    if (s.players.length < adv.players.min || s.players.length > adv.players.max) fail('PLAYER_COUNT_MISMATCH');
+    const count = connectedCount(s.players);
+    if (count < adv.players.min || count > adv.players.max) failPlayerCount(count, adv.players);
 
     // Attribution : tous au hasard en mode random ; sinon les joueurs sans personnage.
     if (s.assignMode === 'random') s.players.forEach((p) => (p.characterId = null));

@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ROOM } from '@malbrume/engine';
 import { loadServerCatalog } from '../src/catalog.js';
-import { startTestServer, send, settle, waitFor, events, setupRoom, startedRoom, expectOk } from './helpers.js';
+import { startTestServer, send, settle, waitFor, events, setupRoom, startedRoom, expectOk, relaxMalbrume } from './helpers.js';
 
 let t;
 beforeEach(async () => {
@@ -130,7 +130,7 @@ describe('usurpation et jetons', () => {
 });
 
 describe('actions personnelles, objets et son (v2) face à un client hostile', () => {
-  const catalog = loadServerCatalog({ logger: { info() {}, warn() {}, error() {} } });
+  const catalog = relaxMalbrume(loadServerCatalog({ logger: { info() {}, warn() {}, error() {} } }));
 
   beforeEach(async () => {
     await t.close();

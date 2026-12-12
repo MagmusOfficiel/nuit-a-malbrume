@@ -5,9 +5,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect, afterEach } from 'vitest';
 import { loadServerCatalog } from '../src/catalog.js';
-import { startTestServer, send, events, setupRoom, expectOk } from './helpers.js';
+import { startTestServer, send, events, setupRoom, expectOk, relaxMalbrume } from './helpers.js';
 
-const catalog = loadServerCatalog({ logger: { info() {}, warn() {}, error() {} } });
+// 3 téléphones : contrainte « 6 exacts » levée en mémoire (voir e2e-nombre-joueurs).
+const catalog = relaxMalbrume(loadServerCatalog({ logger: { info() {}, warn() {}, error() {} } }));
 const ADVENTURE = catalog.get('nuit-a-malbrume');
 const ASSETS = fileURLToPath(new URL('../../../assets/', import.meta.url));
 const SOUNDS = JSON.parse(readFileSync(`${ASSETS}sounds/sounds.json`, 'utf8')).sons.map((s) => s.id);

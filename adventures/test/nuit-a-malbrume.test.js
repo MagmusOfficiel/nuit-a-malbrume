@@ -24,9 +24,10 @@ describe('Nuit à Malbrume : structure', () => {
     expect(result.warnings).toEqual([]);
   });
 
-  it('accepte 2 à 6 joueurs, 6 personnages, 45 à 60 minutes, en format v2', () => {
+  it('exige exactement 6 joueurs (un par personnage), 6 personnages, 45 à 60 minutes, en format v2', () => {
     expect(adv.schemaVersion).toBe(2);
-    expect(adv.players).toEqual({ min: 2, max: 6 });
+    expect(adv.players).toEqual({ min: 6, max: 6 });
+    expect(adv.players.min).toBe(adv.characters.length);
     expect(adv.characters).toHaveLength(6);
     expect(adv.durationMinutes).toEqual({ min: 45, max: 60 });
   });

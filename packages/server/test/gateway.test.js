@@ -8,6 +8,7 @@ import { ROOM } from '@malbrume/engine';
 import { startTestServer, send, waitFor, settle, events, setupRoom, startedRoom, expectOk } from './helpers.js';
 import { originChecker } from '../src/server.js';
 import { publicBaseUrl } from '../src/gateway.js';
+import { loadServerCatalog } from '../src/catalog.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -121,6 +122,10 @@ describe('Création de salle et arrivée des joueurs', () => {
   });
 
   it('refuse un 7e joueur (ROOM_FULL)', async () => {
+    // L'aventure d'exemple se joue à 2 ou 3 : on prend le vrai catalogue, où Nuit à Malbrume
+    // impose 6 joueurs. Une fois l'aventure choisie, la salle est pleine à 6.
+    await t.close();
+    t = await startTestServer({ catalog: loadServerCatalog({ logger: { info() {}, warn() {}, error() {} } }) });
     const { code, players } = await setupRoom(t, ['A', 'B', 'C', 'D', 'E', 'F']);
     expectOk(await send(players[0], 'menu:select', { gameId: 'aventure' }));
     const c = await t.connect();

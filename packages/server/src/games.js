@@ -160,14 +160,36 @@ export function resolveSettings(mod, raw, env = {}) {
   return { settings };
 }
 
+/**
+ * Bornes réelles du nombre de joueurs d'un module. Le module de base les tire du catalogue
+ * (aventure : un joueur par personnage, min = max) ; les autres gardent leurs bornes fixes.
+ */
+export function playerRange(mod, env = {}) {
+  if (typeof mod.playerRange === 'function') {
+    const range = mod.playerRange(env);
+    if (range && Number.isInteger(range.min) && Number.isInteger(range.max)) return { min: range.min, max: range.max };
+  }
+  return { min: mod.minPlayers, max: mod.maxPlayers };
+}
+
+/** Durée affichable d'un module : « 30–45 min », « 20 min », ou null si inconnue. */
+export function durationLabel(mod, env = {}) {
+  const d = typeof mod.durationRange === 'function' ? mod.durationRange(env) : mod.durationMinutes;
+  if (!d || !Number.isFinite(d.min) || !Number.isFinite(d.max)) return null;
+  return d.min === d.max ? `${d.min} min` : `${d.min}–${d.max} min`;
+}
+
 /** Entrée du menu (sans fonction) : ce que voient la télé et les téléphones. */
 export function menuEntry(mod, env = {}) {
+  const range = playerRange(mod, env);
   return {
     id: mod.id,
     name: mod.name,
     description: mod.description ?? null,
-    minPlayers: mod.minPlayers,
-    maxPlayers: mod.maxPlayers,
+    minPlayers: range.min,
+    maxPlayers: range.max,
+    duration: durationLabel(mod, env),
+    image: mod.menuImage ?? null,
     settings: settingsDefinition(mod, env).map((d) => ({
       id: d.id,
       label: d.label ?? d.id,

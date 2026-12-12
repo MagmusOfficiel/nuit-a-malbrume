@@ -19,6 +19,17 @@ export function miniCatalog() {
   return createCatalog([miniAdventure()], { validate: validateAdventure });
 }
 
+/**
+ * Le JSON de « Nuit à Malbrume » impose 6 joueurs exacts. Les tests de parcours du récit pour
+ * 2 à 5 joueurs lèvent cette contrainte sur le catalogue en mémoire (le fichier JSON n'est pas
+ * touché). Les tests du nombre exact utilisent le catalogue tel quel.
+ */
+export function relaxMalbrume(catalog) {
+  const adv = catalog.get('nuit-a-malbrume');
+  if (adv) catalog.set('nuit-a-malbrume', { ...adv, players: { min: 2, max: 6 } });
+  return catalog;
+}
+
 /** Aléa déterministe (mulberry32). */
 export function seededRandom(seed = 42) {
   let a = seed >>> 0;

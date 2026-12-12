@@ -26,6 +26,8 @@ const manoir = {
   description: 'Enquête au manoir Vasseur : qui, avec quoi, et dans quelle pièce ?',
   minPlayers: moteur.MIN_PLAYERS,
   maxPlayers: moteur.MAX_PLAYERS,
+  durationMinutes: { min: 30, max: 60 },
+  menuImage: 'images/manoir/menu.jpg',
   settings,
 
   createState({ players, settings: chosen, now, random }) {

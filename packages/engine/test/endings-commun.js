@@ -5,7 +5,11 @@ import { it, expect } from 'vitest';
 import { listAdventureFiles, loadAdventureFile, catalogDir } from '../../../adventures/src/index.js';
 import { explore, combinations } from './explore.js';
 
-export const catalog = listAdventureFiles(catalogDir).map(loadAdventureFile);
+// Le JSON impose 6 joueurs exacts pour Malbrume ; la preuve des fins se fait ici par duos et par
+// groupes : on lève donc la contrainte de nombre sur une copie en mémoire.
+export const catalog = listAdventureFiles(catalogDir)
+  .map(loadAdventureFile)
+  .map((a) => (a.id === 'nuit-a-malbrume' ? { ...a, players: { min: 2, max: 6 } } : a));
 export const malbrume = catalog.find((a) => a.id === 'nuit-a-malbrume');
 export const ids = (adv) => adv.characters.map((c) => c.id);
 

@@ -10,10 +10,11 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { codeLeak } from '../../../adventures/src/rules.js';
 import { sceneBranches, reachableScenes } from '../../../adventures/src/graph.js';
 import { loadServerCatalog } from '../src/catalog.js';
-import { startTestServer, send, events, setupRoom, expectOk } from './helpers.js';
+import { startTestServer, send, events, setupRoom, expectOk, relaxMalbrume } from './helpers.js';
 
 const quiet = { info() {}, warn() {}, error() {} };
-const catalog = loadServerCatalog({ logger: quiet });
+// Parcours du récit à 2–6 joueurs : contrainte « 6 exacts » levée en mémoire (voir e2e-nombre-joueurs).
+const catalog = relaxMalbrume(loadServerCatalog({ logger: quiet }));
 const ADVENTURE = catalog.get('nuit-a-malbrume');
 const NAMES = ['Alix', 'Billie', 'Charlie', 'Dominique', 'Eden', 'Fanny'];
 const ALL = ['camille', 'malo', 'jade', 'sacha', 'nora', 'theo'];

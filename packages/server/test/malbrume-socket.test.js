@@ -6,10 +6,11 @@
 // `vote:open` reçu et répondent aux énigmes avec le `puzzleId` reçu.
 import { describe, it, expect, afterEach } from 'vitest';
 import { loadServerCatalog } from '../src/catalog.js';
-import { startTestServer, send, waitFor, events, setupRoom, expectOk } from './helpers.js';
+import { startTestServer, send, waitFor, events, setupRoom, expectOk, relaxMalbrume } from './helpers.js';
 
 const quiet = { info() {}, warn() {}, error() {} };
-const catalog = loadServerCatalog({ logger: quiet });
+// Parcours à 2–6 joueurs : contrainte « 6 exacts » levée en mémoire (voir e2e-nombre-joueurs).
+const catalog = relaxMalbrume(loadServerCatalog({ logger: quiet }));
 const ADVENTURE = catalog.get('nuit-a-malbrume');
 
 const NAMES = ['Alix', 'Billie', 'Charlie', 'Dominique', 'Eden', 'Fanny'];

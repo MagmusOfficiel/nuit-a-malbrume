@@ -27,6 +27,8 @@ const tournee = {
   description: 'Défis, votes, « je n’ai jamais » et règles virus. Réservé aux plus de 18 ans, mode Sans alcool disponible.',
   minPlayers: moteur.MIN_PLAYERS,
   maxPlayers: moteur.MAX_PLAYERS,
+  durationMinutes: { min: 20, max: 45 },
+  menuImage: 'images/tournee/menu.jpg',
   settings,
 
   createState({ players, settings: chosen, now, random }) {

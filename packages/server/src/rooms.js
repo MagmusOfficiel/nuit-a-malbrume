@@ -6,7 +6,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { buildSync, roomStatePayload, currentSound, getAdventure, ROOM, PRE_GAME_PHASES } from '@malbrume/engine';
-import { createRegistry, BASE_GAME_ID, resolveSettings, menuEntry } from './games.js';
+import { createRegistry, BASE_GAME_ID, resolveSettings, menuEntry, playerRange } from './games.js';
 
 /** Noms des salons Socket.IO (docs/protocol.md §1). */
 export const channels = {
@@ -39,8 +39,10 @@ const ROSTER_ACTIONS = new Set(['PLAYER_CONNECTION', 'PLAYER_AWAY', 'HOST_TIMEOU
 /** Actions du module de base encore permises pendant un autre jeu (salle, présence, son). */
 const ALWAYS_ALLOWED = new Set([...ROSTER_ACTIONS, 'PLAYER_JOIN', 'TIMEOUT', 'SOUND_SETTINGS']);
 
-function failure(code, message, now) {
-  return { error: { code, message }, messages: [], ack: null, now };
+function failure(code, message, now, details) {
+  const error = { code, message };
+  if (details !== undefined) error.details = details;
+  return { error, messages: [], ack: null, now };
 }
 
 export class RoomManager {
@@ -378,9 +380,11 @@ export class RoomManager {
     if (room.game || !this.base.isMenu(room.state)) return failure('WRONG_PHASE', 'Revenez au menu pour choisir un jeu.', now);
     const mod = this.registry.get(gameId);
     if (!mod) return failure('UNKNOWN_GAME', 'Jeu inconnu.', now);
-    const count = room.state.players.length;
-    if (count < mod.minPlayers || count > mod.maxPlayers) {
-      return failure('PLAYER_COUNT_MISMATCH', `« ${mod.name} » se joue de ${mod.minPlayers} à ${mod.maxPlayers} joueurs.`, now);
+    const count = room.state.players.filter((p) => p.connected !== false).length;
+    const { min, max } = playerRange(mod, { catalog: this.catalog });
+    if (count < min || count > max) {
+      const bounds = min === max ? `${min} joueurs` : `${min} à ${max} joueurs`;
+      return failure('PLAYER_COUNT_MISMATCH', `« ${mod.name} » se joue à ${bounds}.`, now, { actuel: count, min, max });
     }
     const resolved = resolveSettings(mod, rawSettings, { catalog: this.catalog });
     if (resolved.error) return failure('BAD_REQUEST', resolved.error, now);

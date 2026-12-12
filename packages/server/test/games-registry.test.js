@@ -37,7 +37,7 @@ describe('registre des jeux', () => {
 
   it('l’entrée du menu ne contient aucune fonction', () => {
     const entry = menuEntry(aventure, { catalog: miniCatalog() });
-    expect(entry).toMatchObject({ id: 'aventure', minPlayers: 2, maxPlayers: 6 });
+    expect(entry).toMatchObject({ id: 'aventure', minPlayers: 2, maxPlayers: 3 });
     expect(entry.settings[0].options).toEqual([{ value: 'mini-cabane', label: expect.any(String) }]);
     expect(JSON.parse(JSON.stringify(entry))).toEqual(entry);
   });

@@ -46,8 +46,10 @@ const GAME_EVENTS = {
 
 const HOST_RE = /^[a-z0-9.\-]+(:\d{1,5})?$|^\[[0-9a-f:]+\](:\d{1,5})?$/i;
 
-function errorReply(code, message) {
-  return { ok: false, error: { code, message: message ?? ERROR_MESSAGES[code] ?? code } };
+function errorReply(code, message, details) {
+  const error = { code, message: message ?? ERROR_MESSAGES[code] ?? code };
+  if (details !== undefined) error.details = details;
+  return { ok: false, error };
 }
 
 /**
@@ -206,7 +208,7 @@ export function attachGateway(io, manager, options = {}) {
       if (!room) throw new ProtocolError('ROOM_NOT_FOUND', ERROR_MESSAGES.ROOM_NOT_FOUND);
       if (room.tvSocketId !== socket.id) throw new ProtocolError('BAD_TOKEN', ERROR_MESSAGES.BAD_TOKEN);
       const r = manager.tvAction(room, type, data);
-      if (r.error) return reply(errorReply(r.error.code, r.error.message));
+      if (r.error) return reply(errorReply(r.error.code, r.error.message, r.error.details));
       reply({ ok: true, ...(r.ack || {}) });
       manager.route(room, r.messages, r.now);
       return undefined;
@@ -224,7 +226,7 @@ export function attachGateway(io, manager, options = {}) {
       const s = socket.data.session;
       if (s?.role === 'player' && s.code === code) throw new ProtocolError('NOT_ALLOWED', ERROR_MESSAGES.ALREADY_SEATED);
       const r = manager.join(room, name);
-      if (r.error) return reply(errorReply(r.error.code, r.error.message));
+      if (r.error) return reply(errorReply(r.error.code, r.error.message, r.error.details));
       detach(socket);
       manager.attachPlayer(room, r.playerId, socket.id);
       bindPlayer(socket, room, r.playerId);
@@ -258,7 +260,7 @@ export function attachGateway(io, manager, options = {}) {
     on('player:leave', (p, reply) => {
       const { room, playerId } = playerSession(socket);
       const r = manager.leave(room, playerId);
-      if (r.error) return reply(errorReply(r.error.code, r.error.message));
+      if (r.error) return reply(errorReply(r.error.code, r.error.message, r.error.details));
       unbind(socket);
       reply({ ok: true });
       manager.route(room, r.messages, r.now);
@@ -278,7 +280,7 @@ export function attachGateway(io, manager, options = {}) {
       const settings = p.settings === undefined || p.settings === null ? {} : payloadObject(p.settings);
       const { room, playerId } = playerSession(socket);
       const r = manager.selectGame(room, playerId, gameId, settings);
-      if (r.error) return reply(errorReply(r.error.code, r.error.message));
+      if (r.error) return reply(errorReply(r.error.code, r.error.message, r.error.details));
       reply({ ok: true, ...(r.ack || {}) });
       manager.route(room, r.messages, r.now);
       return undefined;
@@ -289,7 +291,7 @@ export function attachGateway(io, manager, options = {}) {
       const gameId = optionalIdentifier(p.gameId, 'Jeu');
       const { room, playerId } = playerSession(socket);
       const r = manager.highlightGame(room, playerId, gameId);
-      if (r.error) return reply(errorReply(r.error.code, r.error.message));
+      if (r.error) return reply(errorReply(r.error.code, r.error.message, r.error.details));
       reply({ ok: true });
       manager.route(room, r.messages, r.now);
       return undefined;
@@ -298,7 +300,7 @@ export function attachGateway(io, manager, options = {}) {
     on('menu:return', (p, reply) => {
       const { room, playerId } = playerSession(socket);
       const r = manager.returnToMenu(room, playerId);
-      if (r.error) return reply(errorReply(r.error.code, r.error.message));
+      if (r.error) return reply(errorReply(r.error.code, r.error.message, r.error.details));
       reply({ ok: true });
       manager.route(room, r.messages, r.now);
       return undefined;
@@ -309,7 +311,7 @@ export function attachGateway(io, manager, options = {}) {
       const data = p.data === undefined || p.data === null ? {} : payloadObject(p.data);
       const { room, playerId } = playerSession(socket);
       const r = manager.gameAction(room, playerId, type, data);
-      if (r.error) return reply(errorReply(r.error.code, r.error.message));
+      if (r.error) return reply(errorReply(r.error.code, r.error.message, r.error.details));
       reply({ ok: true, ...(r.ack || {}) });
       manager.route(room, r.messages, r.now);
       return undefined;
@@ -322,7 +324,7 @@ export function attachGateway(io, manager, options = {}) {
         const action = toAction(p);
         const { room, playerId } = playerSession(socket);
         const r = manager.apply(room, { ...action, playerId });
-        if (r.error) return reply(errorReply(r.error.code, r.error.message));
+        if (r.error) return reply(errorReply(r.error.code, r.error.message, r.error.details));
         reply({ ok: true, ...(r.ack || {}) });
         manager.route(room, r.messages, r.now);
         return undefined;

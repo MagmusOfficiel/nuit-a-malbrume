@@ -63,6 +63,24 @@ const aventure = {
   description: "Une histoire à choix : la majorité décide, les énigmes se résolvent ensemble, et chaque décision peut coûter une vie.",
   minPlayers: RULES.MIN_PLAYERS,
   maxPlayers: RULES.MAX_PLAYERS,
+  menuImage: 'images/nuit-a-malbrume/menu.jpg',
+
+  /**
+   * Bornes réelles d'après le catalogue : pour chaque aventure, min = max = nombre de personnages
+   * (un joueur par personnage). Plusieurs aventures : plus petit min, plus grand max.
+   */
+  playerRange({ catalog } = {}) {
+    const list = listAdventures(catalog);
+    if (list.length === 0) return { min: RULES.MIN_PLAYERS, max: RULES.MAX_PLAYERS };
+    return { min: Math.min(...list.map((a) => a.players.min)), max: Math.max(...list.map((a) => a.players.max)) };
+  },
+
+  /** Durée d'après le catalogue ({ min, max } en minutes), ou null. */
+  durationRange({ catalog } = {}) {
+    const list = listAdventures(catalog).filter((a) => a.durationMinutes);
+    if (list.length === 0) return null;
+    return { min: Math.min(...list.map((a) => a.durationMinutes.min)), max: Math.max(...list.map((a) => a.durationMinutes.max)) };
+  },
   /** Module de base : son état porte la salle (voir l'en-tête). */
   base: true,
 

@@ -19,6 +19,28 @@ const IMPOSTEUR_TITRES = {
 
 export const imposteurTitre = (phase) => IMPOSTEUR_TITRES[phase] ?? 'L’Imposteur';
 
+const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+
+/**
+ * Nombre de joueurs d'un jeu, pour la télé et le téléphone (une seule règle).
+ * - nombre exact (min = max, aventures) : libellé « 4/6 joueurs » ;
+ * - plage (min < max) : libellé « 3–8 joueurs ».
+ * `peutLancer` est vrai quand min ≤ actuel ≤ max ; sinon `message` dit « Il manque 2 joueurs »,
+ * « Il manque 1 joueur », « 1 joueur en trop » ou « 2 joueurs en trop » (null si tout va bien).
+ * @param {{ actuel: number, min: number, max: number }} compte
+ * @returns {{ libelle: string, peutLancer: boolean, message: string|null, manque: number, enTrop: number }}
+ */
+export function compteJoueurs({ actuel, min, max }) {
+  const n = Number.isFinite(actuel) ? Math.max(0, Math.floor(actuel)) : 0;
+  const libelle = min === max ? `${n}/${max} joueur${max > 1 ? 's' : ''}` : `${min}–${max} joueurs`;
+  const manque = Math.max(0, min - n);
+  const enTrop = Math.max(0, n - max);
+  let message = null;
+  if (manque > 0) message = `Il manque ${pluriel(manque, 'joueur')}`;
+  else if (enTrop > 0) message = `${pluriel(enTrop, 'joueur')} en trop`;
+  return { libelle, peutLancer: manque === 0 && enTrop === 0, message, manque, enTrop };
+}
+
 /** Nom d'un joueur d'après la liste de la vue publique. */
 export function nomDe(players, id) {
   return (players ?? []).find((p) => p.id === id)?.name ?? '';

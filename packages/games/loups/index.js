@@ -31,6 +31,8 @@ const loups = {
   description: 'Rôles cachés : la meute rôde la nuit, le village débat et vote le jour.',
   minPlayers: moteur.MIN_PLAYERS,
   maxPlayers: moteur.MAX_PLAYERS,
+  durationMinutes: { min: 20, max: 40 },
+  menuImage: 'images/loups/menu.jpg',
   settings,
 
   createState({ players, settings: chosen, now, random }) {

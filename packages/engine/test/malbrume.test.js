@@ -7,9 +7,12 @@ import { dirname, join } from 'node:path';
 import { makeGame, scriptedRandom, PHASES } from './helpers.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const ADVENTURE = JSON.parse(
-  readFileSync(join(here, '..', '..', '..', 'adventures', 'catalog', 'nuit-a-malbrume.json'), 'utf8')
-);
+// Le JSON du catalogue impose 6 joueurs exacts (un par personnage). Ces tests vérifient le récit
+// pour 2 à 6 joueurs : ils lèvent donc volontairement la contrainte de nombre sur une copie.
+const ADVENTURE = {
+  ...JSON.parse(readFileSync(join(here, '..', '..', '..', 'adventures', 'catalog', 'nuit-a-malbrume.json'), 'utf8')),
+  players: { min: 2, max: 6 }
+};
 const ALL = ['camille', 'malo', 'jade', 'sacha', 'nora', 'theo'];
 const TRONC = {
   s03d_retour: 'prendre_au_serieux',

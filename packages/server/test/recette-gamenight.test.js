@@ -7,10 +7,11 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { loadServerCatalog } from '../src/catalog.js';
 import { PRIVATE_EVENTS } from '../src/rooms.js';
-import { startTestServer, setupRoom, send, waitFor, events, settle, expectOk } from './helpers.js';
+import { startTestServer, setupRoom, send, waitFor, events, settle, expectOk, relaxMalbrume } from './helpers.js';
 import { normaliser } from '../../games/imposteur/moteur.js';
 
-const catalog = loadServerCatalog({ logger: { info() {}, warn() {}, error() {} } });
+// 5 téléphones : contrainte « 6 exacts » levée en mémoire (voir e2e-nombre-joueurs).
+const catalog = relaxMalbrume(loadServerCatalog({ logger: { info() {}, warn() {}, error() {} } }));
 const NOMS = ['Alix', 'Billie', 'Charlie', 'Dana', 'Eden'];
 
 let t;

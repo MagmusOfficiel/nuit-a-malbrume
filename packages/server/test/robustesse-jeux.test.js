@@ -12,12 +12,13 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ROOM } from '@malbrume/engine';
 import { loadServerCatalog } from '../src/catalog.js';
-import { startTestServer, setupRoom, send, waitFor, events, settle, expectOk } from './helpers.js';
+import { startTestServer, setupRoom, send, waitFor, events, settle, expectOk, relaxMalbrume } from './helpers.js';
 import { messageFor } from '../../client-phone/src/messages.js';
 import * as tourneeMoteur from '../../games/tournee/moteur.js';
 
 const quiet = { info() {}, warn() {}, error() {} };
-const catalog = loadServerCatalog({ logger: quiet });
+// 5 téléphones : contrainte « 6 exacts » levée en mémoire (voir e2e-nombre-joueurs).
+const catalog = relaxMalbrume(loadServerCatalog({ logger: quiet }));
 const NOMS = ['Camille', 'Sacha', 'Noé', 'Inès', 'Tom'];
 const PERSONNAGES = ['camille', 'malo', 'jade', 'sacha', 'nora'];
 const BEAUCOUP = 5000;

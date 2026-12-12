@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { io } from 'socket.io-client';
-import { startTestServer } from '../../server/test/helpers.js';
+import { startTestServer, relaxMalbrume } from '../../server/test/helpers.js';
 import { loadServerCatalog } from '../../server/src/catalog.js';
 import PhoneApp from '../../client-phone/src/App.jsx';
 import { createController } from '../../client-phone/src/state/controller.js';
@@ -15,7 +15,7 @@ import { GameScreen } from '../src/game/GameScreen.jsx';
 import { puzzleThinkingSeconds, voteThinkingSeconds } from '../../../adventures/src/duration.js';
 import { LIMITS } from '../../../adventures/src/rules.js';
 
-const catalog = loadServerCatalog({ logger: { info() {}, warn() {}, error() {} } });
+const catalog = relaxMalbrume(loadServerCatalog({ logger: { info() {}, warn() {}, error() {} } }));
 const ADVENTURE = catalog.get('nuit-a-malbrume');
 const ALL = ['camille', 'malo', 'jade', 'sacha', 'nora', 'theo'];
 const NAMES = ['Alix', 'Billie', 'Charlie', 'Dominique', 'Eden', 'Fanny'];
