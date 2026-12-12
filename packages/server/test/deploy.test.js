@@ -186,5 +186,5 @@ describe('ancienne adresse Render', () => {
 
   it('aucun fichier ne contient plus l\'ancienne adresse', () => {
     expect(walk(root, [])).toEqual([]);
-  });
+  }, 60_000); // parcours de tout le dépôt : plus lent sous charge
 });

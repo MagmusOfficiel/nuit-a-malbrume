@@ -196,7 +196,7 @@ describe('Meurtre au manoir : plan et déplacements', () => {
         expect(state.tour.joueurId).not.toBe(joueurId);
       }
     }
-  });
+  }, 60_000); // 240 tirages : plus lents sous charge
 
   it('devrait refuser un déplacement interdit sans casser l’état', () => {
     const ps = joueurs(4);

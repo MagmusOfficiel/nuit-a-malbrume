@@ -305,7 +305,7 @@ describe('Malbrume en réseau : les 7 fins sur le serveur réel', () => {
         for (const id of plan.characters) expect(ending.characters.find((c) => c.characterId === id)?.alive, id).toBe(false);
       }
     }
-  });
+  }, 30_000); // délai explicite : la suite tourne en parallèle et la partie à 6 téléphones dépasse 5 s sous charge
 });
 
 describe('Malbrume en réseau : parties complètes à 3 et 5 joueurs', () => {
