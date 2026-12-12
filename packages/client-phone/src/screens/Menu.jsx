@@ -1,6 +1,7 @@
 // PH-02c : menu GameNight. L'hôte choisit le jeu puis le règle ; les autres attendent.
 import { useState } from 'react';
 import { playerFit, playersLabel, ranking } from '../../../ui-commun/src/menu.js';
+import { compteJoueurs } from '../../../ui-commun/src/jeux.js';
 import { findMe } from '../state/reducer.js';
 import { Footer, PlayerList, Screen, TvIcon } from '../components/ui.jsx';
 import GameSettings from './GameSettings.jsx';
@@ -85,7 +86,8 @@ function GameList({ game, onPick, onLeave }) {
 export function GameMenu({ game, actions }) {
   const [pickedId, setPickedId] = useState(null);
   const count = game.room.players.length;
-  const picked = (game.games ?? []).find((g) => g.id === pickedId && playerFit(g, count).ok) ?? null;
+  // Le jeu reste ouvert même hors nombre de joueurs : « Lancer » est alors grisé avec le message.
+  const picked = (game.games ?? []).find((g) => g.id === pickedId) ?? null;
 
   const pick = (gameId) => {
     setPickedId(gameId);
@@ -97,7 +99,15 @@ export function GameMenu({ game, actions }) {
   };
 
   if (picked) {
-    return <GameSettings key={picked.id} entry={picked} playerCount={count} onBack={back} onLaunch={(settings) => actions.selectGame(picked.id, settings)} />;
+    return (
+      <GameSettings
+        key={picked.id}
+        entry={picked}
+        playerCount={count}
+        onBack={back}
+        onLaunch={(settings) => actions.selectGame(picked.id, settings)}
+      />
+    );
   }
   return <GameList game={game} onPick={pick} onLeave={actions.leave} />;
 }
@@ -105,6 +115,9 @@ export function GameMenu({ game, actions }) {
 /** Joueurs autres que l'hôte : écran d'attente pendant que l'hôte choisit. */
 export function MenuWaiting({ game, actions }) {
   const highlight = (game.games ?? []).find((g) => g.id === game.room.menuHighlight) ?? null;
+  // Le compte de joueurs est visible de tous ; seul l'hôte a le bouton « Lancer ».
+  const count = game.room.players.length;
+  const compte = highlight ? compteJoueurs({ actuel: count, min: highlight.minPlayers, max: highlight.maxPlayers }) : null;
   return (
     <>
       <Screen center>
@@ -113,6 +126,12 @@ export function MenuWaiting({ game, actions }) {
         <p className="muted" aria-live="polite">
           {highlight ? `Il ou elle regarde « ${highlight.name} ».` : 'Le menu des jeux est affiché sur la télé.'}
         </p>
+        {compte ? (
+          <p className="pill">
+            👥 {compte.libelle}
+            {compte.message ? ` · ${compte.message}` : ''}
+          </p>
+        ) : null}
         <Scores game={game} />
         <PlayerList game={game} />
       </Screen>

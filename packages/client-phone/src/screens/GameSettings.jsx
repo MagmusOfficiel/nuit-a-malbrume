@@ -2,8 +2,10 @@
 // (docs/protocol.md §16) : entier borné (durées, manches), liste de choix, oui / non.
 import { useId, useState } from 'react';
 import { clampInteger, initialValues, playersLabel, settingUnit, settingsPayload } from '../../../ui-commun/src/menu.js';
+import { compteJoueurs } from '../../../ui-commun/src/jeux.js';
 import { Footer, Screen } from '../components/ui.jsx';
 import { PHONE_SETTINGS } from '../modules/index.js';
+import { messageFor } from '../messages.js';
 
 function IntegerSetting({ def, value, onChange }) {
   const id = useId();
@@ -87,28 +89,41 @@ const CONTROLS = { integer: IntegerSetting, select: SelectSetting, boolean: Bool
 /**
  * @param {object} props
  * @param {object} props.entry entrée du menu (id, name, description, minPlayers, maxPlayers, settings)
- * @param {(settings: object) => Promise<unknown>|void} props.onLaunch
+ * @param {(settings: object) => Promise<unknown>|void} props.onLaunch renvoie l'accusé du serveur (ack) si possible
  * @param {() => void} props.onBack
+ * @param {number|null} [props.playerCount] joueurs dans la salle ; null = pas de contrôle du nombre
  */
-export default function GameSettings({ entry, onLaunch, onBack, playerCount = 0 }) {
+export default function GameSettings({ entry, onLaunch, onBack, playerCount = null }) {
   const allDefs = (entry.settings ?? []).filter((d) => CONTROLS[d.type]);
   const [values, setValues] = useState(() => initialValues(allDefs));
   const [busy, setBusy] = useState(false);
+  const [refus, setRefus] = useState(null);
   const set = (id, value) => setValues((v) => ({ ...v, [id]: value }));
+  // Même règle que la télé : nombre exact (aventures) ou plage (autres jeux), via compteJoueurs.
+  const compte = playerCount === null ? null : compteJoueurs({ actuel: playerCount, min: entry.minPlayers, max: entry.maxPlayers });
+  const peutLancer = compte ? compte.peutLancer : true;
+  const messageCompte = compte?.message ?? null;
   // Complément propre au jeu (répartition des Loups…) et réglages masqués quand ils sont sans objet.
   const extra = Object.prototype.hasOwnProperty.call(PHONE_SETTINGS, entry.id) ? PHONE_SETTINGS[entry.id] : null;
   const defs = extra?.isVisible ? allDefs.filter((d) => extra.isVisible(d, values)) : allDefs;
   const Panel = extra?.Panel ?? null;
 
   const launch = async () => {
-    if (busy) return;
+    if (busy || !peutLancer) return;
     setBusy(true);
+    setRefus(null);
     try {
-      await onLaunch(settingsPayload(defs, values));
+      const ack = await onLaunch(settingsPayload(defs, values));
+      // Le serveur refuse le nombre de joueurs (ex. salle modifiée entre-temps) : message précis, sur place.
+      if (ack && ack.ok === false && ack.error?.code === 'PLAYER_COUNT_MISMATCH') {
+        setRefus(ack.error.message || messageFor('PLAYER_COUNT_MISMATCH'));
+      }
     } finally {
       setBusy(false);
     }
   };
+
+  const aviso = refus ?? messageCompte;
 
   return (
     <>
@@ -116,7 +131,12 @@ export default function GameSettings({ entry, onLaunch, onBack, playerCount = 0 
         <p className="ph-kicker">Réglages</p>
         <h1 className="ph-h1">{entry.name}</h1>
         {entry.description ? <p className="muted">{entry.description}</p> : null}
-        <span className="pill">👥 {playersLabel(entry)}</span>
+        <span className="pill">👥 {compte ? compte.libelle : playersLabel(entry)}</span>
+        {aviso ? (
+          <p className="err small" aria-live="polite">
+            {aviso}
+          </p>
+        ) : null}
         {defs.length === 0 ? <p className="muted">Aucun réglage pour ce jeu.</p> : null}
         {Panel ? <Panel values={values} playerCount={playerCount} /> : null}
         <form className="settings-form" onSubmit={(e) => e.preventDefault()} aria-label={`Réglages de ${entry.name}`}>
@@ -127,7 +147,7 @@ export default function GameSettings({ entry, onLaunch, onBack, playerCount = 0 
         </form>
       </Screen>
       <Footer>
-        <button type="button" className="btn primary" disabled={busy} onClick={launch}>
+        <button type="button" className="btn primary" disabled={busy || !peutLancer} onClick={launch}>
           {busy ? 'Lancement…' : `Lancer « ${entry.name} »`}
         </button>
         <button type="button" className="btn ghost" onClick={onBack}>
