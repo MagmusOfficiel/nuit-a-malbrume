@@ -80,7 +80,7 @@ Le build (`vite.config.js`) relève les images présentes dans `assets/`. La té
 | `android.test.js` | Manifeste, bannière, configuration Capacitor, workflow de l'APK. |
 | `jeu-v2.test.jsx` | Repli des images, contexte de vote, objets montrés, annonces, indices v2. |
 | `jeu-v2-serveur.test.js` | Les mêmes éléments avec le vrai serveur et l'aventure v2 de référence. |
-| `audio.test.js` | Moteur audio avec un Web Audio simulé : ambiances, paliers, coupure, fichier absent, son bloqué, repères du serveur. |
+| `audio.test.js` | Moteur audio avec un Web Audio simulé : ambiances, paliers, volume et coupure de l'hôte, fichier absent, son bloqué, repères du serveur. |
 
 ## Limites connues
 

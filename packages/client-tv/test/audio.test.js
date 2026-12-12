@@ -6,7 +6,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createAudioManager, FADE } from '../src/audio/audioManager.js';
 import { connectGameSound } from '../src/audio/gameSound.js';
-import { SoundBadge, MuteButton } from '../src/audio/SoundBadge.jsx';
+import * as soundBadge from '../src/audio/SoundBadge.jsx';
+
+const { SoundBadge } = soundBadge;
 
 const manifest = JSON.parse(readFileSync(new URL('../../../assets/sounds/sounds.json', import.meta.url), 'utf8'));
 const meta = (id) => manifest.sons.find((s) => s.id === id);
@@ -111,19 +113,13 @@ afterEach(() => {
   managers = [];
 });
 
-const memoryStorage = (initial = {}) => {
-  const data = new Map(Object.entries(initial));
-  return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) };
-};
-
-function setup({ audio: audioOptions, files, target, doc, storage = memoryStorage() } = {}) {
+function setup({ audio: audioOptions, files, target, doc } = {}) {
   const { FakeContext, contexts } = fakeAudio(audioOptions);
   const { fetch, urls } = fakeFetch(files);
   const audio = createAudioManager({
     AudioContextClass: FakeContext,
     fetch,
     baseUrl: './sounds/',
-    storage,
     target: target ?? new EventTarget(),
     doc: doc ?? Object.assign(new EventTarget(), { hidden: false })
   });
@@ -136,7 +132,7 @@ function setup({ audio: audioOptions, files, target, doc, storage = memoryStorag
   return { audio, context, master, urls, playing, names, find };
 }
 
-describe('moteur audio : boucles et bouton « Couper le son » (T-78)', () => {
+describe('moteur audio : boucles et effets (T-78)', () => {
   it('seules les ambiances sont en boucle dans le manifeste', () => {
     for (const s of manifest.sons) {
       expect(s.boucle, s.id).toBe(s.type === 'ambiance');
@@ -189,34 +185,6 @@ describe('moteur audio : boucles et bouton « Couper le son » (T-78)', () => {
     expect(t.playing()).toHaveLength(0);
   });
 
-  it('couper le son met le volume à 0, est conservé, et survit aux réglages et au reset', async () => {
-    const storage = memoryStorage();
-    const t = setup({ storage });
-    await t.audio.setScene({ ambience: 'amb_pluie' });
-    t.audio.setLocalMuted(true);
-    expect(t.master.value).toBe(0);
-    expect(t.audio.getSnapshot().localMuted).toBe(true);
-    expect(storage.getItem('gamenight.son-coupe')).toBe('1');
-
-    t.audio.setSettings({ volume: 90, muted: false }); // l'hôte ne rétablit pas le son
-    expect(t.master.value).toBe(0);
-    t.audio.reset();
-    expect(t.master.value).toBe(0);
-
-    const t2 = setup({ storage }); // rechargement de l'appli
-    expect(t2.master.value).toBe(0);
-    t2.audio.setLocalMuted(false);
-    expect(t2.master.value).toBe(0.8);
-    expect(storage.getItem('gamenight.son-coupe')).toBe('0');
-  });
-
-  it('le bouton est présent et reflète son état', () => {
-    const t = setup();
-    const html = () => renderToStaticMarkup(createElement(MuteButton, { audio: t.audio }));
-    expect(html()).toContain('Couper le son');
-    t.audio.setLocalMuted(true);
-    expect(html()).toContain('Rétablir le son');
-  });
 });
 
 describe('moteur audio : ambiances', () => {
@@ -301,7 +269,17 @@ describe('moteur audio : volume et coupure de l’hôte', () => {
     expect(t.playing()).toHaveLength(2);
     t.audio.setSettings({ muted: false });
     expect(t.master.value).toBe(0.3);
-    expect(t.audio.getSnapshot()).toEqual({ volume: 30, muted: false, localMuted: false, blocked: false });
+    expect(t.audio.getSnapshot()).toEqual({ volume: 30, muted: false, blocked: false });
+  });
+
+  it('plus de bouton « Couper le son » sur la télé : seul le réglage de l’hôte coupe le son', () => {
+    expect(soundBadge.MuteButton).toBeUndefined();
+    const t = setup();
+    expect(t.audio.setLocalMuted).toBeUndefined();
+    t.audio.setSettings({ muted: true });
+    expect(t.master.value).toBe(0);
+    t.audio.reset(); // retour au menu : le réglage par défaut rétablit le son
+    expect(t.master.value).toBe(0.8);
   });
 });
 

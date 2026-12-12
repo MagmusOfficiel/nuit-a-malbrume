@@ -77,15 +77,6 @@ p {
   margin-right: 16px;
 }
 
-.sound-mute {
-  position: absolute;
-  right: var(--mb-tv-safe-x);
-  top: var(--mb-tv-safe-y);
-  z-index: 50;
-  padding: 8px 24px;
-  font-size: var(--mb-tv-text-xs);
-}
-
 .url {
   color: var(--mb-text-2);
   font-size: var(--mb-tv-text-xs);

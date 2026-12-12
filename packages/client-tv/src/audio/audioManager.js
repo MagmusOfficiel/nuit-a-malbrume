@@ -14,8 +14,6 @@ const TIER_LEVELS = [0.7, 0.8, 0.9, 1];
 const FALLBACK_VOLUME = { ambience: 45, music: 35, effect: 80 };
 /** Boucles décodées gardées en mémoire (environ 10 Mo chacune). */
 const MAX_LOOP_BUFFERS = 4;
-/** Clé de stockage de la coupure locale. */
-export const MUTE_KEY = 'gamenight.son-coupe';
 const UNLOCK_EVENTS = ['keydown', 'pointerdown', 'touchend'];
 
 const isSilence = (cue) => !cue || cue.endsWith('_aucune');
@@ -31,8 +29,7 @@ export function createAudioManager({
   fetch: fetchFile = (url) => globalThis.fetch(url),
   baseUrl = `${import.meta.env.BASE_URL}sounds/`,
   target = globalThis.window,
-  doc = globalThis.document,
-  storage = globalThis.localStorage
+  doc = globalThis.document
 } = {}) {
   let context = null;
   let master = null;
@@ -58,29 +55,20 @@ export function createAudioManager({
   let generation = 0; // change à chaque arrêt complet : les chargements en cours sont abandonnés
   let tier = null;
   let destroyed = false;
-  // Coupure locale (bouton « Couper le son » de la télé) : conservée dans le stockage, et jamais
-  // écrasée par les réglages de l'hôte ni par le retour au menu.
-  let localMuted = false;
-  try {
-    localMuted = storage?.getItem(MUTE_KEY) === '1';
-  } catch {
-    localMuted = false;
-  }
-  let snapshot = { ...settings, localMuted, blocked: false };
+  let snapshot = { ...settings, blocked: false };
 
-  const masterLevel = () => (settings.muted || localMuted ? 0 : settings.volume / 100);
+  const masterLevel = () => (settings.muted ? 0 : settings.volume / 100);
 
   function refresh() {
     const blocked = Boolean(context) && context.state !== 'running' && !doc?.hidden && masterLevel() > 0;
     if (
       blocked === snapshot.blocked &&
       settings.volume === snapshot.volume &&
-      settings.muted === snapshot.muted &&
-      localMuted === snapshot.localMuted
+      settings.muted === snapshot.muted
     ) {
       return;
     }
-    snapshot = { ...settings, localMuted, blocked };
+    snapshot = { ...settings, blocked };
     listeners.forEach((l) => l());
   }
 
@@ -254,17 +242,6 @@ export function createAudioManager({
     refresh();
   }
 
-  function setLocalMuted(value) {
-    localMuted = Boolean(value);
-    try {
-      storage?.setItem(MUTE_KEY, localMuted ? '1' : '0');
-    } catch {
-      // stockage indisponible : la coupure vaut pour la session
-    }
-    if (context && !destroyed) ramp(master.gain, masterLevel(), FADE.volume);
-    refresh();
-  }
-
   function stopAll() {
     generation += 1;
     tier = null;
@@ -309,7 +286,6 @@ export function createAudioManager({
     setScene,
     playEffect,
     setSettings,
-    setLocalMuted,
     stopAll,
     unlock,
     /** Nouvelle salle : silence et réglage par défaut. */

@@ -15,18 +15,3 @@ export function SoundBadge({ audio }) {
     </div>
   );
 }
-
-/** Bouton « Couper le son » : visible dans tous les écrans, activable à la télécommande (OK). */
-export function MuteButton({ audio }) {
-  const { localMuted } = useSyncExternalStore(audio.subscribe, audio.getSnapshot, audio.getSnapshot);
-  return (
-    <button
-      type="button"
-      className="mb-focusable sound-mute"
-      aria-pressed={localMuted}
-      onClick={() => audio.setLocalMuted(!localMuted)}
-    >
-      {localMuted ? '🔇 Rétablir le son' : '🔊 Couper le son'}
-    </button>
-  );
-}
