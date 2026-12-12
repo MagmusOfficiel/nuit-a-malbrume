@@ -6,3 +6,7 @@ dist/
 .env.*
 # Rapport JSON de Vitest, généré à la demande
 test-results.json
+vitest-out.json
+
+# Journaux de tests locaux
+t90*.log
