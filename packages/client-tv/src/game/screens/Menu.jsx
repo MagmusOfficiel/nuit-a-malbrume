@@ -1,8 +1,10 @@
-// TV-03 bis : menu GameNight. Rejoindre (QR + code), cartes des jeux, scores cumulés de la salle.
-// La télé n'a aucune commande de jeu : l'hôte choisit sur son téléphone. Les cartes restent
-// focusables pour être parcourues à la télécommande (flèches) ; « OK » ne lance rien.
-import { useEffect, useRef } from 'react';
-import { playerFit, playersLabel, ranking } from '../../../../ui-commun/src/menu.js';
+// T-88 : menu GameNight. Rejoindre (QR + code), scores cumulés, puis une rangée de grandes cartes
+// parcourue à la télécommande : ◀ ▶ changent de carte, OK / Entrée lance le jeu (menu:select).
+import { useEffect, useRef, useState } from 'react';
+import { ranking } from '../../../../ui-commun/src/menu.js';
+import { compteJoueurs, plageJoueurs } from '../../../../ui-commun/src/jeux.js';
+import { FallbackImage } from '../../../../ui-commun/src/FallbackImage.jsx';
+import { assetUrl } from '../assets.js';
 import { hostName } from '../ui.jsx';
 import { Qr, address } from './PreGame.jsx';
 import { ModuleSlot } from '../../../../ui-commun/src/ModuleSlot.jsx';
@@ -20,48 +22,109 @@ export function DpadHint({ children }) {
   );
 }
 
-function GameCard({ entry, count, highlighted, host, autoFocusRef }) {
-  const fit = playerFit(entry, count);
-  const classes = ['game-card', fit.ok ? '' : 'is-disabled', highlighted ? 'is-highlighted' : ''].filter(Boolean).join(' ');
+/** Une grande carte : visuel (avec image de remplacement), nom, joueurs, durée, « OK pour lancer ». */
+function GameCard({ entry, count, highlighted, host, focused, cardRef, onFocus, onLaunch }) {
+  const compte = compteJoueurs({ actuel: count, min: entry.minPlayers, max: entry.maxPlayers });
+  const players = plageJoueurs({ min: entry.minPlayers, max: entry.maxPlayers });
+  const classes = [
+    'game-card',
+    compte.peutLancer ? '' : 'is-disabled',
+    highlighted ? 'is-highlighted' : '',
+    focused ? 'is-focused' : ''
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const label = [entry.name, players, entry.duration, compte.message, highlighted ? `Choisi par ${host}` : null]
+    .filter(Boolean)
+    .join(', ');
   return (
     <li>
-      <article
-        ref={autoFocusRef}
+      <button
+        type="button"
+        ref={cardRef}
         className={classes}
-        tabIndex={0}
-        data-focusable=""
+        tabIndex={focused ? 0 : -1}
+        data-card=""
         aria-current={highlighted ? 'true' : undefined}
-        aria-label={`${entry.name}, ${playersLabel(entry)}${fit.ok ? '' : `. ${fit.reason}`}${highlighted ? `. Choisi par ${host}` : ''}`}
+        aria-label={label}
+        onFocus={onFocus}
+        onClick={onLaunch}
       >
+        <FallbackImage className="game-card-art" src={assetUrl(entry.image)} alt={entry.name} />
         {highlighted ? <span className="game-card-badge">♛ {host} regarde ce jeu</span> : null}
-        <h3>{entry.name}</h3>
-        {entry.description ? <p className="small">{entry.description}</p> : null}
-        <p className={`game-card-players${fit.ok ? '' : ' warning'}`}>
-          👥 {playersLabel(entry)}
-          {fit.ok ? '' : ` · ${fit.reason}`}
-        </p>
-      </article>
+        <span className="game-card-body">
+          <h3>{entry.name}</h3>
+          <span className="game-card-meta">
+            <span className="game-card-players">👥 {players}</span>
+            {entry.duration ? <span className="game-card-duration">⏱ {entry.duration}</span> : null}
+          </span>
+          {compte.message ? <span className="game-card-warning">{compte.message}</span> : null}
+        </span>
+        {focused ? (
+          <span className={`game-card-launch${compte.peutLancer ? '' : ' is-blocked'}`}>
+            {compte.peutLancer ? 'OK pour lancer' : 'Lancement impossible'}
+          </span>
+        ) : null}
+      </button>
     </li>
   );
 }
 
-export function GameMenu({ game }) {
+/**
+ * Choix du jeu à la télécommande : ◀ ▶ déplacent le focus d'une carte à l'autre (bloqué aux
+ * extrémités, sans boucle), OK / Entrée lance le jeu sous focus (menu:select).
+ */
+export function GameMenu({ game, onSelectGame }) {
   const games = game.games ?? [];
   const count = game.room.players.length;
   const highlight = game.room.menuHighlight ?? null;
   const host = hostName(game);
-  const firstRef = useRef(null);
+  const refs = useRef([]);
+  const [index, setIndex] = useState(0);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(null);
 
-  // Focus de départ sur la première carte (et non sur « Fermer la salle », qu'un « OK » activerait).
+  // Focus de départ sur la première carte (et non sur « Fermer la salle »).
   useEffect(() => {
     const active = document.activeElement;
-    if (!active || active === document.body || !document.body.contains(active)) firstRef.current?.focus();
+    if (!active || active === document.body || !document.body.contains(active)) refs.current[0]?.focus();
   }, []);
+
+  const move = (to) => {
+    const next = Math.min(Math.max(to, 0), games.length - 1);
+    refs.current[next]?.focus();
+    refs.current[next]?.scrollIntoView?.({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+  };
+
+  const launch = async (entry) => {
+    const compte = compteJoueurs({ actuel: count, min: entry.minPlayers, max: entry.maxPlayers });
+    if (!compte.peutLancer) {
+      setError(`${entry.name} : ${compte.message}.`);
+      return;
+    }
+    if (sending || !onSelectGame) return;
+    setError(null);
+    setSending(true);
+    const ack = await onSelectGame(entry.id);
+    setSending(false);
+    if (ack && ack.ok === false) setError(ack.error?.message ?? 'Impossible de lancer ce jeu.');
+  };
+
+  const onKeyDown = (event) => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      event.stopPropagation(); // la navigation générale ne doit pas aussi bouger le focus
+      move(index + (event.key === 'ArrowRight' ? 1 : -1));
+    } else if (event.key === 'Enter') {
+      event.preventDefault(); // pas de clic natif en plus : un seul lancement
+      if (games[index]) launch(games[index]);
+    }
+  };
 
   return (
     <section className="menu-games" aria-labelledby="menu-games-title">
       <h2 id="menu-games-title">Les jeux</h2>
-      <ul className="game-cards" role="list">
+      <ul className="game-cards" role="list" onKeyDown={onKeyDown}>
         {games.map((entry, i) => (
           <GameCard
             key={entry.id}
@@ -69,11 +132,21 @@ export function GameMenu({ game }) {
             count={count}
             host={host}
             highlighted={entry.id === highlight}
-            autoFocusRef={i === 0 ? firstRef : undefined}
+            focused={i === index}
+            cardRef={(el) => {
+              refs.current[i] = el;
+            }}
+            onFocus={() => setIndex(i)}
+            onLaunch={() => launch(entry)}
           />
         ))}
       </ul>
       {games.length === 0 ? <p className="muted">Aucun jeu disponible.</p> : null}
+      {error ? (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </section>
   );
 }
@@ -108,26 +181,26 @@ export function Scoreboard({ game }) {
 }
 
 /** Salle au menu : rejoindre, choisir un jeu (sur le téléphone de l'hôte), scores. */
-export function MenuLobby({ game, joinUrl, onCloseRoom }) {
+export function MenuLobby({ game, joinUrl, onCloseRoom, onSelectGame }) {
   const { players, code } = game.room;
   return (
     <main className="screen menu-screen">
       <h1 className="brand">GameNight</h1>
-      <div className="menu-layout">
+      <div className="menu-top">
         <section className="menu-join" aria-label="Rejoindre la salle">
           {joinUrl ? <Qr value={joinUrl} /> : null}
-          {joinUrl ? <p className="address">{address(joinUrl)}</p> : null}
-          <p className="code" aria-label="Code de la salle">
-            {code}
-          </p>
+          <div className="menu-join-text">
+            {joinUrl ? <p className="address">{address(joinUrl)}</p> : null}
+            <p className="code" aria-label="Code de la salle">
+              {code}
+            </p>
+            <p className="muted">{players.length === 0 ? 'Scannez le QR code avec votre téléphone.' : `${players.length} joueur${players.length > 1 ? 's' : ''} dans la salle`}</p>
+          </div>
         </section>
-        <GameMenu game={game} />
         <Scoreboard game={game} />
       </div>
-      <p className="muted">
-        {players.length === 0 ? 'Scannez le QR code avec votre téléphone.' : `${hostName(game)} choisit le jeu sur son téléphone.`}
-      </p>
-      <DpadHint>Flèches : parcourir les jeux</DpadHint>
+      <GameMenu game={game} onSelectGame={onSelectGame} />
+      <DpadHint>Flèches : choisir un jeu · OK : lancer</DpadHint>
       <div className="actions">
         <button type="button" className="mb-focusable" onClick={onCloseRoom}>
           Fermer la salle

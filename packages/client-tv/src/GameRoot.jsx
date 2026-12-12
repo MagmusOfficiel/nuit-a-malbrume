@@ -83,7 +83,7 @@ function Game({ controller, ...props }) {
   }
   return (
     <>
-      <GameScreen game={snapshot.game} joinUrl={snapshot.joinUrl} onCloseRoom={controller.closeRoom} />
+      <GameScreen game={snapshot.game} joinUrl={snapshot.joinUrl} onCloseRoom={controller.closeRoom} onSelectGame={controller.selectGame} />
       {snapshot.connection === 'offline' && (
         <div className="toast" role="status">
           Connexion perdue · reconnexion…

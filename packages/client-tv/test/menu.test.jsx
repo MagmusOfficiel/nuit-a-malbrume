@@ -12,9 +12,9 @@ afterEach(() => {
 });
 
 const GAMES = [
-  { id: 'aventure', name: 'Nuit à Malbrume', description: 'Aventure à choix.', minPlayers: 2, maxPlayers: 6, settings: [] },
-  { id: 'imposteur', name: "L'Imposteur", description: 'Trouvez l’intrus.', minPlayers: 3, maxPlayers: 8, settings: [] },
-  { id: 'duel', name: 'Duel', description: null, minPlayers: 2, maxPlayers: 2, settings: [] }
+  { id: 'aventure', name: 'Nuit à Malbrume', description: 'Aventure à choix.', minPlayers: 6, maxPlayers: 6, duration: '45–60 min', image: 'images/nuit-a-malbrume/menu.jpg', settings: [] },
+  { id: 'imposteur', name: "L'Imposteur", description: 'Trouvez l’intrus.', minPlayers: 3, maxPlayers: 8, duration: '15–25 min', image: 'images/imposteur/menu.jpg', settings: [] },
+  { id: 'duel', name: 'Duel', description: null, minPlayers: 2, maxPlayers: 2, duration: '5 min', image: null, settings: [] }
 ];
 
 function makeGame({ players, menuHighlight = null, scores = {}, lastScores = null } = {}) {
@@ -37,24 +37,42 @@ function makeGame({ players, menuHighlight = null, scores = {}, lastScores = nul
 const cards = () => Array.from(document.querySelectorAll('.game-card'));
 
 describe('menu de la télé : cartes des jeux', () => {
-  it('affiche une carte par jeu, avec son nom, sa description et le nombre de joueurs', () => {
+  it('affiche une grande carte par jeu : visuel, nom, nombre de joueurs et durée', () => {
     render(<MenuLobby game={makeGame()} joinUrl={null} onCloseRoom={() => {}} />);
     expect(screen.getByRole('heading', { name: 'Les jeux' })).toBeTruthy();
     expect(cards()).toHaveLength(3);
     expect(screen.getByRole('heading', { name: 'Nuit à Malbrume' })).toBeTruthy();
-    expect(screen.getByText('Aventure à choix.')).toBeTruthy();
-    expect(cards()[0].textContent).toContain('2 à 6 joueurs');
+    // Aventure : nombre exact ; autres jeux : plage.
+    expect(cards()[0].textContent).toContain('6 joueurs');
+    expect(cards()[0].textContent).toContain('45–60 min');
+    expect(cards()[1].textContent).toContain('3–8 joueurs');
+    expect(cards()[1].textContent).toContain('15–25 min');
     expect(cards()[2].textContent).toContain('2 joueurs');
     expect(screen.getByLabelText('Code de la salle').textContent).toBe('ABCD');
   });
 
+  it('affiche le visuel du jeu, ou l’image de remplacement si le fichier manque', () => {
+    render(<MenuLobby game={makeGame()} joinUrl={null} onCloseRoom={() => {}} />);
+    const [aventure, , duel] = cards();
+    const img = aventure.querySelector('img');
+    expect(img.getAttribute('src')).toContain('images/nuit-a-malbrume/menu.jpg');
+    fireEvent.error(img);
+    expect(aventure.querySelector('img')).toBeNull();
+    expect(within(aventure).getByRole('img', { name: 'Nuit à Malbrume (image à venir)' })).toBeTruthy();
+    // Sans chemin d'image : remplacement direct.
+    expect(duel.querySelector('img')).toBeNull();
+    expect(within(duel).getByRole('img', { name: 'Duel (image à venir)' })).toBeTruthy();
+  });
+
   it('signale un jeu injouable avec le nombre de joueurs présents', () => {
     render(<MenuLobby game={makeGame()} joinUrl={null} onCloseRoom={() => {}} />);
-    const [aventure, imposteur] = cards();
-    expect(aventure.classList.contains('is-disabled')).toBe(false);
+    const [aventure, imposteur, duel] = cards();
+    expect(aventure.classList.contains('is-disabled')).toBe(true);
+    expect(aventure.textContent).toContain('Il manque 4 joueurs');
     expect(imposteur.classList.contains('is-disabled')).toBe(true);
-    expect(imposteur.textContent).toContain('Il manque 1 joueur.');
-    expect(imposteur.getAttribute('aria-label')).toContain('Il manque 1 joueur.');
+    expect(imposteur.textContent).toContain('Il manque 1 joueur');
+    expect(imposteur.getAttribute('aria-label')).toContain('Il manque 1 joueur');
+    expect(duel.classList.contains('is-disabled')).toBe(false);
   });
 
   it('signale un jeu dépassé par le nombre de joueurs', () => {
@@ -68,7 +86,7 @@ describe('menu de la télé : cartes des jeux', () => {
     render(<MenuLobby game={makeGame({ players })} joinUrl={null} onCloseRoom={() => {}} />);
     const duel = cards()[2];
     expect(duel.classList.contains('is-disabled')).toBe(true);
-    expect(duel.textContent).toContain('2 joueurs au maximum.');
+    expect(duel.textContent).toContain('1 joueur en trop');
   });
 
   it('met en avant le jeu que regarde l’hôte', () => {
@@ -78,7 +96,6 @@ describe('menu de la télé : cartes des jeux', () => {
     expect(imposteur.classList.contains('is-highlighted')).toBe(true);
     expect(within(imposteur).getByText('♛ Alice regarde ce jeu')).toBeTruthy();
     expect(aventure.getAttribute('aria-current')).toBeNull();
-    expect(screen.getByText('Alice choisit le jeu sur son téléphone.')).toBeTruthy();
   });
 
   it('sans joueur : invite à scanner le QR code et attend les joueurs', () => {
@@ -105,29 +122,24 @@ describe('menu de la télé : scores de la salle', () => {
   });
 });
 
-describe('menu de la télé : télécommande', () => {
-  it('le focus part sur la première carte, pas sur « Fermer la salle »', () => {
-    render(<MenuLobby game={makeGame()} joinUrl={null} onCloseRoom={() => {}} />);
+const trois = () =>
+  ['Alice', 'Bruno', 'Chloé'].map((name, i) => ({ id: `p${i}`, name, isHost: i === 0, connected: true, alive: true }));
+
+describe('menu de la télé : télécommande (flèches gauche/droite, OK)', () => {
+  it('le focus part sur la première carte, avec « OK pour lancer » affiché', () => {
+    render(<MenuLobby game={makeGame({ players: trois() })} joinUrl={null} onCloseRoom={() => {}} />);
     expect(document.activeElement).toBe(cards()[0]);
+    expect(cards()[0].classList.contains('is-focused')).toBe(true);
+    expect(document.querySelectorAll('.game-card-launch')).toHaveLength(1);
   });
 
-  it('les flèches parcourent les cartes ; « OK » sur une carte ne lance rien', () => {
-    const onCloseRoom = vi.fn();
-    render(<MenuLobby game={makeGame()} joinUrl={null} onCloseRoom={onCloseRoom} />);
-    // jsdom ne calcule pas de mise en page : trois cartes côte à côte, « Fermer la salle » dessous.
-    const rect = (left, top) => ({ left, top, width: 100, height: 80, right: left + 100, bottom: top + 80 });
-    cards().forEach((card, i) => vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(rect(i * 120, 0)));
-    const close = screen.getByRole('button', { name: 'Fermer la salle' });
-    vi.spyOn(close, 'getBoundingClientRect').mockReturnValue(rect(0, 400));
-
-    const press = (key) => {
-      const event = { key, preventDefault: vi.fn() };
-      handleDpadKey(event, document);
-      return event;
-    };
-
+  it('ArrowRight et ArrowLeft déplacent le focus, bloqué aux extrémités (sans boucle)', () => {
+    render(<MenuLobby game={makeGame()} joinUrl={null} onCloseRoom={() => {}} />);
+    const press = (key) => fireEvent.keyDown(document.activeElement, { key });
     expect(document.activeElement).toBe(cards()[0]);
-    expect(press('ArrowRight').preventDefault).toHaveBeenCalled();
+    press('ArrowLeft');
+    expect(document.activeElement).toBe(cards()[0]);
+    press('ArrowRight');
     expect(document.activeElement).toBe(cards()[1]);
     press('ArrowRight');
     expect(document.activeElement).toBe(cards()[2]);
@@ -135,23 +147,60 @@ describe('menu de la télé : télécommande', () => {
     expect(document.activeElement).toBe(cards()[2]);
     press('ArrowLeft');
     expect(document.activeElement).toBe(cards()[1]);
+    // L'indication « OK pour lancer » suit le focus.
+    expect(within(cards()[1]).getByText(/Lancement impossible|OK pour lancer/)).toBeTruthy();
+    expect(document.querySelectorAll('.game-card-launch')).toHaveLength(1);
+  });
 
-    // « OK » (Entrée) sur une carte : la télé n'a aucune commande de jeu.
-    fireEvent.keyDown(document.activeElement, { key: 'Enter' });
-    fireEvent.click(document.activeElement);
-    expect(onCloseRoom).not.toHaveBeenCalled();
+  it('Entrée sur un jeu jouable envoie menu:select avec son identifiant', () => {
+    const onSelectGame = vi.fn().mockResolvedValue({ ok: true });
+    render(<MenuLobby game={makeGame({ players: trois() })} joinUrl={null} onCloseRoom={() => {}} onSelectGame={onSelectGame} />);
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(cards()[1]);
+    expect(within(cards()[1]).getByText('OK pour lancer')).toBeTruthy();
+    fireEvent.keyDown(document.activeElement, { key: 'Enter' });
+    expect(onSelectGame).toHaveBeenCalledTimes(1);
+    expect(onSelectGame).toHaveBeenCalledWith('imposteur');
+  });
 
-    press('ArrowDown');
+  it('un jeu injouable n’est pas lancé : le manque de joueurs est annoncé', () => {
+    const onSelectGame = vi.fn();
+    render(<MenuLobby game={makeGame()} joinUrl={null} onCloseRoom={() => {}} onSelectGame={onSelectGame} />);
+    fireEvent.keyDown(document.activeElement, { key: 'Enter' });
+    expect(onSelectGame).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toContain('Il manque 4 joueurs');
+  });
+
+  it('affiche le refus du serveur', async () => {
+    const onSelectGame = vi.fn().mockResolvedValue({ ok: false, error: { code: 'WRONG_PHASE', message: 'Revenez au menu.' } });
+    render(<MenuLobby game={makeGame({ players: trois() })} joinUrl={null} onCloseRoom={() => {}} onSelectGame={onSelectGame} />);
+    fireEvent.keyDown(document.activeElement, { key: 'ArrowRight' });
+    fireEvent.keyDown(document.activeElement, { key: 'Enter' });
+    expect((await screen.findByRole('alert')).textContent).toBe('Revenez au menu.');
+  });
+
+  it('un clic (OK natif) lance aussi le jeu sous focus', () => {
+    const onSelectGame = vi.fn().mockResolvedValue({ ok: true });
+    render(<MenuLobby game={makeGame({ players: trois() })} joinUrl={null} onCloseRoom={() => {}} onSelectGame={onSelectGame} />);
+    fireEvent.click(cards()[1]);
+    expect(onSelectGame).toHaveBeenCalledWith('imposteur');
+  });
+
+  it('la flèche du bas quitte les cartes vers « Fermer la salle »', () => {
+    render(<MenuLobby game={makeGame()} joinUrl={null} onCloseRoom={() => {}} />);
+    const rect = (left, top) => ({ left, top, width: 100, height: 80, right: left + 100, bottom: top + 80 });
+    cards().forEach((card, i) => vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(rect(i * 120, 0)));
+    const close = screen.getByRole('button', { name: 'Fermer la salle' });
+    vi.spyOn(close, 'getBoundingClientRect').mockReturnValue(rect(0, 400));
+    handleDpadKey({ key: 'ArrowDown', preventDefault: vi.fn() }, document);
     expect(document.activeElement).toBe(close);
   });
 
-  it('l’indicateur d’action globale demande une flèche, jamais « OK »', () => {
+  it('l’indicateur rappelle les flèches et OK', () => {
     render(<MenuLobby game={makeGame()} joinUrl={null} onCloseRoom={() => {}} />);
     const hint = screen.getByRole('note');
     expect(hint.textContent).toContain('◀ ▶');
-    expect(hint.textContent).toContain('Flèches : parcourir les jeux');
-    expect(hint.textContent).not.toMatch(/\bOK\b/);
+    expect(hint.textContent).toContain('OK : lancer');
   });
 
   it('DpadHint affiche toujours les flèches devant le texte fourni', () => {
@@ -159,6 +208,5 @@ describe('menu de la télé : télécommande', () => {
     const hint = screen.getByRole('note');
     expect(hint.querySelector('.dpad-keys').textContent).toContain('▶');
     expect(hint.querySelector('.dpad-keys').getAttribute('aria-hidden')).toBe('true');
-    expect(hint.textContent).not.toMatch(/\bOK\b/);
   });
 });

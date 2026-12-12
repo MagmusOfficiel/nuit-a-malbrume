@@ -9,10 +9,10 @@ import { ItemSpotlight } from './overlays.jsx';
 import { HowToPlay, useHowToPlay } from './HowToPlay.jsx';
 import { MenuLobby, ModuleScreen } from './screens/Menu.jsx';
 
-function Phase({ game, phase, paused, joinUrl, onCloseRoom }) {
+function Phase({ game, phase, paused, joinUrl, onCloseRoom, onSelectGame }) {
   if (phase === 'lobby') {
     // Menu GameNight dès que le serveur a envoyé la liste des jeux (docs/protocol.md §16).
-    if (game.games) return <MenuLobby game={game} joinUrl={joinUrl} onCloseRoom={onCloseRoom} />;
+    if (game.games) return <MenuLobby game={game} joinUrl={joinUrl} onCloseRoom={onCloseRoom} onSelectGame={onSelectGame} />;
     return <Lobby game={game} joinUrl={joinUrl} onCloseRoom={onCloseRoom} />;
   }
   if (phase === 'game') return <ModuleScreen game={game} />;
@@ -26,7 +26,7 @@ function Phase({ game, phase, paused, joinUrl, onCloseRoom }) {
   return <Narration game={game} />;
 }
 
-export function GameScreen({ game, joinUrl, onCloseRoom }) {
+export function GameScreen({ game, joinUrl, onCloseRoom, onSelectGame }) {
   const phase = shownPhase(game);
   const howToId = game.room?.game?.id ?? 'aventure';
   const howTo = useHowToPlay(phase && !isPreGame(phase) && game.room?.code ? `${game.room.code}:${howToId}` : null);
@@ -43,7 +43,7 @@ export function GameScreen({ game, joinUrl, onCloseRoom }) {
       {/* Doit rester avant l'écran : game.css s'appuie sur « .backdrop ~ ». */}
       <Backdrop path={image} />
       {inGame && <Hud game={game} />}
-      <Phase game={game} phase={phase} paused={paused} joinUrl={joinUrl} onCloseRoom={onCloseRoom} />
+      <Phase game={game} phase={phase} paused={paused} joinUrl={joinUrl} onCloseRoom={onCloseRoom} onSelectGame={onSelectGame} />
       {inGame && game.publicSecret && (
         <aside className="discovery">
           <Paper title="Découverte : " text={game.publicSecret.text} />

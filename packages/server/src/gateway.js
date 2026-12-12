@@ -136,6 +136,15 @@ export function attachGateway(io, manager, options = {}) {
     return { room, playerId: s.playerId };
   }
 
+  /** Session télé active du socket (playerId null), ou erreur. */
+  function tvSession(socket) {
+    const s = socket.data.session;
+    const room = manager.getRoom(s.code);
+    if (!room) throw new ProtocolError('ROOM_NOT_FOUND', ERROR_MESSAGES.ROOM_NOT_FOUND);
+    if (room.tvSocketId !== socket.id) throw new ProtocolError('BAD_TOKEN', ERROR_MESSAGES.BAD_TOKEN);
+    return { room, playerId: null };
+  }
+
   io.on('connection', (socket) => {
     socket.data.session = null;
     const hits = [];
@@ -278,7 +287,13 @@ export function attachGateway(io, manager, options = {}) {
     on('menu:select', (p, reply) => {
       const gameId = identifier(p.gameId, 'Jeu');
       const settings = p.settings === undefined || p.settings === null ? {} : payloadObject(p.settings);
-      const { room, playerId } = playerSession(socket);
+      // La télécommande (OK sur une carte) lance le jeu au nom de l'hôte ; mêmes contrôles ensuite.
+      let { room, playerId } = socket.data.session?.role === 'tv' ? tvSession(socket) : playerSession(socket);
+      if (playerId === null) {
+        const host = room.state.players.find((p) => p.isHost);
+        if (!host) throw new ProtocolError('BAD_REQUEST', 'Aucun joueur dans la salle.');
+        playerId = host.id;
+      }
       const r = manager.selectGame(room, playerId, gameId, settings);
       if (r.error) return reply(errorReply(r.error.code, r.error.message, r.error.details));
       reply({ ok: true, ...(r.ack || {}) });

@@ -146,6 +146,11 @@ export function createTvController({ socket, storage, serverUrl, now = Date.now 
       if (snapshot.screen !== 'room' || !socket.connected) return Promise.resolve({ ok: false, error: { code: 'OFFLINE' } });
       return request('tv:action', { type, data });
     },
+    /** OK sur une carte du menu : lance le jeu (menu:select, au nom de l'hôte). */
+    selectGame(gameId, settings = {}) {
+      if (snapshot.screen !== 'room' || !socket.connected) return Promise.resolve({ ok: false, error: { code: 'OFFLINE' } });
+      return request('menu:select', { gameId, settings });
+    },
     takeBack() {
       session = loadRoom(storage, serverUrl);
       update({ screen: session ? 'opening' : 'home', connection: 'connecting' });

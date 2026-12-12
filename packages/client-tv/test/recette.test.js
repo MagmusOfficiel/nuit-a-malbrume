@@ -405,7 +405,7 @@ describe('recette : les 7 fins avec la télé et les téléphones', () => {
       const menu = game.snapshot();
       expect(menu).toContain('Les jeux');
       expect(menu).toContain('Scores de la salle');
-      expect(menu).toContain('choisit le jeu sur son téléphone');
+      expect(menu).toContain('OK pour lancer');
       expect(menu).not.toContain(ending.title);
       expect(menu).not.toContain('Rejoignez la partie');
     },

@@ -21,6 +21,11 @@ export const imposteurTitre = (phase) => IMPOSTEUR_TITRES[phase] ?? 'L’Imposte
 
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 
+/** Libellé du nombre de joueurs d'une carte de jeu : « 6 joueurs » (exact) ou « 3–8 joueurs » (plage). */
+export function plageJoueurs({ min, max }) {
+  return min === max ? `${max} joueur${max > 1 ? 's' : ''}` : `${min}–${max} joueurs`;
+}
+
 /**
  * Nombre de joueurs d'un jeu, pour la télé et le téléphone (une seule règle).
  * - nombre exact (min = max, aventures) : libellé « 4/6 joueurs » ;

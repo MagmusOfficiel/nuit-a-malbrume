@@ -32,6 +32,15 @@ describe('menu:highlight', () => {
     expect(await send(host, 'menu:highlight', { gameId: 'inconnu' })).toMatchObject({ ok: false, error: { code: 'UNKNOWN_GAME' } });
   });
 
+  it('T-88 : la télé lance le jeu au nom de l’hôte (menu:select), avec les mêmes contrôles', async () => {
+    const { tv, code } = await setupRoom(t);
+    expect(await send(tv, 'menu:select', { gameId: 'inconnu' })).toMatchObject({ ok: false, error: { code: 'UNKNOWN_GAME' } });
+    expectOk(await send(tv, 'menu:select', { gameId: 'sondage' }));
+    const state = await waitFor(tv, 'room:state', (s) => s.phase === 'game');
+    expect(state.phase).toBe('game');
+    expect(t.room(code).game.id).toBe('sondage');
+  });
+
   it('efface la mise en avant au lancement d’un jeu', async () => {
     const { tv, code, players } = await setupRoom(t);
     const [host] = players;
