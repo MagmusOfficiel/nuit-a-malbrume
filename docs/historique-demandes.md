@@ -139,12 +139,40 @@ Tu as demandé de tester chaque jeu de bout en bout, de rendre le réseau plus r
 
 ---
 
+## Phase 6 : nombre de joueurs, télécommande et retraits (T-84 à T-100)
+
+Tu as demandé que le nombre de joueurs soit le même partout (serveur, télé, téléphone), avec des messages clairs (« Il manque N joueurs »). Tu as demandé de piloter le menu à la télécommande, puis de retirer le bouton « couper le son » de la télé, le bruit d'oiseau de Nuit à Malbrume et le tutoriel « Comment jouer ». Tu as enfin demandé une non-régression sur le nombre de joueurs et une documentation à jour.
+
+| Tickets | Ce que tu as demandé | État |
+| --- | --- | --- |
+| T-84 | Fichier récapitulatif de toutes tes demandes (ce document). | Fait |
+| T-85 | Vérifier et corriger `SERVER_URL`, puis reconstruire l'APK. | À confirmer |
+| T-86 | Prouver que l'APK Android TV pointe vers `game-night-qnj2.onrender.com`. | À confirmer |
+| T-87 | Serveur : nombre de joueurs exact pour chaque aventure, plage min–max pour les autres jeux, métadonnées des cartes. | Fait |
+| T-88 | Télé : écran de sélection des jeux à la télécommande (◀ ▶ pour parcourir, OK pour lancer). | Fait |
+| T-89 | Télé : salon d'attente « 4/6 joueurs », bouton Lancer grisé et message explicatif. | Fait |
+| T-90 | Téléphone de l'hôte : même compte, bouton Lancer grisé et même message. | Fait |
+| T-91 | Télé : retirer le bouton « couper le son ». Le son se coupe depuis le téléphone de l'hôte. | Fait |
+| T-92 | Nuit à Malbrume : supprimer le bruit d'oiseau et tous ses déclenchements. | Fait |
+| T-93 | Supprimer le tutoriel « Comment jouer » au début de chaque jeu. | Fait |
+| T-94 | Non-régression : contrôle du nombre de joueurs identique côté serveur et télé, pour tous les jeux. | Fait |
+| T-95 | Documentation : écran de choix à la télécommande, nombre de joueurs, retraits. | Fait |
+| T-97 | Remplacer `amb_foret_nuit` dans les 7 scènes de Nuit à Malbrume. | Fait |
+| T-98 | Supprimer `amb_foret_nuit.mp3` et ses métadonnées. | Fait |
+| T-99 | Téléphone : test du refus serveur `PLAYER_COUNT_MISMATCH`. | Fait |
+| T-100 | Télé : remplacer l'attente supprimée dans `recette.test.js`. | Fait |
+
+T-96 n'apparaît ni dans le journal ni dans les résultats : à confirmer. Le ticket T-93 ne laisse aucune trace de tutoriel dans le serveur (le tutoriel n'existait que côté télé).
+
+---
+
 ## Changements de cap
 
 1. **Durée de la première aventure.** Tu avais demandé 30 à 45 minutes. Tu as demandé ensuite de la remettre à 45 à 60 minutes (T-43). La mesure de T-80 donne 45 à 56 minutes selon la fin.
 2. **Un jeu devient une plateforme.** Au départ, il n'y avait qu'« aventure ». Avec T-44 et T-45, le projet devient GameNight : un menu, des scores et plusieurs jeux. « Nuit à Malbrume » n'est plus que l'un d'entre eux.
 3. **Capacité de salle.** Au départ, la salle accueillait 2 à 6 joueurs. Avec T-65, chaque jeu a sa propre capacité. Au menu, la salle accepte jusqu'à 15 joueurs, pour L'Imposteur. « Nuit à Malbrume » reste limitée à 6 joueurs.
 4. **Adresse Render.** Le service a d'abord été renommé avec T-44. L'adresse réelle retenue est `game-night-qnj2.onrender.com` (T-66).
+5. **Nombre de joueurs exact.** Nuit à Malbrume se joue à exactement 6 joueurs, et non plus de 2 à 6. La télé et le téléphone affichent le même compte (« 4/6 joueurs », « Il manque 2 joueurs ») et refusent le lancement hors plage (T-87, T-89, T-90, T-94).
 
 ---
 
@@ -168,9 +196,9 @@ Ces règles n'ont pas changé depuis le début :
 
 - La plateforme GameNight, en ligne sur `https://game-night-qnj2.onrender.com`. Les téléphones se connectent sur `/`, la télé sur `/tv/`.
 - Cinq jeux jouables, selon le rapport de recette T-80 :
-  - Nuit à Malbrume, de 2 à 6 joueurs, mesurée à 45-56 minutes.
+  - Nuit à Malbrume, exactement 6 joueurs, mesurée à 45-56 minutes.
   - L'Imposteur, de 3 à 15 joueurs, environ 7 à 10 minutes par partie.
-  - Tournée générale, à partir de 2 joueurs, environ 18 minutes.
+  - Tournée générale, de 2 à 12 joueurs, environ 18 minutes.
   - Les Loups de Malbrume, de 5 à 12 joueurs. Réserve : à 9-12 joueurs, seule l'entrée dans la salle est testée, pas une partie complète.
   - Meurtre au manoir, de 3 à 6 joueurs. Réserve : jamais joué avec 6 vrais téléphones.
 - `npm test` est vert au dernier run de T-80 : 76 fichiers, 951 tests, 0 échec, en 27,9 s.

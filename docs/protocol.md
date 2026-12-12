@@ -48,7 +48,7 @@ Refus :
 | `WRONG_PHASE` | Action impossible dans la phase courante (pause comprise) |
 | `NOT_ENOUGH_PLAYERS` | Moins de joueurs que le minimum |
 | `UNKNOWN_ADVENTURE` | Aventure absente du catalogue |
-| `PLAYER_COUNT_MISMATCH` | Nombre de joueurs connectés hors des bornes du jeu (`menu:select`, `game:start`). L'erreur porte `details: { actuel, min, max }`. Une aventure impose un nombre exact (min = max : Nuit à Malbrume = 6, un par personnage) ; les autres jeux gardent leur plage |
+| `PLAYER_COUNT_MISMATCH` | Nombre de joueurs connectés hors des bornes du jeu (`menu:select`, `game:start`). L'erreur porte `details: { actuel, min, max }`. Pour une aventure, les bornes sont `players.min` et `players.max` de son JSON (Nuit à Malbrume : 6 et 6, un par personnage) ; les autres jeux gardent leur plage fixe (`minPlayers`, `maxPlayers`). Dans le menu, la plage d'« Aventure » est celle du catalogue (`playerRange`, `packages/games/aventure/index.js`) |
 | `CHARACTER_TAKEN` | Personnage déjà pris |
 | `UNKNOWN_CHARACTER` | Personnage absent de l'aventure |
 | `NOT_ALLOWED` | Joueur mort, non concerné, ou choix qui ne lui est pas proposé |

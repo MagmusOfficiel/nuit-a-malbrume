@@ -71,7 +71,7 @@ Le test des fins joue l'aventure avec le nombre minimal puis maximal de joueurs,
 | `summary` | oui | Résumé affiché sur l'écran de choix de l'aventure. |
 | `subtitle`, `author`, `contentWarning`, `language`, `cover` | non | Sous-titre, auteur, avertissement, langue (`fr`), image de couverture. |
 | `durationMinutes` | oui | `{ "min": 30, "max": 45 }` : durée indicative. **En version 2 : de 45 à 60 minutes.** |
-| `players` | oui | `{ "min": 2, "max": 6 }` : nombre de joueurs accepté, de 2 à 6. |
+| `players` | oui | `{ "min": 2, "max": 3 }` : nombre de joueurs accepté, de `min` à `max` inclus. Avec `min` = `max`, le nombre est exact. Voir « Nombre de joueurs » ci-dessous. |
 | `characters` | oui | Au moins 2 personnages, et **au moins autant que `players.max`**. |
 | `start` | oui | Identifiant de la première scène. |
 | `scenes` | oui | Les scènes, indexées par identifiant. |
@@ -81,6 +81,20 @@ Le test des fins joue l'aventure avec le nombre minimal puis maximal de joueurs,
 | `flags` | non | Drapeaux (vrai ou faux) déclarés. |
 | `counters` | non | Compteurs entiers déclarés. |
 | `items`, `sound` | non (v2) | Objets de l'aventure ; réglages sonores de l'aventure. Voir sections 12.4 et 12.6. |
+
+### Nombre de joueurs
+
+Le nombre de joueurs ne se règle pas dans le code. Il vient de deux champs du JSON :
+
+1. **`players`** donne la fourchette acceptée. Quand l'hôte lance l'aventure, le serveur compte les joueurs connectés. Hors de `min` à `max`, il refuse (erreur `PLAYER_COUNT_MISMATCH`, « Le nombre de joueurs ne convient pas à cette aventure. »).
+2. **`characters`** doit compter au moins `players.max` personnages : chaque joueur possible doit avoir son personnage. Le validateur le vérifie (`il faut au moins N personnages`).
+
+Le menu de GameNight n'affiche pas la fourchette d'une aventure, mais celle du **catalogue** : le plus petit `min` et le plus grand `max` de toutes les aventures chargées (`playerRange` dans `packages/games/aventure/index.js`). Avec une seule aventure, le menu affiche donc sa fourchette exacte. Au choix de l'aventure, les écrans de la télé et du téléphone griseront celles qui ne conviennent pas au nombre présent.
+
+Deux exemples :
+
+- `"players": { "min": 6, "max": 6 }` avec 6 personnages : l'aventure se joue à **exactement 6 joueurs**. C'est le cas de Nuit à Malbrume. Le test `adventures/test/nuit-a-malbrume.test.js` vérifie que `min` égale le nombre de personnages.
+- `"players": { "min": 2, "max": 3 }` avec 3 personnages : 2 ou 3 joueurs. C'est le cas de `adventures/examples/mini-aventure.json`.
 
 ### Règles sur les identifiants
 
@@ -634,6 +648,8 @@ Le son de la télé se règle depuis le **téléphone de l'hôte**, à tout mome
 
 - **Volume** : de 0 à 100 %, par pas de 5 avec le curseur, de 10 avec les boutons − et +. La valeur par défaut est 80 %.
 - **Couper le son** / **Remettre le son** : coupe ou rétablit le son sans changer le volume.
+
+La télé n'a pas de bouton « Couper le son » : seul le téléphone de l'hôte peut couper ou rétablir le son.
 
 Pendant la partie, le réglage est dans la barre de l'hôte, sous « Son de la télé ». Ailleurs (salon, fin de partie), il est derrière le bouton 🔊 « Réglages de l'hôte ».
 

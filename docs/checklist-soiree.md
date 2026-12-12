@@ -26,8 +26,8 @@ Le serveur gratuit de Render s'endort après environ 15 minutes sans visite. Le 
 1. La télé affiche un **code à 4 lettres** et un **QR code**.
 2. Chaque joueur scanne le QR code avec l'appareil photo de son téléphone, ou ouvre l'adresse du serveur et tape le code.
 3. Saisir un prénom. Le premier arrivé est l'**hôte** : il choisit le jeu et lance la partie.
-4. Nombre de joueurs : Nuit à Malbrume 2 à 6, L'Imposteur 3 et plus, Les Loups de Malbrume 5 et plus, Meurtre au manoir 3 et plus, Tournée générale 2 et plus.
-5. Quand tout le monde est présent, l'hôte choisit le jeu sur son téléphone.
+4. Nombre de joueurs : Nuit à Malbrume exactement 6, L'Imposteur 3 à 15, Les Loups de Malbrume 5 à 12, Meurtre au manoir 3 à 6, Tournée générale 2 à 12. Si le nombre ne convient pas, le bouton « Lancer » reste grisé avec « Il manque N joueurs » ou « N joueurs en trop ».
+5. Quand tout le monde est présent, l'hôte choisit le jeu : à la télécommande de la télé (◀ ▶ pour parcourir, OK pour lancer) ou sur son téléphone.
 
 ## 4. En cas de déconnexion
 

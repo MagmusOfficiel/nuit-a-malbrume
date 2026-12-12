@@ -8,15 +8,31 @@ Premier jeu disponible : **« Nuit à Malbrume »**, une aventure narrative à c
 
 ## Jouer
 
-Il faut une télé (Android TV, Google TV ou Fire TV Android) et de 2 à 6 téléphones avec un navigateur. **Rien n'est à installer sur les téléphones.**
+Il faut une télé (Android TV, Google TV ou Fire TV Android) et un téléphone par joueur, avec un navigateur. Le nombre de joueurs dépend du jeu (voir le tableau plus bas). **Rien n'est à installer sur les téléphones.**
 
 1. **Installer l'appli GameNight sur la télé** (une seule fois par télé). Télécharger l'APK depuis GitHub Actions (artefact `GameNight`) et l'installer. L'appli charge ensuite le jeu depuis le serveur : les nouveaux jeux apparaissent sans la réinstaller. Pas à pas : [`docs/deploiement.md`](docs/deploiement.md), partie 2.
 2. **Ouvrir l'appli sur la télé une minute avant de jouer.** Le serveur gratuit (Render) se met en veille quand personne ne s'en sert : le premier chargement prend environ 50 secondes (estimation, non mesurée). L'appli affiche « Réveil du serveur… » pendant l'attente.
 3. Sur la télé, choisir **Créer une salle**. Un code à 4 lettres et un QR code s'affichent.
 4. Chaque joueur **scanne le QR code**, ou ouvre **https://game-night-qnj2.onrender.com** dans son navigateur et tape le code à 4 lettres. Il tape ensuite son prénom.
-5. Le premier arrivé, l'hôte, choisit le jeu (« Nuit à Malbrume ») et lance la partie. Chacun vote sur son téléphone. Le choix majoritaire l'emporte : la télé ne montre jamais les boutons de choix.
+5. Le premier arrivé, l'hôte, choisit le jeu et le lance, de l'une des deux façons suivantes :
+   - **à la télécommande de la télé** : les flèches ◀ ▶ parcourent les cartes des jeux, **OK** lance le jeu sous le focus ;
+   - **sur son téléphone** : il touche le jeu, puis « Lancer ».
 
-Règles complètes : [`docs/regles.md`](docs/regles.md). L'hôte règle le volume de la télé et peut la couper depuis son téléphone, à tout moment : [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md), section 16.
+   Chacun vote ensuite sur son téléphone. Le choix majoritaire l'emporte : la télé ne montre jamais les boutons de choix.
+
+### Nombre de joueurs
+
+| Jeu | Joueurs |
+| --- | --- |
+| Nuit à Malbrume | exactement 6 (un par personnage) |
+| L'Imposteur | de 3 à 15 |
+| Les Loups de Malbrume | de 5 à 12 |
+| Meurtre au manoir | de 3 à 6 |
+| Tournée générale | de 2 à 12 |
+
+Si le nombre de joueurs présents ne convient pas, le bouton « Lancer » reste grisé, et un message indique l'écart : « Il manque 2 joueurs », « Il manque 1 joueur », « 1 joueur en trop », « 2 joueurs en trop ». Sur la télé, la carte sous le focus affiche « Lancement impossible » ; OK affiche la même raison en message d'erreur.
+
+Règles complètes : [`docs/regles.md`](docs/regles.md). L'hôte règle le volume de la télé et peut couper le son depuis son téléphone, à tout moment : [`docs/creer-une-aventure.md`](docs/creer-une-aventure.md), section 16. La télé n'a pas de bouton « Couper le son ». Il n'y a pas non plus de tutoriel au début d'un jeu : les règles sont dans `docs/regles.md`.
 
 ## À quoi ça sert
 

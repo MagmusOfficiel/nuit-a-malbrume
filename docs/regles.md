@@ -21,7 +21,8 @@ Rien à installer sur les téléphones : tout se passe dans le navigateur. Le je
 
 ## Joueurs et personnages
 
-- De **2 à 6 joueurs** par partie. Le nombre exact dépend de l'aventure.
+- **Nuit à Malbrume** se joue à **exactement 6 joueurs**, un par personnage. Une autre aventure peut accepter une fourchette : son nombre accepté est alors affiché dans le choix de l'aventure.
+- Le menu affiche le nombre de joueurs de chaque jeu. Si le nombre présent ne convient pas, le bouton « Lancer » reste grisé et un message dit l'écart : « Il manque 2 joueurs », « Il manque 1 joueur », « 1 joueur en trop », « 2 joueurs en trop ». Le serveur refuse aussi le lancement dans ce cas, avec le message « … se joue à 3 à 15 joueurs ».
 - Chaque joueur incarne **un personnage**. Les personnages sans joueur restent présents : l'histoire les contrôle.
 - L'hôte choisit le mode d'attribution quand l'aventure le permet :
   - **au choix** : chacun prend le personnage qu'il veut, tant qu'il est libre ;
@@ -123,6 +124,6 @@ Le cahier des charges « cahier-des-charges-jeu-aventure.md » n'est **pas dans 
 | Prénom de 16 caractères au plus, prénom unique | `docs/protocol.md` §1 (`NAME_INVALID`, `NAME_TAKEN`) |
 | Messages d'erreur du tableau de dépannage | `packages/client-phone/src/messages.js` (copiés à l'identique) |
 | Mode hors ligne sans file d'attente | `packages/client-phone/README.md` |
-| Durée 45 à 60 minutes, 2 à 6 joueurs | `adventures/catalog/nuit-a-malbrume.json` (`durationMinutes`, `players`) |
+| Durée 45 à 60 minutes, 6 joueurs exactement | `adventures/catalog/nuit-a-malbrume.json` (`durationMinutes`, `players`) |
 
 Cette liste ne couvre pas tout : les autres règles (quitter la salle avant la partie, fin de partie quand tout le monde est mort, conseils) se déduisent de `docs/protocol.md` et de `docs/malbrume-fins.md`. Ce dernier est réservé à l'équipe : il contient les révélations de l'histoire.

@@ -169,7 +169,7 @@ Ambiance de scène (`media.ambience`), tintement de pièce, cliquetis de roulett
 
 | ID | Écran | Phase / événements | Contenu | Commandes D-pad |
 |---|---|---|---|---|
-| TV-01 | Accueil | avant `tv:create` | Logo qui grésille, accroche, « 2 à 6 joueurs » | **Créer une salle** (focus), Comment jouer, Quitter |
+| TV-01 | Accueil | avant `tv:create` | Logo qui grésille, accroche, « 2 à 6 joueurs » | **Créer une salle** (focus), Quitter (« Comment jouer » retiré, T-93) |
 | TV-02 | Réveil du serveur | `GET /health` lent ou en échec | « Réveil du serveur… », explication de la mise en veille gratuite, tentative N et temps écoulé, points qui respirent. Réessai auto toutes les 5 s pendant 90 s, puis « Le serveur ne répond pas » | Réessayer maintenant, Quitter (actifs après 20 s) |
 | TV-03 | Salle | `lobby` · `room:state` | Adresse courte, **code à 4 lettres** (Cinzel 200 px), **QR** (`joinUrl`, dessiné localement), 6 emplacements de pastilles (hôte ♛, hors ligne, libre), qui choisit l'aventure | Fermer la salle |
 | TV-04 | Choix de l'aventure | `adventureSelect` · `adventure:list` | Cartes d'aventure : titre, sous-titre, durée, joueurs, **avertissement de contenu**, résumé. Aventure incompatible : 40 % + raison. « Camille choisit sur son téléphone » | — |
@@ -189,7 +189,9 @@ Ambiance de scène (`media.ambience`), tintement de pièce, cliquetis de roulett
 | TV-15 | Pause | `paused` · `game:paused`, `game:resumed` | Calque flou sur l'écran gelé, « PAUSE », par qui, temps figé, « Seul l'hôte peut reprendre » | — |
 | TV-16 | Retour et reconnexion | touche Retour, coupure du socket | Calque « Quitter la partie ? » ; toast braise « Connexion perdue · reconnexion… » | **Rester** (focus), Quitter |
 
-« Comment jouer » (depuis TV-01) : 4 panneaux fixes (Votez sur votre téléphone · Les énigmes se résolvent ensemble · La Menace monte à chaque erreur · Tout le monde n'en reviendra pas), l'option « Animations réduites », puis Retour.
+> **Retiré.** Le tutoriel « Comment jouer » n'existe plus (T-93) : ni bouton sur TV-01, ni écran, ni textes (`COMMENT_JOUER` supprimé de `ui-commun/src/jeux.js`). Les règles sont dans `docs/regles.md`. Le texte ci-dessous est conservé comme trace de la maquette.
+>
+> « Comment jouer » (depuis TV-01) : 4 panneaux fixes (Votez sur votre téléphone · Les énigmes se résolvent ensemble · La Menace monte à chaque erreur · Tout le monde n'en reviendra pas), l'option « Animations réduites », puis Retour.
 
 ### 5.4 Humeurs de narration (`mood`)
 
