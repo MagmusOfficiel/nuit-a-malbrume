@@ -267,7 +267,7 @@
       "estimatedSeconds": 35,
       "danger": true,
       "image": "cabanon",
-      "sound": { "ambience": "amb_vent", "sfx": "sfx_porte_grince" },
+      "sound": { "ambience": "amb_pluie", "sfx": "sfx_porte_grince" },
       "onEnter": [
         { "setFlag": "fusee" },
         { "counter": "indices", "add": 1 },
@@ -945,7 +945,7 @@
       "title": "Une seule sortie",
       "estimatedSeconds": 135,
       "image": "porte_derriere",
-      "sound": { "ambience": "amb_vent" },
+      "sound": { "ambience": "amb_pluie" },
       "lines": [
         { "text": "Minuit et demi. Le chalet tient, mais il vous manque de quoi tenir jusqu'à l'aube." },
         { "text": "Au loin, un loup hurle. Puis la forêt se tait d'un coup.", "mood": "tendu", "sfx": "sfx_loup" },
@@ -1069,7 +1069,7 @@
       "estimatedSeconds": 25,
       "danger": true,
       "image": "lisiere_masques",
-      "sound": { "ambience": "amb_vent" },
+      "sound": { "ambience": "amb_pluie" },
       "onEnter": [{ "counter": "indices", "add": 1 }],
       "lines": [
         { "text": "À la lisière, les sapins sont blancs de givre." },
@@ -1084,7 +1084,7 @@
       "title": "La boîte du poste de guet",
       "estimatedSeconds": 175,
       "image": "poste_de_guet",
-      "sound": { "ambience": "amb_vent" },
+      "sound": { "ambience": "amb_pluie" },
       "lines": [
         { "text": "La boîte de fer est fermée par un cadenas à 4 chiffres." },
         { "text": "Sous l'auvent du poste de guet, une vieille carte de la forêt est clouée." }
@@ -1544,7 +1544,7 @@
       "estimatedSeconds": 35,
       "danger": true,
       "image": "foret_brume",
-      "sound": { "ambience": "amb_vent", "music": "mus_poursuite", "sfx": "sfx_porte_claque" },
+      "sound": { "ambience": "amb_pluie", "music": "mus_poursuite", "sfx": "sfx_porte_claque" },
       "lines": [
         { "text": "Vous sortez par la porte de derrière. La brume vous avale aussitôt." },
         { "text": "Les sapins se ressemblent tous. Vous vous tenez par la manche." },
@@ -1568,7 +1568,7 @@
       "title": "La plaie se rouvre",
       "estimatedSeconds": 20,
       "image": "neige_sang",
-      "sound": { "ambience": "amb_vent", "sfx": "sfx_chute" },
+      "sound": { "ambience": "amb_pluie", "sfx": "sfx_chute" },
       "onEnter": [{ "kill": "malo", "text": "La plaie de Malo s'est rouverte. Il s'est effondré dans la neige, sans un bruit." }],
       "lines": [
         { "text": "Le garrot avait glissé. Le sang a marqué la neige tout le long du chemin." },
@@ -1581,7 +1581,7 @@
       "title": "Le ruisseau gelé",
       "estimatedSeconds": 95,
       "image": "ruisseau_gele",
-      "sound": { "ambience": "amb_vent", "music": "mus_poursuite" },
+      "sound": { "ambience": "amb_pluie", "music": "mus_poursuite" },
       "lines": [
         { "text": "La brume s'ouvre sur un ruisseau gelé." },
         { "text": "La glace est grise et fine. On entend l'eau couler dessous.", "mood": "tendu" },
